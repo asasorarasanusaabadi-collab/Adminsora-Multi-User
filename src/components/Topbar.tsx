@@ -112,7 +112,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           onClick={onToggleSidebar}
           aria-label="Toggle Menu Sidebar"
           title="Buka/Tutup Menu Navigasi"
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] flex items-center justify-center transition-colors cursor-pointer border border-[#cbeedc] shadow-xs shrink-0"
+          className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] flex items-center justify-center transition-colors cursor-pointer border border-[#cbeedc] shadow-xs shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -155,9 +155,9 @@ export const Topbar: React.FC<TopbarProps> = ({
               setIsSearchFocused(true);
             }}
             placeholder="Cari produk olahan, bahan halal, nomor batch..."
-            className="w-full bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2 pl-10 pr-8 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] focus:ring-3 focus:ring-[#087443]/15 outline-none transition-all shadow-2xs"
+            className="w-full min-h-[44px] bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2 pl-10 pr-10 text-base md:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] focus:ring-3 focus:ring-[#087443]/15 outline-none transition-all shadow-2xs"
           />
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
           {searchQuery && (
             <button
               onClick={() => {
@@ -165,7 +165,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                 setIsSearchFocused(false);
               }}
               aria-label="Bersihkan pencarian"
-              className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               ✕
             </button>
@@ -264,14 +264,26 @@ export const Topbar: React.FC<TopbarProps> = ({
               ? 'Menyinkronkan data dengan Firebase Firestore Cloud...'
               : syncStatus === 'connected'
               ? 'Tersinkronisasi secara realtime dengan Firebase Firestore Cloud'
-              : 'Penyimpanan lokal aktif'
+              : 'Koneksi Cloud sedang offline — perubahan akan disinkronkan saat koneksi kembali'
           }
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all shadow-2xs select-none cursor-default bg-emerald-50/70 border-emerald-200 text-emerald-800"
+          className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all shadow-2xs select-none cursor-default ${
+            syncStatus === 'offline' || syncStatus === 'error'
+              ? 'bg-amber-50/80 border-amber-200 text-amber-800'
+              : 'bg-emerald-50/70 border-emerald-200 text-emerald-800'
+          }`}
         >
           {syncStatus === 'syncing' ? (
             <>
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-emerald-600" />
               <span>Syncing Cloud...</span>
+            </>
+          ) : syncStatus === 'offline' || syncStatus === 'error' ? (
+            <>
+              <span className="relative flex h-2 w-2">
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+              </span>
+              <Cloud className="w-3.5 h-3.5 text-amber-600" />
+              <span className="hidden xl:inline">Mode Offline</span>
             </>
           ) : (
             <>
@@ -290,7 +302,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           onClick={() => setShowMobileSearch((prev) => !prev)}
           title="Cari"
           aria-label="Cari data"
-          className="md:hidden w-9 h-9 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="md:hidden min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -300,7 +312,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           <button
             onClick={onNavigateAlerts}
             title="Peringatan Kepatuhan Halal & Stok"
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="relative min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <Bell className="w-4 h-4" />
             {alertCount > 0 && (
@@ -316,7 +328,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           <button
             onClick={onNavigateSettings}
             title="Profil Perusahaan & Pengaturan"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <Settings className="w-4 h-4" />
           </button>
@@ -343,7 +355,8 @@ export const Topbar: React.FC<TopbarProps> = ({
             <button
               onClick={onLogout}
               title="Keluar"
-              className="p-1.5 sm:p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer lg:hidden shrink-0"
+              aria-label="Keluar dari akun"
+              className="min-h-[44px] min-w-[44px] w-11 h-11 flex items-center justify-center rounded-xl text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer lg:hidden shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -361,12 +374,13 @@ export const Topbar: React.FC<TopbarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari produk, bahan halal, nomor batch..."
-              className="w-full bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2.5 pl-10 pr-10 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] outline-none"
+              className="w-full min-h-[44px] bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2.5 pl-10 pr-12 text-base text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] outline-none"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
             <button
               onClick={() => setShowMobileSearch(false)}
-              className="absolute right-3 top-2.5 p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              aria-label="Tutup pencarian"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

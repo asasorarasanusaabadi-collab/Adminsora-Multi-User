@@ -250,14 +250,14 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => {
               setDownloadFilteredPurchases(purchases);
               setIsDownloadModalOpen(true);
             }}
-            className="px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] border border-[#cbeedc] font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] border border-[#cbeedc] font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             title="Download Laporan Pembelian Resmi (PDF / Excel) dengan pilihan periode tanggal"
           >
             <Download className="w-4 h-4 text-[#087443]" />
@@ -265,7 +265,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
           </button>
           <button
             onClick={handleOpenModal}
-            className="px-4 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Catat Pembelian
           </button>
@@ -273,7 +273,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
       </div>
 
       {/* Purchases Table */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h2 className="text-base font-extrabold text-slate-800">Riwayat Pembelian Bahan Baku</h2>
@@ -292,7 +292,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                   onClearAllPurchases();
                 }
               }}
-              className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
               title="Hapus seluruh riwayat pembelian bahan"
             >
               <Trash2 className="w-4 h-4 text-rose-600" /> Hapus Semua Riwayat
@@ -300,7 +300,89 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {purchases.length > 0 ? (
+            purchases.map((p) => (
+              <div
+                key={p.id}
+                className="p-4 rounded-2xl bg-[#fbfdfc] border border-slate-200/80 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-slate-500 tabular-nums">{fmtDate(p.date)}</p>
+                    <h3 className="font-bold text-sm text-slate-900 mt-0.5 leading-snug">{p.ingredient}</h3>
+                    <p className="text-xs text-slate-600 mt-0.5">{p.supplier}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="font-extrabold text-sm text-slate-900 tabular-nums block">
+                      {rupiah(p.total)}
+                    </span>
+                    <span className="text-xs font-bold text-[#087443] tabular-nums">
+                      {p.qty} {p.unit}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                  {p.receipt ? (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewReceipt({ receipt: p.receipt!, purchase: p })}
+                      className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#e9f8f0] text-[#087443] border border-[#cbeedc] hover:bg-[#d8f2e4] cursor-pointer transition-colors"
+                    >
+                      {p.receipt.type.includes('pdf') ? (
+                        <FileText className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                      ) : (
+                        <ImageIcon className="w-3.5 h-3.5 text-[#087443] shrink-0" />
+                      )}
+                      <span className="truncate max-w-[140px]">{p.receipt.name}</span>
+                      <Eye className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                    </button>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> {p.receiptStatus || 'Tercatat'}
+                    </span>
+                  )}
+
+                  <div className="flex items-center gap-1.5">
+                    {p.receipt && (
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadReceipt(p.receipt!)}
+                        className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-[#e9f8f0] hover:text-[#087443] text-slate-700 text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                        title="Unduh file bukti"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Unduh
+                      </button>
+                    )}
+                    {onDeletePurchase && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`Hapus catatan pembelian ${p.ingredient} (Rp ${p.total?.toLocaleString()})?`)) {
+                            onDeletePurchase(p.id);
+                          }
+                        }}
+                        className="min-h-[44px] min-w-[44px] p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer flex items-center justify-center"
+                        title="Hapus catatan pembelian ini"
+                        aria-label="Hapus catatan pembelian ini"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-8 text-center text-slate-400 text-xs">
+              Belum ada catatan pembelian bahan.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -403,7 +485,8 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                aria-label="Tutup modal"
               >
                 ✕
               </button>
@@ -418,7 +501,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                     required
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -429,7 +512,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                     value={supplier}
                     onChange={(e) => setSupplier(e.target.value)}
                     placeholder="e.g. Toko Berkah / Superindo"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -454,11 +537,12 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                   <label className="block font-bold text-slate-700 mb-1">Jumlah (Qty)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     required
                     value={qty}
                     onChange={(e) => setQty(Number(e.target.value))}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -467,7 +551,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                     type="text"
                     value={unit}
                     onChange={(e) => setUnit(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -476,11 +560,12 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                 <label className="block font-bold text-slate-700 mb-1">Total Biaya Pembelian (Rp)</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   required
                   value={total}
                   onChange={(e) => setTotal(Number(e.target.value))}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold text-[#087443] text-sm"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold text-[#087443] text-base sm:text-sm"
                 />
               </div>
 
@@ -519,15 +604,16 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-[11px] cursor-pointer"
+                        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs cursor-pointer"
                       >
                         Ganti File
                       </button>
                       <button
                         type="button"
                         onClick={() => setReceiptFile(null)}
-                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] p-2 rounded-xl text-rose-500 hover:bg-rose-50 cursor-pointer flex items-center justify-center"
                         title="Hapus Bukti"
+                        aria-label="Hapus Bukti"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -574,7 +660,7 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                 <select
                   value={receiptStatus}
                   onChange={(e) => setReceiptStatus(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 >
                   <option value="Faktur Resmi Lengkap">Faktur Resmi Lengkap</option>
                   <option value="Nota Stempel Toko">Nota Stempel Toko</option>
@@ -587,13 +673,13 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer flex items-center gap-1.5"
                 >
                   <FileCheck className="w-4 h-4" /> Simpan Pembelian &amp; Bukti
                 </button>
@@ -634,14 +720,15 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownloadReceipt(previewReceipt.receipt)}
-                  className="px-3 py-1.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-1 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" /> Unduh
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewReceipt(null)}
-                  className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold cursor-pointer"
+                  className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center font-bold cursor-pointer"
+                  aria-label="Tutup pratinjau"
                 >
                   <X className="w-4 h-4" />
                 </button>

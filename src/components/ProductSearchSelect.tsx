@@ -153,7 +153,7 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
 
       {/* Main Input Box (Searchable Combobox) */}
       <div
-        className={`relative flex items-center bg-[#fbfdfc] border rounded-xl transition-all shadow-2xs ${
+        className={`relative flex items-center min-h-[44px] bg-[#fbfdfc] border rounded-xl transition-all shadow-2xs ${
           disabled
             ? 'bg-slate-100 border-slate-200 cursor-not-allowed opacity-60'
             : isOpen
@@ -183,7 +183,7 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder={selectedProduct ? `${selectedProduct.name} (${selectedProduct.code})` : placeholder}
-          className="w-full bg-transparent px-3 py-2.5 text-xs text-slate-900 font-semibold outline-none placeholder:text-slate-400"
+          className="w-full min-h-[44px] bg-transparent px-3 py-2 text-base sm:text-xs text-slate-900 font-semibold outline-none placeholder:text-slate-400"
         />
 
         {/* Selected Product Code Badge (When closed) */}
@@ -205,10 +205,10 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
               setSearchQuery('');
               inputRef.current?.focus();
             }}
-            className="p-1 mr-1 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-md cursor-pointer shrink-0"
             title="Hapus pencarian"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" />
           </button>
         )}
 
@@ -225,7 +225,7 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
               inputRef.current?.focus();
             }
           }}
-          className="pr-3 pl-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
           title="Buka / tutup pilihan produk"
         >
           <ChevronDown
@@ -280,7 +280,7 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
                     aria-selected={isSelected}
                     onClick={() => handleSelect(p)}
                     onMouseEnter={() => setHighlightedIndex(idx)}
-                    className={`px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
                       isSelected
                         ? 'bg-emerald-50/80 text-slate-900 font-bold'
                         : isHighlighted
@@ -330,7 +330,7 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="px-3 py-1 text-[11px] font-bold text-[#087443] hover:underline cursor-pointer"
+                  className="min-h-[44px] px-3 py-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer"
                 >
                   Tampilkan Semua Produk ({products.length})
                 </button>
@@ -344,7 +344,7 @@ export const ProductSearchSelect: React.FC<ProductSearchSelectProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="hover:text-slate-600 font-bold cursor-pointer"
+              className="min-h-[44px] px-2.5 hover:text-slate-600 font-bold cursor-pointer flex items-center"
             >
               Tutup
             </button>

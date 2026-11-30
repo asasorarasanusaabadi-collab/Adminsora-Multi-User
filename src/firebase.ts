@@ -9,7 +9,11 @@ import {
   updateProfile,
   GoogleAuthProvider,
   signInWithPopup,
-  signOut
+  signOut,
+  sendPasswordResetEmail,
+  updatePassword,
+  EmailAuthProvider,
+  reauthenticateWithCredential
 } from 'firebase/auth';
 import {
   initializeFirestore,
@@ -62,7 +66,8 @@ export const db: Firestore = (() => {
     return initializeFirestore(
       app,
       {
-        experimentalAutoDetectLongPolling: true
+        experimentalForceLongPolling: true,
+        ignoreUndefinedProperties: true
       },
       targetDbId
     );
@@ -138,11 +143,18 @@ export async function testConnection(): Promise<boolean> {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
+  } catch (error: any) {
+    const code = error?.code || '';
+    const msg = error instanceof Error ? error.message.toLowerCase() : '';
+    if (
+      code === 'unavailable' ||
+      msg.includes('the client is offline') ||
+      msg.includes('could not reach cloud firestore')
+    ) {
       console.warn('[Firebase] Client is currently running in offline cache mode.');
       return false;
     }
+    // permission-denied / not-found means server was successfully reached
     return true;
   }
 }
@@ -260,6 +272,36 @@ export async function loginWithGoogle(): Promise<User> {
 
 export async function logoutFromFirebase(): Promise<void> {
   await signOut(auth);
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  const cleanEmail = email.trim();
+  if (!cleanEmail) {
+    throw new Error('Harap masukkan email akun Anda terlebih dahulu.');
+  }
+  await sendPasswordResetEmail(auth, cleanEmail);
+}
+
+export function isEmailPasswordAccount(): boolean {
+  const user = auth.currentUser;
+  if (!user) return false;
+  return user.providerData.some((p) => p.providerId === 'password');
+}
+
+export async function changeUserPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || !user.email) {
+    throw new Error('Sesi akun tidak ditemukan. Silakan login ulang.');
+  }
+  if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+    throw new Error('Password baru minimal 8 karakter dan wajib menggabungkan huruf serta angka.');
+  }
+  const credential = EmailAuthProvider.credential(user.email, currentPassword);
+  await reauthenticateWithCredential(user, credential);
+  await updatePassword(user, newPassword);
 }
 
 // ==================== USER PROFILE & TENANT SETTINGS ====================

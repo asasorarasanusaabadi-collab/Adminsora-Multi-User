@@ -595,41 +595,41 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={handleOpenSettingsModal}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
             title="Atur Saldo Awal Kas Operasional"
           >
             <SettingsIcon className="w-4 h-4 text-slate-500" /> Atur Saldo Awal
           </button>
           <button
             onClick={handleExportExcel}
-            className="px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer shadow-xs"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer shadow-xs"
             title="Download Spreadsheet Excel (.xlsx)"
           >
             <FileSpreadsheet className="w-4 h-4" /> Export Excel
           </button>
           <button
             onClick={handleExportPDF}
-            className="px-3.5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
             title="Cetak / Download PDF Resmi Laporan Arus Kas"
           >
             <Printer className="w-4 h-4" /> Cetak PDF
           </button>
           <button
             onClick={handleOpenAddModalForModalInjection}
-            className="px-3.5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
             title="Catat Pemasukan Kas dari Setoran Modal Pemilik"
           >
             <Building2 className="w-4 h-4" /> Setor Modal
           </button>
           <button
             onClick={() => handleOpenAddModal('Pemasukan')}
-            className="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Tambah Pemasukan
           </button>
           <button
             onClick={() => handleOpenAddModal('Pengeluaran')}
-            className="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Tambah Pengeluaran
           </button>
@@ -670,10 +670,10 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             </span>
             <button
               onClick={handleOpenSettingsModal}
-              className="text-slate-400 hover:text-[#087443] p-1 rounded-md hover:bg-slate-50 transition-colors"
+              className="min-h-[44px] min-w-[44px] -my-2 -mr-2 text-slate-400 hover:text-[#087443] rounded-xl hover:bg-slate-50 flex items-center justify-center transition-colors cursor-pointer"
               title="Ubah Saldo Awal Kas"
             >
-              <SettingsIcon className="w-3.5 h-3.5" />
+              <SettingsIcon className="w-4 h-4" />
             </button>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-2 truncate">
@@ -771,11 +771,11 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <span>Periode:</span>
             </div>
 
-            <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+            <div className="flex overflow-x-auto no-scrollbar max-w-full rounded-xl bg-slate-100 p-1 border border-slate-200 gap-1">
               <button
                 type="button"
                 onClick={() => setPeriodFilter('today')}
-                className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   periodFilter === 'today'
                     ? 'bg-white text-[#087443] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -786,7 +786,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPeriodFilter('week')}
-                className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   periodFilter === 'week'
                     ? 'bg-white text-[#087443] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -797,7 +797,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPeriodFilter('month')}
-                className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   periodFilter === 'month'
                     ? 'bg-white text-[#087443] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -808,7 +808,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPeriodFilter('year')}
-                className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   periodFilter === 'year'
                     ? 'bg-white text-[#087443] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -819,7 +819,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPeriodFilter('custom')}
-                className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   periodFilter === 'custom'
                     ? 'bg-white text-[#087443] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -830,7 +830,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPeriodFilter('all')}
-                className={`px-3 py-1 rounded-lg font-bold text-xs transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-lg font-bold text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   periodFilter === 'all'
                     ? 'bg-white text-[#087443] shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -841,19 +841,19 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             </div>
 
             {periodFilter === 'custom' && (
-              <div className="flex items-center gap-1.5 animate-in fade-in text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 animate-in fade-in text-xs">
                 <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="bg-[#f5f8f6] border border-[#cbeedc] focus:border-[#087443] rounded-xl py-1.5 px-2.5 font-semibold text-slate-800 outline-none"
+                  className="min-h-[44px] bg-[#f5f8f6] border border-[#cbeedc] focus:border-[#087443] rounded-xl py-2 px-2.5 text-base sm:text-xs font-semibold text-slate-800 outline-none"
                 />
                 <span className="text-slate-400">s/d</span>
                 <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="bg-[#f5f8f6] border border-[#cbeedc] focus:border-[#087443] rounded-xl py-1.5 px-2.5 font-semibold text-slate-800 outline-none"
+                  className="min-h-[44px] bg-[#f5f8f6] border border-[#cbeedc] focus:border-[#087443] rounded-xl py-2 px-2.5 text-base sm:text-xs font-semibold text-slate-800 outline-none"
                 />
               </div>
             )}
@@ -870,13 +870,13 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 pt-3 border-t border-slate-100 text-xs">
           {/* Search Box */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari No. Trx, Keterangan..."
-              className="w-full bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl pl-8 pr-3 py-1.5 outline-none font-medium text-slate-800 text-xs"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl pl-9 pr-3 py-2 outline-none font-medium text-slate-800 text-base sm:text-xs"
             />
           </div>
 
@@ -885,7 +885,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-              className="w-full bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-1.5 outline-none font-medium text-slate-800 text-xs cursor-pointer"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-2 outline-none font-medium text-slate-800 text-base sm:text-xs cursor-pointer"
             >
               <option value="all">Semua Jenis (Masuk &amp; Keluar)</option>
               <option value="Pemasukan">Pemasukan Saja (+)</option>
@@ -898,7 +898,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-1.5 outline-none font-medium text-slate-800 text-xs cursor-pointer"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-2 outline-none font-medium text-slate-800 text-base sm:text-xs cursor-pointer"
             >
               <option value="all">Semua Kategori</option>
               {uniqueCategories.map((cat) => (
@@ -914,7 +914,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             <select
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
-              className="w-full bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-1.5 outline-none font-medium text-slate-800 text-xs cursor-pointer"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-2 outline-none font-medium text-slate-800 text-base sm:text-xs cursor-pointer"
             >
               <option value="all">Semua Sumber</option>
               {uniqueSources.map((src) => (
@@ -930,7 +930,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             <select
               value={paymentMethodFilter}
               onChange={(e) => setPaymentMethodFilter(e.target.value)}
-              className="w-full bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-1.5 outline-none font-medium text-slate-800 text-xs cursor-pointer"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 focus:border-[#087443] rounded-xl px-3 py-2 outline-none font-medium text-slate-800 text-base sm:text-xs cursor-pointer"
             >
               <option value="all">Semua Metode Bayar</option>
               {uniquePaymentMethods.map((met) => (
@@ -956,7 +956,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                 setPaymentMethodFilter('all');
                 setSearchQuery('');
               }}
-              className="text-[#087443] hover:underline font-bold cursor-pointer"
+              className="min-h-[44px] px-2 text-[#087443] hover:underline font-bold cursor-pointer"
             >
               Reset Semua Filter
             </button>
@@ -986,7 +986,110 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Mutations Card View */}
+        <div className="md:hidden space-y-3">
+          {displayTransactions.length > 0 ? (
+            displayTransactions.map((tx) => (
+              <div
+                key={tx.id}
+                className="rounded-2xl border border-slate-200 bg-[#fbfdfc] p-4 space-y-3 shadow-2xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[11px] font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">
+                        {tx.trxNo || '-'}
+                      </span>
+                      {tx.type === 'Pemasukan' ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                          <ArrowDownLeft className="w-3 h-3" /> Pemasukan
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 text-rose-800">
+                          <ArrowUpRight className="w-3 h-3" /> Pengeluaran
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="font-bold text-slate-900 text-sm mt-1.5 leading-snug">{tx.description}</h4>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      {fmtDate(tx.date)} · {tx.category}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className={`text-base font-black block ${
+                      tx.type === 'Pemasukan' ? 'text-emerald-700' : 'text-rose-600'
+                    }`}>
+                      {tx.type === 'Pemasukan' ? `+${rupiah(tx.amount)}` : `-${rupiah(tx.amount)}`}
+                    </span>
+                    <span className="text-[10px] text-slate-500 font-semibold block mt-0.5">
+                      Saldo: {tx.runningBalance !== undefined ? rupiah(tx.runningBalance) : '-'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1 text-slate-600 bg-white px-2.5 py-1 rounded-lg border border-slate-200 text-[11px]">
+                      <CreditCard className="w-3 h-3 text-slate-400" />
+                      {tx.paymentMethod || 'Kas/Bank'}
+                    </span>
+                    <span className={`px-2 py-1 rounded-lg text-[10px] font-bold ${
+                      tx.source === 'Penjualan'
+                        ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                        : tx.source === 'Pembelian Bahan'
+                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                        : tx.source === 'Biaya Operasional'
+                        ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                        : tx.source === 'Modal'
+                        ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                        : 'bg-slate-100 text-slate-700 border border-slate-200'
+                    }`}>
+                      {tx.source}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => setSelectedDetailTx(tx)}
+                      className="min-h-[44px] px-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
+                    >
+                      <Eye className="w-4 h-4" /> Detail
+                    </button>
+                    {!tx.isAuto ? (
+                      <>
+                        <button
+                          onClick={() => handleOpenEditModal(tx)}
+                          aria-label={`Edit ${tx.trxNo}`}
+                          className="min-h-[44px] min-w-[44px] rounded-xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center cursor-pointer"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteConfirmTx(tx)}
+                          aria-label={`Hapus ${tx.trxNo}`}
+                          className="min-h-[44px] min-w-[44px] rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-[10px] text-slate-400 font-semibold px-2 py-1">Auto</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-10 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              <div className="flex flex-col items-center justify-center gap-2">
+                <Coins className="w-8 h-8 text-slate-300" />
+                <span>Belum ada transaksi arus kas yang sesuai dengan kriteria filter saat ini.</span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -1198,7 +1301,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
           }}
           className="fixed inset-0 bg-[#062c1d]/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl">
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
@@ -1212,7 +1315,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
@@ -1225,7 +1328,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   <span>{formError}</span>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Tanggal Transaksi *</label>
                   <input
@@ -1233,7 +1336,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                     required
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -1244,7 +1347,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                     value={txNumber}
                     onChange={(e) => setTxNumber(e.target.value)}
                     placeholder={addModalType === 'Pemasukan' ? 'KAS-IN-001' : 'KAS-OUT-001'}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono font-bold"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono font-bold"
                   />
                 </div>
               </div>
@@ -1254,7 +1357,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                 <select
                   value={txCategory}
                   onChange={(e) => setTxCategory(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 >
                   {addModalType === 'Pemasukan' ? (
                     <>
@@ -1292,21 +1395,22 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   value={txDescription}
                   onChange={(e) => setTxDescription(e.target.value)}
                   placeholder={addModalType === 'Pemasukan' ? 'e.g. Setoran modal kas tambahan pemilik' : 'e.g. Pembelian regulator gas dan selang safety'}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     required
                     value={txAmount === 0 ? '' : txAmount}
                     onChange={(e) => setTxAmount(e.target.value === '' ? 0 : Number(e.target.value))}
                     placeholder="0"
-                    className={`w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-black text-sm ${
+                    className={`w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-black text-base sm:text-sm ${
                       addModalType === 'Pemasukan' ? 'text-emerald-700' : 'text-rose-600'
                     }`}
                   />
@@ -1322,7 +1426,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   <select
                     value={txPaymentMethod}
                     onChange={(e) => setTxPaymentMethod(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   >
                     <option value="Kas Tunai">Kas Tunai (Cash)</option>
                     <option value="Transfer Bank BCA">Transfer Bank BCA</option>
@@ -1342,7 +1446,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   value={txNotes}
                   onChange={(e) => setTxNotes(e.target.value)}
                   placeholder="e.g. Bukti transfer no ref 891238912"
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
@@ -1350,13 +1454,13 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className={`px-5 py-2.5 rounded-xl text-white font-bold shadow-sm cursor-pointer ${
+                  className={`min-h-[44px] px-5 py-2.5 rounded-xl text-white font-bold shadow-sm cursor-pointer ${
                     addModalType === 'Pemasukan' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
                   }`}
                 >
@@ -1376,14 +1480,14 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
           }}
           className="fixed inset-0 bg-[#062c1d]/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl">
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <h3 className="text-base font-black text-slate-900">
                 Edit Transaksi Kas ({editingTransaction.trxNo})
               </h3>
               <button
                 onClick={() => setIsEditModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
@@ -1396,7 +1500,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   <span>{formError}</span>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Tanggal</label>
                   <input
@@ -1404,7 +1508,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                     required
                     value={txDate}
                     onChange={(e) => setTxDate(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -1414,7 +1518,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                     required
                     value={txNumber}
                     onChange={(e) => setTxNumber(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono font-bold"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono font-bold"
                   />
                 </div>
               </div>
@@ -1426,7 +1530,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   required
                   value={txCategory}
                   onChange={(e) => setTxCategory(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
@@ -1437,21 +1541,22 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   required
                   value={txDescription}
                   onChange={(e) => setTxDescription(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Nominal (Rp)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     required
                     value={txAmount === 0 ? '' : txAmount}
                     onChange={(e) => setTxAmount(e.target.value === '' ? 0 : Number(e.target.value))}
                     placeholder="0"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-black text-sm text-slate-900"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-black text-base sm:text-sm text-slate-900"
                   />
                   {txAmount > 0 && (
                     <div className="mt-1 text-[11px] font-bold text-[#087443] flex items-center justify-between">
@@ -1466,7 +1571,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                     type="text"
                     value={txPaymentMethod}
                     onChange={(e) => setTxPaymentMethod(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -1477,7 +1582,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   type="text"
                   value={txNotes}
                   onChange={(e) => setTxNotes(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
@@ -1485,13 +1590,13 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsEditModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer"
                 >
                   Simpan Perubahan
                 </button>
@@ -1509,7 +1614,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
           }}
           className="fixed inset-0 bg-[#062c1d]/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in"
         >
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl">
+          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-[#e9f8f0] text-[#087443] flex items-center justify-center">
@@ -1519,7 +1624,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               </div>
               <button
                 onClick={() => setIsSettingsModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
@@ -1537,7 +1642,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   required
                   value={settingsDate}
                   onChange={(e) => setSettingsDate(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
@@ -1545,12 +1650,13 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                 <label className="block font-bold text-slate-700 mb-1">Nominal Saldo Awal Kas (Rp) *</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   required
                   value={settingsAmount === 0 ? '' : settingsAmount}
                   onChange={(e) => setSettingsAmount(e.target.value === '' ? 0 : Number(e.target.value))}
                   placeholder="0"
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-black text-base text-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-black text-base text-[#087443]"
                 />
                 <div className="mt-1 flex items-center justify-between text-[11px]">
                   <span className="text-slate-500 font-medium">Terbaca:</span>
@@ -1565,7 +1671,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   value={settingsNotes}
                   onChange={(e) => setSettingsNotes(e.target.value)}
                   placeholder="e.g. Saldo kas operasional awal tahun usaha"
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
@@ -1573,13 +1679,13 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsSettingsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer"
                 >
                   Simpan Saldo Awal
                 </button>
@@ -1597,13 +1703,13 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
           }}
           className="fixed inset-0 bg-[#062c1d]/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in"
         >
-          <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg bg-white rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                   Rincian Transaksi Arus Kas
                 </span>
-                <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                <h3 className="text-lg font-black text-slate-900 flex flex-wrap items-center gap-2">
                   <span>{selectedDetailTx.trxNo}</span>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                     selectedDetailTx.type === 'Pemasukan' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
@@ -1614,7 +1720,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               </div>
               <button
                 onClick={() => setSelectedDetailTx(null)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
@@ -1666,7 +1772,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
             )}
 
             {selectedDetailTx.isAuto && (
-              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between gap-2">
+              <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Transaksi otomatis terintegrasi dari modul {selectedDetailTx.source}.</span>
@@ -1677,7 +1783,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                       setSelectedDetailTx(null);
                       onNavigate('sales');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[11px] cursor-pointer hover:bg-emerald-800 shrink-0"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-xs cursor-pointer hover:bg-emerald-800 shrink-0"
                   >
                     Buka Modul Penjualan
                   </button>
@@ -1688,7 +1794,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                       setSelectedDetailTx(null);
                       onNavigate('purchases');
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold text-[11px] cursor-pointer hover:bg-emerald-800 shrink-0"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-xs cursor-pointer hover:bg-emerald-800 shrink-0"
                   >
                     Buka Modul Pembelian
                   </button>
@@ -1700,7 +1806,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedDetailTx(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
               >
                 Tutup
               </button>
@@ -1736,7 +1842,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
               <button
                 type="button"
                 onClick={() => setDeleteConfirmTx(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer"
               >
                 Batal
               </button>
@@ -1746,7 +1852,7 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
                   onDeleteCashTransaction(deleteConfirmTx.id);
                   setDeleteConfirmTx(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer shadow-sm"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer shadow-sm"
               >
                 Ya, Hapus
               </button>

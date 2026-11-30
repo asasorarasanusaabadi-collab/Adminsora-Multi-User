@@ -201,20 +201,20 @@ export const HPPView: React.FC<HPPViewProps> = ({
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={handleReset}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>
           <button
             onClick={handleDownloadPDF}
-            className="px-3.5 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
             title="Download Dokumen Hasil Perhitungan HPP format PDF"
           >
             <Download className="w-3.5 h-3.5" /> Download PDF HPP
           </button>
           <button
             onClick={handleSave}
-            className="px-4 py-2 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Save className="w-3.5 h-3.5" /> Simpan HPP
           </button>
@@ -232,7 +232,7 @@ export const HPPView: React.FC<HPPViewProps> = ({
           </div>
           <button
             onClick={() => setDownloadSuccess(false)}
-            className="text-xs font-bold text-[#087443] hover:underline cursor-pointer"
+            className="min-h-[44px] px-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer"
           >
             Tutup
           </button>
@@ -268,28 +268,30 @@ export const HPPView: React.FC<HPPViewProps> = ({
                     type="date"
                     value={hppDate}
                     onChange={(e) => setHppDate(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Jumlah Batch (porsi)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     value={batchQty}
                     onChange={(e) => setBatchQty(Number(e.target.value))}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-bold"
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Target Margin (%)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     max="99"
                     value={targetMargin}
                     onChange={(e) => setTargetMargin(Number(e.target.value))}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold text-[#f47b20]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-bold text-[#f47b20]"
                   />
                 </div>
               </div>
@@ -302,12 +304,12 @@ export const HPPView: React.FC<HPPViewProps> = ({
               <h2 className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
                 <span>2.</span> Rincian Bahan Baku
               </h2>
-              <span className="font-bold text-[#087443] text-xs">
+              <span className="font-bold text-[#087443] text-xs tabular-nums">
                 Subtotal: {rupiah(rawMaterialTotal)}
               </span>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {rows.length > 0 ? (
                 rows.map((row) => {
                   const currentIng = ingredients.find((i) => i.id === row.ingredientId);
@@ -316,16 +318,16 @@ export const HPPView: React.FC<HPPViewProps> = ({
                   return (
                     <div
                       key={row.id}
-                      className="p-2.5 rounded-xl bg-[#fbfdfc] border border-slate-200/80 grid grid-cols-12 gap-2 items-center"
+                      className="p-3 rounded-xl bg-[#fbfdfc] border border-slate-200/80 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end sm:items-center"
                     >
-                      <div className="col-span-5">
-                        <label className="block text-[10px] text-slate-500 font-bold mb-0.5">Bahan</label>
+                      <div className="sm:col-span-5">
+                        <label className="block text-[10px] text-slate-500 font-bold mb-1">Bahan</label>
                         <select
                           value={row.ingredientId}
                           onChange={(e) =>
                             handleUpdateRow(row.id, 'ingredientId', Number(e.target.value))
                           }
-                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs outline-none"
+                          className="w-full min-h-[44px] bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-base sm:text-xs outline-none focus:border-[#087443]"
                         >
                           {ingredients.map((ing) => (
                             <option key={ing.id} value={ing.id}>
@@ -335,42 +337,47 @@ export const HPPView: React.FC<HPPViewProps> = ({
                         </select>
                       </div>
 
-                      <div className="col-span-2">
-                        <label className="block text-[10px] text-slate-500 font-bold mb-0.5">
-                          Qty ({currentIng?.unit || 'kg'})
-                        </label>
-                        <input
-                          type="number"
-                          step="0.1"
-                          value={row.qty}
-                          onChange={(e) => handleUpdateRow(row.id, 'qty', Number(e.target.value))}
-                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs font-bold outline-none"
-                        />
+                      <div className="grid grid-cols-2 sm:contents gap-2.5">
+                        <div className="sm:col-span-2">
+                          <label className="block text-[10px] text-slate-500 font-bold mb-1">
+                            Qty ({currentIng?.unit || 'kg'})
+                          </label>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            step="0.1"
+                            value={row.qty}
+                            onChange={(e) => handleUpdateRow(row.id, 'qty', Number(e.target.value))}
+                            className="w-full min-h-[44px] bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-base sm:text-xs font-bold outline-none focus:border-[#087443]"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <label className="block text-[10px] text-slate-500 font-bold mb-1">
+                            Harga Satuan
+                          </label>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={row.price}
+                            onChange={(e) => handleUpdateRow(row.id, 'price', Number(e.target.value))}
+                            className="w-full min-h-[44px] bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-base sm:text-xs outline-none focus:border-[#087443]"
+                          />
+                        </div>
                       </div>
 
-                      <div className="col-span-3">
-                        <label className="block text-[10px] text-slate-500 font-bold mb-0.5">
-                          Harga Satuan
-                        </label>
-                        <input
-                          type="number"
-                          value={row.price}
-                          onChange={(e) => handleUpdateRow(row.id, 'price', Number(e.target.value))}
-                          className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs outline-none"
-                        />
-                      </div>
-
-                      <div className="col-span-2 flex items-center justify-end gap-1.5 pt-3">
-                        <span className="text-[10px] font-bold text-slate-700 hidden sm:inline">
+                      <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 pt-1 sm:pt-4 border-t sm:border-t-0 border-slate-100">
+                        <span className="text-xs sm:text-[10px] font-bold text-slate-700 tabular-nums">
                           {rupiah(lineTotal)}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleRemoveRow(row.id)}
-                          className="p-1 rounded-md text-rose-500 hover:bg-rose-50 cursor-pointer"
+                          className="min-h-[44px] min-w-[44px] p-2 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer flex items-center justify-center"
                           title="Hapus baris"
+                          aria-label="Hapus baris"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -386,7 +393,7 @@ export const HPPView: React.FC<HPPViewProps> = ({
             <button
               type="button"
               onClick={handleAddRow}
-              className="mt-2.5 px-3 py-1.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1 cursor-pointer border border-[#cbeedc]"
+              className="mt-2.5 min-h-[44px] px-4 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-[#cbeedc]"
             >
               <Plus className="w-3.5 h-3.5" /> Tambah Bahan
             </button>
@@ -402,36 +409,40 @@ export const HPPView: React.FC<HPPViewProps> = ({
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Tenaga Kerja</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={laborCost}
                   onChange={(e) => setLaborCost(Number(e.target.value))}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-xs outline-none"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Kemasan Box</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={packCost}
                   onChange={(e) => setPackCost(Number(e.target.value))}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-xs outline-none"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Listrik / Gas</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={utilCost}
                   onChange={(e) => setUtilCost(Number(e.target.value))}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-xs outline-none"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">Overhead Lain</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={ovhCost}
                   onChange={(e) => setOvhCost(Number(e.target.value))}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-xs outline-none"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
             </div>
@@ -494,13 +505,13 @@ export const HPPView: React.FC<HPPViewProps> = ({
             <div className="pt-2 space-y-2">
               <button
                 onClick={handleDownloadPDF}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
               >
                 <Download className="w-4 h-4" /> Download Formulir HPP (PDF)
               </button>
               <button
                 onClick={handleSave}
-                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-amber-50 text-[#f47b20] border border-[#f47b20] font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
+                className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-white hover:bg-amber-50 text-[#f47b20] border border-[#f47b20] font-bold text-xs shadow-xs transition-all cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <Save className="w-4 h-4" /> Simpan Hasil ke Riwayat
               </button>
@@ -510,8 +521,8 @@ export const HPPView: React.FC<HPPViewProps> = ({
       </div>
 
       {/* History Table */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-slate-800">Riwayat Perhitungan HPP</h2>
             <p className="text-xs text-slate-400">Data HPP yang pernah disimpan dan siap dicetak ulang ke PDF.</p>
@@ -523,14 +534,68 @@ export const HPPView: React.FC<HPPViewProps> = ({
                   onClearHPPHistory();
                 }
               }}
-              className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-bold text-xs transition-colors cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-bold text-xs transition-colors cursor-pointer"
             >
               Hapus Riwayat
             </button>
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {hppHistory.length > 0 ? (
+            hppHistory.map((h) => (
+              <div
+                key={h.id}
+                className="p-4 rounded-2xl bg-[#fbfdfc] border border-slate-200/80 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-slate-500 tabular-nums">{fmtDate(h.date)}</p>
+                    <h3 className="font-bold text-sm text-slate-900 mt-0.5 leading-snug">{h.productName}</h3>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-50 text-[#f47b20] border border-amber-200 shrink-0 tabular-nums">
+                    Margin {h.margin}%
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs pt-2 border-t border-slate-100">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Batch Qty</span>
+                    <span className="font-semibold text-slate-700 tabular-nums">{h.qty} porsi</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Total Biaya</span>
+                    <span className="font-semibold text-slate-700 tabular-nums">{rupiah(h.total)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">HPP / Unit</span>
+                    <span className="font-bold text-[#087443] tabular-nums">{rupiah(h.unit)}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Harga Jual Rekomendasi</span>
+                    <span className="font-extrabold text-slate-900 tabular-nums">{rupiah(h.selling)}</span>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100">
+                  <button
+                    onClick={() => handleDownloadSavedItemPDF(h)}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors border border-[#cbeedc]"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Unduh PDF Lembar Kerja HPP
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-8 text-center text-slate-400 text-xs">
+              Belum ada riwayat perhitungan HPP.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">

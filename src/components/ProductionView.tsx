@@ -194,7 +194,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
             setDownloadFilteredProductions(productions);
             setIsDownloadModalOpen(true);
           }}
-          className="px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] border border-[#cbeedc] font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors"
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] border border-[#cbeedc] font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer self-start sm:self-auto transition-colors"
           title="Download Laporan Produksi Resmi (PDF / Excel) dengan pilihan periode"
         >
           <Download className="w-4 h-4 text-[#087443]" />
@@ -228,11 +228,12 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   required
                   value={qty}
                   onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 outline-none focus:border-[#087443] font-bold text-slate-800"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] font-bold text-slate-800"
                 />
               </div>
 
@@ -243,7 +244,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   required
                   value={prodDate}
                   onChange={(e) => setProdDate(e.target.value)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 outline-none focus:border-[#087443] text-slate-800"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] text-slate-800"
                 />
               </div>
             </div>
@@ -257,7 +258,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                 value={buyer}
                 onChange={(e) => setBuyer(e.target.value)}
                 placeholder="e.g. Katering Sehat PT ABC / Event BUMN"
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 outline-none focus:border-[#087443] text-slate-800"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] text-slate-800"
               />
             </div>
 
@@ -268,7 +269,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Catatan batch produksi, QC rasa, atau suhu penyimpanan..."
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 outline-none focus:border-[#087443] text-slate-800"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] text-slate-800"
               />
             </div>
 
@@ -276,13 +277,13 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
               <button
                 type="button"
                 onClick={handleReset}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Reset
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-md flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-md flex items-center gap-1.5 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" /> Simpan Catatan Produksi
               </button>
@@ -308,7 +309,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenPrintModalForCurrent}
-                  className="px-3 py-1.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                  className="min-h-[44px] px-3 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
                   title="Buka dialog pengaturan cetak label"
                 >
                   <Printer className="w-3.5 h-3.5" /> Cetak Label ({activeLabelSize.name})
@@ -334,7 +335,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                       key={sizeOpt.id}
                       type="button"
                       onClick={() => setSelectedLabelSizeId(sizeOpt.id)}
-                      className={`px-2.5 py-1.5 rounded-xl text-left transition-all border cursor-pointer relative ${
+                      className={`min-h-[44px] px-2.5 py-2 rounded-xl text-left transition-all border cursor-pointer relative ${
                         isSelected
                           ? 'border-[#087443] bg-white text-[#087443] font-bold shadow-xs ring-1.5 ring-[#087443]/30'
                           : 'border-slate-200 bg-white/70 hover:bg-white text-slate-700 font-medium'
@@ -354,15 +355,15 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
               {/* Posisi Cetak Khusus 10x15 */}
               {selectedLabelSizeId === '10x15' && (
-                <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[10px]">
+                <div className="pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2 text-[10px]">
                   <span className="font-extrabold text-slate-700 flex items-center gap-1">
                     <span>🔄</span> Posisi Cetak:
                   </span>
-                  <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
+                  <div className="inline-flex rounded-xl bg-white border border-slate-200 p-0.5">
                     <button
                       type="button"
                       onClick={() => setLabelOrientation('portrait')}
-                      className={`px-2 py-0.5 rounded-md font-black cursor-pointer transition-colors ${
+                      className={`min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg font-black cursor-pointer transition-colors ${
                         labelOrientation === 'portrait'
                           ? 'bg-[#087443] text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -373,7 +374,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setLabelOrientation('landscape')}
-                      className={`px-2 py-0.5 rounded-md font-black cursor-pointer transition-colors ${
+                      className={`min-h-[44px] sm:min-h-[34px] px-2.5 py-1 rounded-lg font-black cursor-pointer transition-colors ${
                         labelOrientation === 'landscape'
                           ? 'bg-[#087443] text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -400,7 +401,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                         key={k}
                         type="button"
                         onClick={() => setSelectedFontSizePreset(k)}
-                        className={`px-1 py-1 rounded-lg text-[9px] font-bold border transition-all cursor-pointer text-center ${
+                        className={`min-h-[44px] sm:min-h-[34px] px-1 py-1 rounded-lg text-[10px] font-bold border transition-all cursor-pointer text-center ${
                           selectedFontSizePreset === k
                             ? 'bg-[#087443] text-white border-[#087443] shadow-2xs'
                             : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
@@ -417,11 +418,11 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-[10px] font-bold text-slate-600">Mode Tampilan:</span>
                   </div>
-                  <div className="inline-flex w-full rounded-lg bg-white border border-slate-200 p-0.5 text-[10px]">
+                  <div className="inline-flex w-full rounded-xl bg-white border border-slate-200 p-0.5 text-[10px]">
                     <button
                       type="button"
                       onClick={() => setPreviewZoom('actual')}
-                      className={`flex-1 py-0.5 rounded-md font-semibold cursor-pointer text-center ${
+                      className={`flex-1 min-h-[44px] sm:min-h-[34px] py-1 rounded-lg font-semibold cursor-pointer text-center ${
                         previewZoom === 'actual'
                           ? 'bg-[#087443] text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -432,7 +433,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setPreviewZoom('zoom')}
-                      className={`flex-1 py-0.5 rounded-md font-semibold cursor-pointer text-center ${
+                      className={`flex-1 min-h-[44px] sm:min-h-[34px] py-1 rounded-lg font-semibold cursor-pointer text-center ${
                         previewZoom === 'zoom'
                           ? 'bg-[#087443] text-white shadow-2xs'
                           : 'text-slate-600 hover:text-slate-900'
@@ -468,26 +469,26 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
               <button
                 type="button"
                 onClick={handleDirectPrintCurrent}
-                className="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#087443] font-bold text-xs border border-emerald-200 cursor-pointer transition-colors flex items-center justify-center gap-1"
+                className="flex-1 sm:flex-initial min-h-[44px] px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#087443] font-bold text-xs border border-emerald-200 cursor-pointer transition-colors flex items-center justify-center gap-1"
                 title="Cetak langsung dengan ukuran aktif"
               >
-                <Printer className="w-3 h-3" /> Cetak Cepat ({qty} Porsi)
+                <Printer className="w-3.5 h-3.5" /> Cetak Cepat ({qty} Porsi)
               </button>
               <button
                 type="button"
                 onClick={handleDirectDownloadPdfCurrent}
-                className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-[#087443] font-bold text-xs border border-emerald-200 cursor-pointer transition-colors flex items-center justify-center gap-1"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 text-[#087443] font-bold text-xs border border-emerald-200 cursor-pointer transition-colors flex items-center justify-center gap-1"
                 title={`Unduh label PDF ukuran ${activeLabelSize.widthMm}×${activeLabelSize.heightMm} mm`}
               >
-                <Download className="w-3 h-3" /> PDF
+                <Download className="w-3.5 h-3.5" /> PDF
               </button>
               <button
                 type="button"
                 onClick={handleOpenPrintModalForCurrent}
-                className="flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 cursor-pointer transition-colors flex items-center justify-center gap-1"
+                className="flex-1 sm:flex-initial min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 cursor-pointer transition-colors flex items-center justify-center gap-1"
                 title="Atur opsi cetak dan salinan lembar"
               >
-                <Sliders className="w-3 h-3" /> Opsi Cetak
+                <Sliders className="w-3.5 h-3.5" /> Opsi Cetak
               </button>
             </div>
           </div>
@@ -508,7 +509,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                 setDownloadFilteredProductions(productions);
                 setIsDownloadModalOpen(true);
               }}
-              className="px-3.5 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-[#cbeedc] transition-colors shadow-2xs"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-[#cbeedc] transition-colors shadow-2xs"
               title="Download Laporan PDF berdasarkan rentang tanggal"
             >
               <Download className="w-4 h-4 text-[#087443]" /> Download PDF
@@ -518,7 +519,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                 type="button"
                 id="open-clear-all-productions-btn"
                 onClick={() => setIsClearAllModalOpen(true)}
-                className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
                 title="Hapus seluruh riwayat batch produksi"
               >
                 <Trash2 className="w-4 h-4 text-rose-600" /> Hapus Semua Riwayat
@@ -527,7 +528,69 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {productions.length > 0 ? (
+            productions.map((p) => {
+              const matchedProd = products.find((prod) => prod.name === p.productName);
+              return (
+                <div
+                  key={p._docId || p.batch || String(p.id)}
+                  className="p-4 rounded-2xl bg-[#fbfdfc] border border-slate-200/80 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500 tabular-nums">{fmtDate(p.date)}</p>
+                      <h3 className="font-bold text-sm text-slate-900 mt-0.5 leading-snug">{p.productName}</h3>
+                      <p className="font-mono text-xs font-bold text-[#087443] mt-0.5">{p.batch}</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-[#e9f8f0] text-[#087443] tabular-nums shrink-0">
+                      {p.qty} Porsi
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs pt-2 border-t border-slate-100">
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Kedaluwarsa (ED)</span>
+                      <span className="font-bold text-rose-600 tabular-nums">{fmtDate(p.ed)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-slate-400 block">Tujuan / Pembeli</span>
+                      <span className="font-medium text-slate-700 truncate block">{p.buyer || '-'}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenPrintModalForBatch(p, matchedProd)}
+                      className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors border border-[#cbeedc]"
+                    >
+                      <Printer className="w-3.5 h-3.5" /> Cetak Label
+                    </button>
+                    {onDeleteProduction && (
+                      <button
+                        type="button"
+                        onClick={() => setBatchToDelete(p)}
+                        className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs inline-flex items-center justify-center gap-1 cursor-pointer transition-colors border border-rose-200"
+                        title={`Hapus riwayat batch ${p.batch}`}
+                        aria-label={`Hapus riwayat batch ${p.batch}`}
+                      >
+                        <Trash2 className="w-4 h-4 text-rose-600" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          ) : (
+            <div className="py-8 text-center text-slate-400 text-xs">
+              Belum ada catatan batch produksi.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -617,7 +680,8 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
             <button
               type="button"
               onClick={() => setBatchToDelete(null)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] absolute top-3 right-3 text-slate-400 hover:text-slate-600 p-2 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Tutup modal"
             >
               <X className="w-4 h-4" />
             </button>
@@ -658,7 +722,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
               <button
                 type="button"
                 onClick={() => setBatchToDelete(null)}
-                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -680,7 +744,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                     }
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" /> {isDeleting ? 'Menghapus...' : 'Ya, Hapus Batch'}
               </button>
@@ -699,7 +763,8 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
             <button
               type="button"
               onClick={() => setIsClearAllModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1 rounded-lg transition-colors cursor-pointer"
+              className="min-h-[44px] min-w-[44px] absolute top-3 right-3 text-slate-400 hover:text-slate-600 p-2 rounded-xl flex items-center justify-center transition-colors cursor-pointer"
+              aria-label="Tutup modal"
             >
               <X className="w-4 h-4" />
             </button>
@@ -721,7 +786,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsClearAllModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-bold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -743,7 +808,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                     }
                   }
                 }}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm inline-flex items-center gap-1.5"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm inline-flex items-center gap-1.5"
               >
                 <Trash2 className="w-3.5 h-3.5" /> {isDeleting ? 'Mengosongkan...' : 'Ya, Hapus Semua'}
               </button>
@@ -769,7 +834,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-800 animate-in fade-in slide-in-from-bottom-2">
+        <div className="fixed bottom-24 md:bottom-5 right-4 sm:right-5 z-50 flex items-center gap-2 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-800 animate-in fade-in slide-in-from-bottom-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>

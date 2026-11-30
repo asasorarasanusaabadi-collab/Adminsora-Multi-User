@@ -524,7 +524,7 @@ export const TaxReportView: React.FC<TaxReportViewProps> = ({
   };
 
   // Copy DJP Billing text
-  const handleCopyBilling = () => {
+  const handleCopyBilling = async () => {
     const text = `KAP: 411128
 KJS: 420 (PPh Final UMKM PP 20/2026)
 Wajib Pajak: ${msmeName}
@@ -534,9 +534,13 @@ Jumlah Setoran Pajak: ${rupiah(totals.totalTax)}
 Kode Billing Simulasi: ${billingCode}
 Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
 
-    navigator.clipboard.writeText(text);
-    setCopyFeedback('Informasi Kode Billing DJP disalin ke clipboard!');
-    setTimeout(() => setCopyFeedback(null), 3000);
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyFeedback('Informasi Kode Billing DJP disalin ke clipboard!');
+    } catch {
+      setCopyFeedback('Salin manual tidak diizinkan browser. Gunakan tombol Unduh Dokumen atau Cetak.');
+    }
+    setTimeout(() => setCopyFeedback(null), 3500);
   };
 
   return (
@@ -562,7 +566,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
           <button
             onClick={handlePrint}
             title="Cetak atau Simpan sebagai PDF"
-            className="px-4 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-bold flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
           >
             <Printer className="w-4 h-4" /> Cetak / Simpan PDF
           </button>
@@ -570,7 +574,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
           <button
             onClick={handleDownloadHTMLDocument}
             title="Unduh Berkas Dokumen HTML / Standalone PDF"
-            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Unduh Dokumen
           </button>
@@ -578,7 +582,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
           <button
             onClick={handleExportExcel}
             title="Export Excel Rekap Pajak"
-            className="px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d5f3e2] text-[#087443] border border-[#cbeedc] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d5f3e2] text-[#087443] border border-[#cbeedc] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" /> Excel (.xlsx)
           </button>
@@ -586,7 +590,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
           <button
             onClick={handleDownloadJSONPayload}
             title="Unduh Data Payload JSON e-SPT"
-            className="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/70 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200/70 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileCode className="w-3.5 h-3.5 text-amber-700" /> Payload JSON
           </button>
@@ -614,7 +618,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
           <div className="flex items-center gap-2">
             <button
               onClick={() => setUseSimulatedData(!useSimulatedData)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border ${
                 useSimulatedData
                   ? 'bg-amber-100 text-amber-900 border-amber-300'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
@@ -634,7 +638,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
               <button
                 type="button"
                 onClick={() => setTaxpayerType('Badan')}
-                className={`py-1.5 px-2 rounded-lg font-bold text-center transition-all cursor-pointer ${
+                className={`min-h-[44px] py-1.5 px-2 rounded-lg font-bold text-center transition-all cursor-pointer ${
                   taxpayerType === 'Badan'
                     ? 'bg-[#087443] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -645,7 +649,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
               <button
                 type="button"
                 onClick={() => setTaxpayerType('Orang Pribadi')}
-                className={`py-1.5 px-2 rounded-lg font-bold text-center transition-all cursor-pointer ${
+                className={`min-h-[44px] py-1.5 px-2 rounded-lg font-bold text-center transition-all cursor-pointer ${
                   taxpayerType === 'Orang Pribadi'
                     ? 'bg-[#087443] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -667,7 +671,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-              className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 font-bold text-slate-800 outline-none focus:border-[#087443]"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-base sm:text-xs font-bold text-slate-800 outline-none focus:border-[#087443]"
             >
               {availableYears.map((y) => (
                 <option key={y} value={y}>
@@ -687,7 +691,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
                 const val = e.target.value;
                 setSelectedMonth(val === 'all' ? 'all' : parseInt(val, 10));
               }}
-              className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 font-bold text-slate-800 outline-none focus:border-[#087443]"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-base sm:text-xs font-bold text-slate-800 outline-none focus:border-[#087443]"
             >
               <option value="all">Setahun Penuh (12 Bulan / SPT Tahunan)</option>
               {MONTH_NAMES.map((m, idx) => (
@@ -704,10 +708,11 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
             <label className="block font-bold text-slate-700">NPWP Wajib Pajak (16/15 Digit)</label>
             <input
               type="text"
+              inputMode="numeric"
               value={msmeNpwp}
               onChange={(e) => setMsmeNpwp(e.target.value)}
               placeholder="01.234.567.8-012.000"
-              className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 font-mono font-bold text-slate-800 outline-none focus:border-[#087443]"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-base sm:text-xs font-mono font-bold text-slate-800 outline-none focus:border-[#087443]"
             />
             <p className="text-[10px] text-slate-500">Nomor Pokok Wajib Pajak terdaftar di DJP.</p>
           </div>
@@ -721,7 +726,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
               type="text"
               value={msmeName}
               onChange={(e) => setMsmeName(e.target.value)}
-              className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 font-bold text-slate-800 outline-none focus:border-[#087443]"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-base sm:text-xs font-bold text-slate-800 outline-none focus:border-[#087443]"
             />
           </div>
           <div>
@@ -730,7 +735,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
               type="text"
               value={msmeAddress}
               onChange={(e) => setMsmeAddress(e.target.value)}
-              className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-slate-700 outline-none focus:border-[#087443]"
+              className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2 text-base sm:text-xs text-slate-700 outline-none focus:border-[#087443]"
             />
           </div>
         </div>
@@ -893,8 +898,64 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
           </div>
         </div>
 
+        {/* BODY - MOBILE CARD VIEW (HIDDEN ON PRINT & MD+) */}
+        <div className="md:hidden print:hidden space-y-2.5">
+          {displayRecords.map((item, idx) => (
+            <div key={idx} className="rounded-xl border border-slate-200 bg-[#fbfdfc] p-3.5 space-y-2 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-bold text-slate-400">#{idx + 1}</span>
+                  <h4 className="font-bold text-slate-900 text-sm">
+                    {item.periodLabel}
+                    {item.salesCount > 0 && (
+                      <span className="ml-1.5 text-[11px] font-normal text-slate-400">
+                        ({item.salesCount} trx)
+                      </span>
+                    )}
+                  </h4>
+                  <p className="text-[10px] text-slate-500 mt-0.5">{item.note}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="text-[10px] text-slate-400 font-bold uppercase block">PPh 0.5%</span>
+                  <span className="font-mono font-black text-sm text-[#087443]">{rupiah(item.taxDue)}</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-[11px]">
+                <div>
+                  <span className="text-slate-400 block">Omzet</span>
+                  <span className="font-mono font-semibold text-slate-800">{rupiah(item.grossSales)}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block">Akum. YTD</span>
+                  <span className="font-mono text-slate-600">{rupiah(item.accumulatedYTD)}</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-slate-400 block">Kena Pajak</span>
+                  <span className="font-mono font-bold text-slate-900">{rupiah(item.taxableTurnover)}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+          <div className="rounded-xl bg-[#e9f8f0] border-2 border-[#087443] p-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-black uppercase text-[#087443]">TOTAL KESELURUHAN</span>
+              <span className="font-mono font-black text-base text-[#087443]">{rupiah(totals.totalTax)}</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-emerald-200 text-[11px]">
+              <div>
+                <span className="text-emerald-700 block">Total Omzet Bruto</span>
+                <span className="font-mono font-bold text-slate-900">{rupiah(totals.totalGross)}</span>
+              </div>
+              <div className="text-right">
+                <span className="text-emerald-700 block">Total Kena Pajak</span>
+                <span className="font-mono font-bold text-slate-900">{rupiah(totals.totalTaxable)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* BODY - SUMMARY TABLE */}
-        <div className="overflow-x-auto rounded-xl border border-slate-200">
+        <div className="hidden md:block print:block overflow-x-auto rounded-xl border border-slate-200">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#087443] text-white font-bold text-[11px]">
@@ -989,7 +1050,7 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
 
           <button
             onClick={handleCopyBilling}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
           >
             <Copy className="w-3.5 h-3.5 text-[#087443]" /> Salin Info Setor
           </button>
@@ -1069,39 +1130,60 @@ Dibuat melalui: MinSora ERP (${msmeName || resolvedOrgName})`;
 
           <button
             onClick={() => onNavigate('sales')}
-            className="text-xs font-bold text-[#087443] hover:text-[#065b34] flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] px-2 text-xs font-bold text-[#087443] hover:text-[#065b34] flex items-center gap-1 cursor-pointer self-start sm:self-auto"
           >
             Buka Fitur Penjualan <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
         {matchingSalesTransactions.length > 0 ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 text-xs">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 text-[11px] font-bold text-slate-600 border-b border-slate-200">
-                  <th className="py-2 px-3">Tanggal</th>
-                  <th className="py-2 px-3">Produk</th>
-                  <th className="py-2 px-3 text-center">Qty</th>
-                  <th className="py-2 px-3 text-right">Harga Satuan</th>
-                  <th className="py-2 px-3 text-right">Total Transaksi</th>
-                  <th className="py-2 px-3">Pelanggan / Pembeli</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {matchingSalesTransactions.map((s, idx) => (
-                  <tr key={idx} className="hover:bg-slate-50/70">
-                    <td className="py-2 px-3 text-slate-600 font-mono">{fmtDate(s.date)}</td>
-                    <td className="py-2 px-3 font-bold text-slate-800">{s.productName}</td>
-                    <td className="py-2 px-3 text-center font-semibold">{s.qty}</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-600">{rupiah(s.price)}</td>
-                    <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">{rupiah(s.total)}</td>
-                    <td className="py-2 px-3 text-slate-600">{s.buyer || 'Pelanggan Umum'}</td>
+          <>
+            {/* Mobile Evidence Cards */}
+            <div className="md:hidden print:hidden space-y-2.5">
+              {matchingSalesTransactions.map((s, idx) => (
+                <div key={idx} className="rounded-xl border border-slate-200 bg-[#fbfdfc] p-3.5 space-y-1.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-slate-900">{s.productName}</h4>
+                      <p className="text-[11px] text-slate-500 font-mono">{fmtDate(s.date)}</p>
+                    </div>
+                    <span className="font-mono font-black text-slate-900 shrink-0">{rupiah(s.total)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 pt-1 border-t border-slate-100">
+                    <span>{s.qty} × {rupiah(s.price)}</span>
+                    <span className="font-medium truncate max-w-[160px]">{s.buyer || 'Pelanggan Umum'}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden md:block print:block overflow-x-auto rounded-xl border border-slate-200 text-xs">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 text-[11px] font-bold text-slate-600 border-b border-slate-200">
+                    <th className="py-2 px-3">Tanggal</th>
+                    <th className="py-2 px-3">Produk</th>
+                    <th className="py-2 px-3 text-center">Qty</th>
+                    <th className="py-2 px-3 text-right">Harga Satuan</th>
+                    <th className="py-2 px-3 text-right">Total Transaksi</th>
+                    <th className="py-2 px-3">Pelanggan / Pembeli</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {matchingSalesTransactions.map((s, idx) => (
+                    <tr key={idx} className="hover:bg-slate-50/70">
+                      <td className="py-2 px-3 text-slate-600 font-mono">{fmtDate(s.date)}</td>
+                      <td className="py-2 px-3 font-bold text-slate-800">{s.productName}</td>
+                      <td className="py-2 px-3 text-center font-semibold">{s.qty}</td>
+                      <td className="py-2 px-3 text-right font-mono text-slate-600">{rupiah(s.price)}</td>
+                      <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">{rupiah(s.total)}</td>
+                      <td className="py-2 px-3 text-slate-600">{s.buyer || 'Pelanggan Umum'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : (
           <div className="p-6 rounded-xl bg-slate-50 text-center border border-dashed border-slate-200">
             <p className="text-xs text-slate-500 font-medium">

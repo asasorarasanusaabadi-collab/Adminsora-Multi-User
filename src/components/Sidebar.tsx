@@ -15,7 +15,8 @@ import {
   LogOut,
   ChevronRight,
   ChevronLeft,
-  X
+  X,
+  Menu
 } from 'lucide-react';
 import { NavPage } from '../types';
 
@@ -27,6 +28,7 @@ interface SidebarProps {
   isCollapsed: boolean;
   onToggleCollapse: () => void;
   mobileOpen: boolean;
+  onOpenMobile?: () => void;
   onCloseMobile: () => void;
   onLogout: () => void;
   ingredientIssuesCount?: number;
@@ -51,6 +53,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isCollapsed,
   onToggleCollapse,
   mobileOpen,
+  onOpenMobile,
   onCloseMobile,
   onLogout,
   ingredientIssuesCount = 0,
@@ -118,14 +121,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={onToggleCollapse}
               title={isCollapsed ? 'Perluas Menu' : 'Ciutkan Menu'}
-              className="hidden lg:flex w-8 h-8 rounded-lg bg-[#0b5437] hover:bg-[#0d6945] text-[#b9dfca] hover:text-white items-center justify-center transition-colors cursor-pointer"
+              className="hidden lg:flex min-h-[44px] min-w-[44px] rounded-lg bg-[#0b5437] hover:bg-[#0d6945] text-[#b9dfca] hover:text-white items-center justify-center transition-colors cursor-pointer"
             >
               {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             </button>
 
             <button
               onClick={onCloseMobile}
-              className="lg:hidden w-8 h-8 rounded-lg bg-[#0b5437] text-white flex items-center justify-center"
+              aria-label="Tutup Menu"
+              className="lg:hidden min-h-[44px] min-w-[44px] rounded-lg bg-[#0b5437] text-white flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -133,7 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Scrollable Navigation Menu */}
-        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3.5 custom-scrollbar no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 overflow-y-auto px-3 py-3 pb-20 lg:pb-4 space-y-3.5 custom-scrollbar no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {/* SECTION 1: UTAMA */}
           <div>
             {!isCollapsed && (
@@ -145,7 +149,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('dashboard')}
                 title="Dashboard Utama"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'dashboard'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -169,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('products')}
                 title="Daftar Produk"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'products' || currentPage === 'productImport'
                     ? 'bg-[#087443] text-white shadow-xs'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43]/70 hover:text-white'
@@ -182,7 +186,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('ingredients')}
                 title="Daftar Bahan (Halal)"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative ${
                   currentPage === 'ingredients' || currentPage === 'ingredientImport'
                     ? 'bg-[#087443] text-white shadow-xs'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43]/70 hover:text-white'
@@ -217,7 +221,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('production')}
                 title="Produksi & Batch"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'production'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -230,7 +234,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('purchases')}
                 title="Pembelian Bahan"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'purchases'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -243,7 +247,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('hpp')}
                 title="Kalkulator HPP"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'hpp'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -266,7 +270,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('sales')}
                 title="Penjualan & Invoice"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'sales'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -279,7 +283,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('finance')}
                 title="Keuangan & Laba Rugi"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'finance'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -292,7 +296,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('tax')}
                 title="Pajak UMKM (PP 20/2026: PPh Final 0.5% Berlaku Selamanya)"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'tax'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -322,7 +326,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('reports')}
                 title="Audit Internal & Laporan"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'reports'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -335,7 +339,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('alerts')}
                 title="Notifikasi Kepatuhan"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'alerts'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -367,7 +371,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('settings')}
                 title="Profil & Pengaturan"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'settings'
                     ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
                     : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
@@ -380,7 +384,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={onLogout}
                 title="Keluar dari Aplikasi"
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-300 hover:bg-rose-950/50 hover:text-white transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-300 hover:bg-rose-950/50 hover:text-white transition-all cursor-pointer ${
                   isCollapsed ? 'justify-center px-0' : ''
                 }`}
               >
@@ -404,6 +408,86 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
       </aside>
+
+      {/* Fixed Bottom Navigation Bar specifically for Mobile (<768px) */}
+      <nav
+        aria-label="Navigasi Utama Mobile"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden"
+      >
+        <div className="grid grid-cols-5 gap-1">
+          <button
+            type="button"
+            onClick={() => handleNav('dashboard')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
+              currentPage === 'dashboard'
+                ? 'text-[#087443] bg-emerald-50 font-extrabold'
+                : 'text-slate-500 hover:text-slate-800 font-semibold'
+            }`}
+          >
+            <LayoutDashboard className="w-5 h-5 shrink-0" />
+            <span className="text-[11px] leading-none whitespace-nowrap">Beranda</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('products')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
+              currentPage === 'products' || currentPage === 'productImport'
+                ? 'text-[#087443] bg-emerald-50 font-extrabold'
+                : 'text-slate-500 hover:text-slate-800 font-semibold'
+            }`}
+          >
+            <UtensilsCrossed className="w-5 h-5 shrink-0" />
+            <span className="text-[11px] leading-none whitespace-nowrap">Produk</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('production')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
+              currentPage === 'production'
+                ? 'text-[#087443] bg-emerald-50 font-extrabold'
+                : 'text-slate-500 hover:text-slate-800 font-semibold'
+            }`}
+          >
+            <Factory className="w-5 h-5 shrink-0" />
+            <span className="text-[11px] leading-none whitespace-nowrap">Produksi</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleNav('sales')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
+              currentPage === 'sales'
+                ? 'text-[#087443] bg-emerald-50 font-extrabold'
+                : 'text-slate-500 hover:text-slate-800 font-semibold'
+            }`}
+          >
+            <BadgePercent className="w-5 h-5 shrink-0" />
+            <span className="text-[11px] leading-none whitespace-nowrap">Jual</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => (mobileOpen ? onCloseMobile() : onOpenMobile?.())}
+            aria-expanded={mobileOpen}
+            className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
+              mobileOpen ||
+              ['ingredients', 'ingredientImport', 'purchases', 'hpp', 'finance', 'tax', 'reports', 'alerts', 'settings'].includes(
+                currentPage
+              )
+                ? 'text-[#087443] bg-emerald-50 font-extrabold'
+                : 'text-slate-500 hover:text-slate-800 font-semibold'
+            }`}
+          >
+            <Menu className="w-5 h-5 shrink-0" />
+            <span className="text-[11px] leading-none whitespace-nowrap">Menu</span>
+            {(alertsCount > 0 || ingredientIssuesCount > 0) && (
+              <span className="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-[#f47b20]" />
+            )}
+          </button>
+        </div>
+      </nav>
     </>
   );
 };

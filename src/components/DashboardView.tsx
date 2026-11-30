@@ -181,16 +181,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             Selamat datang, {userName || 'Pemilik Usaha'} ({businessName || 'Usaha Saya'}). Kelola produk, bahan, produksi, dan kepatuhan SJPH.
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => onNavigate('production')}
-            className="px-4 py-2.5 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
           >
             ＋ Produksi Baru
           </button>
           <button
             onClick={() => onNavigate('purchases')}
-            className="px-4 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs sm:text-sm border border-[#cbeedc] transition-all cursor-pointer flex items-center gap-1.5"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs sm:text-sm border border-[#cbeedc] transition-all cursor-pointer flex items-center gap-1.5"
           >
             ＋ Pembelian
           </button>
@@ -353,7 +353,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <button
             onClick={() => onNavigate('alerts')}
-            className="w-full mt-4 py-2 px-3 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            className="w-full min-h-[44px] mt-4 py-2.5 px-3 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
           >
             Lihat semua notifikasi kepatuhan <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -368,12 +368,43 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-base font-extrabold text-slate-800">Batch Produksi Aktif</h2>
             <button
               onClick={() => onNavigate('production')}
-              className="text-xs font-bold text-[#087443] hover:underline cursor-pointer"
+              className="min-h-[44px] px-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer flex items-center"
             >
               Kelola Batch →
             </button>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden space-y-2.5">
+            {productions.length > 0 ? (
+              productions.slice(0, 5).map((p) => (
+                <div
+                  key={p.id}
+                  className="p-3.5 rounded-xl bg-[#fbfdfc] border border-slate-200/80 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-slate-900 truncate">{p.productName}</p>
+                      <p className="font-mono text-xs font-bold text-[#087443] mt-0.5">{p.batch}</p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 shrink-0">
+                      ● Aktif
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-slate-500 pt-1.5 border-t border-slate-100">
+                    <span>Kedaluwarsa (ED)</span>
+                    <span className="font-semibold text-slate-700 tabular-nums">{fmtDate(p.ed)}</span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="py-8 text-center text-slate-400 text-xs">
+                Belum ada batch produksi aktif tercatat.
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
@@ -415,7 +446,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <h2 className="text-base font-extrabold text-slate-800">Aktivitas Terbaru</h2>
             <button
               onClick={() => onNavigate('reports')}
-              className="text-xs font-bold text-[#087443] hover:underline cursor-pointer"
+              className="min-h-[44px] px-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer flex items-center"
             >
               Lihat Log →
             </button>

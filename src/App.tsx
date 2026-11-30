@@ -298,18 +298,35 @@ function AppContent() {
     const uid = firebaseUser.uid;
     let active = true;
 
-    testConnection().then((ok) => {
-      if (active) {
-        setSyncStatus(ok ? 'connected' : 'offline');
-      }
-    });
+    const checkCloud = () => {
+      testConnection().then((ok) => {
+        if (active) {
+          setSyncStatus(ok ? 'connected' : 'offline');
+        }
+      });
+    };
+
+    checkCloud();
+
+    const handleOnline = () => checkCloud();
+    const handleOffline = () => {
+      if (active) setSyncStatus('offline');
+    };
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     const onDataReceived = () => {
       if (active) setSyncStatus('connected');
     };
 
-    const onErrorReceived = () => {
-      if (active) setSyncStatus('offline');
+    const onErrorReceived = (err?: Error) => {
+      if (!active) return;
+      const code = (err as any)?.code || '';
+      if (code === 'unavailable' || !navigator.onLine) {
+        setSyncStatus('offline');
+      } else {
+        setSyncStatus('error');
+      }
     };
 
     // 0. User Profile Listener (/users/{uid})
@@ -499,6 +516,8 @@ function AppContent() {
 
     return () => {
       active = false;
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
       unsubUserProfile();
       unsubProducts();
       unsubIngredients();
@@ -549,11 +568,24 @@ function AppContent() {
   ]);
 
   const handleLogout = async () => {
+    const uid = firebaseUser?.uid;
     try {
       await logoutFromFirebase();
     } catch (e) {
       console.warn('Logout error:', e);
     } finally {
+      if (uid && typeof window !== 'undefined') {
+        try {
+          const prefix = `minsora_${uid}_`;
+          Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith(prefix)) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch {
+          // ignore storage cleanup errors
+        }
+      }
       resetAllLocalState();
     }
   };
@@ -893,14 +925,11 @@ function AppContent() {
   const handleClearAllPurchases = async () => {
     const uid = firebaseUser?.uid;
     if (!uid) return;
-    const ids = purchases.map((p) => p.id);
     setPurchases([]);
     localStorage.removeItem(getStorageKey(uid, 'purchases'));
-    if (ids.length > 0) {
-      await clearCloudCollection('purchases', ids, uid).catch((e) =>
-        console.warn('Cloud clear error:', e)
-      );
-    }
+    await clearEntireCollection('purchases', uid).catch((e) =>
+      console.warn('Cloud clear error:', e)
+    );
     logActivity('Kosongkan Pembelian', 'Menghapus seluruh riwayat transaksi pembelian bahan');
   };
 
@@ -974,14 +1003,11 @@ function AppContent() {
   const handleClearAllSales = async () => {
     const uid = firebaseUser?.uid;
     if (!uid) return;
-    const ids = sales.map((s) => s.id);
     setSales([]);
     localStorage.removeItem(getStorageKey(uid, 'sales'));
-    if (ids.length > 0) {
-      await clearCloudCollection('sales', ids, uid).catch((e) =>
-        console.warn('Cloud clear error:', e)
-      );
-    }
+    await clearEntireCollection('sales', uid).catch((e) =>
+      console.warn('Cloud clear error:', e)
+    );
     logActivity('Kosongkan Penjualan', 'Menghapus seluruh riwayat transaksi penjualan');
   };
 
@@ -1384,6 +1410,7 @@ function AppContent() {
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
         mobileOpen={isMobileMenuOpen}
+        onOpenMobile={() => setIsMobileMenuOpen(true)}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
         onLogout={handleLogout}
         ingredientIssuesCount={ingredientIssuesCount}
@@ -1424,7 +1451,7 @@ function AppContent() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8 max-w-7xl w-full mx-auto">
           {currentPage === 'dashboard' && (
             <DashboardView
               products={products}

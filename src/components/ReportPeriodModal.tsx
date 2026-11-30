@@ -133,7 +133,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
             title="Tutup dialog"
           >
             <X className="w-5 h-5" />
@@ -151,7 +151,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPreset('this_month')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
                   preset === 'this_month'
                     ? 'bg-[#087443] text-white border-[#087443] shadow-xs'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
@@ -164,7 +164,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPreset('last_month')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
                   preset === 'last_month'
                     ? 'bg-[#087443] text-white border-[#087443] shadow-xs'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
@@ -177,7 +177,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPreset('this_year')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
                   preset === 'this_year'
                     ? 'bg-[#087443] text-white border-[#087443] shadow-xs'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
@@ -190,7 +190,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPreset('custom')}
-                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
+                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
                   preset === 'custom'
                     ? 'bg-[#087443] text-white border-[#087443] shadow-xs'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
@@ -203,7 +203,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
               <button
                 type="button"
                 onClick={() => setPreset('all')}
-                className={`col-span-2 sm:col-span-2 px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
+                className={`min-h-[44px] col-span-2 sm:col-span-2 px-3 py-2 rounded-xl text-xs font-bold transition-all text-left flex items-center justify-between cursor-pointer border ${
                   preset === 'all'
                     ? 'bg-[#087443] text-white border-[#087443] shadow-xs'
                     : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
@@ -230,7 +230,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
                     type="date"
                     value={customStart}
                     onChange={(e) => setCustomStart(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-base sm:text-xs text-slate-800 font-medium outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -241,7 +241,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
                     type="date"
                     value={customEnd}
                     onChange={(e) => setCustomEnd(e.target.value)}
-                    className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-base sm:text-xs text-slate-800 font-medium outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -286,12 +286,12 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-colors cursor-pointer"
           >
             Batal
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {onDownloadExcel && (
               <button
                 type="button"
@@ -300,7 +300,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
                   onDownloadExcel(periodLabel, activeStart, activeEnd);
                   onClose();
                 }}
-                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
                 title="Download file Excel (.xlsx)"
               >
                 <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
@@ -315,7 +315,7 @@ export const ReportPeriodModal: React.FC<ReportPeriodModalProps> = ({
                 onDownloadPDF(periodLabel, activeStart, activeEnd);
                 onClose();
               }}
-              className="px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               title="Download Laporan PDF Resmi"
             >
               <FileText className="w-4 h-4 text-white" />

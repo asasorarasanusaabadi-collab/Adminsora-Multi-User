@@ -238,25 +238,6 @@ export interface AuditRecord {
   _docId?: string;
 }
 
-export interface UserCredentials {
-  username: string;
-  password: string;
-  fullName: string;
-  role: string;
-  lastUpdated?: string;
-}
-
-export interface CompanySettings {
-  companyName: string;
-  userName: string;
-  address: string;
-  phone: string;
-  loginUser: string;
-  loginPass: string;
-  googleSyncUrl: string;
-  googleSheetUrl: string;
-}
-
 export type NavPage =
   | 'dashboard'
   | 'products'

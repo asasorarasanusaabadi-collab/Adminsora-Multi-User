@@ -159,7 +159,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
 
       {/* Main Searchable Input Box */}
       <div
-        className={`relative flex items-center bg-[#fbfdfc] border rounded-xl transition-all shadow-2xs ${
+        className={`relative flex items-center min-h-[44px] bg-[#fbfdfc] border rounded-xl transition-all shadow-2xs ${
           disabled
             ? 'bg-slate-100 border-slate-200 cursor-not-allowed opacity-60'
             : isOpen
@@ -199,7 +199,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
           placeholder={
             selectedIngredientName || placeholder
           }
-          className="w-full bg-transparent px-3 py-2.5 text-xs text-slate-900 font-semibold outline-none placeholder:text-slate-400"
+          className="w-full min-h-[44px] bg-transparent px-3 py-2 text-base sm:text-xs text-slate-900 font-semibold outline-none placeholder:text-slate-400"
         />
 
         {/* Selected Ingredient Stock Badge (When closed) */}
@@ -218,10 +218,10 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
               setSearchQuery('');
               inputRef.current?.focus();
             }}
-            className="p-1 mr-1 text-slate-400 hover:text-slate-600 rounded-md cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-md cursor-pointer shrink-0"
             title="Hapus pencarian"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-4 h-4" />
           </button>
         )}
 
@@ -238,7 +238,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
               inputRef.current?.focus();
             }
           }}
-          className="pr-3 pl-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+          className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 cursor-pointer shrink-0"
           title="Buka / tutup pilihan bahan"
         >
           <ChevronDown
@@ -293,7 +293,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
                     aria-selected={isSelected}
                     onClick={() => handleSelect(ing.name, ing.unit)}
                     onMouseEnter={() => setHighlightedIndex(idx)}
-                    className={`px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
+                    className={`min-h-[44px] px-3.5 py-2.5 cursor-pointer flex items-center justify-between gap-3 transition-colors ${
                       isSelected
                         ? 'bg-emerald-50/80 text-slate-900 font-bold'
                         : isHighlighted
@@ -356,7 +356,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelect(searchQuery.trim(), 'kg')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-[#087443] hover:bg-emerald-100 font-bold text-xs cursor-pointer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-[#087443] hover:bg-emerald-100 font-bold text-xs cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Gunakan &quot;{searchQuery.trim()}&quot; Sebagai Bahan Baru
@@ -366,7 +366,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="px-3 py-1 text-[11px] font-bold text-[#087443] hover:underline cursor-pointer"
+                    className="min-h-[44px] px-3 py-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer"
                   >
                     Tampilkan Semua Bahan ({ingredients.length})
                   </button>
@@ -377,16 +377,16 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
 
           {/* Option to use custom input if typing something not in list */}
           {searchQuery.trim() && !isExactMatch && filteredIngredients.length > 0 && (
-            <div className="px-3.5 py-2 bg-emerald-50/60 border-t border-emerald-100 flex items-center justify-between text-xs">
+            <div className="px-3.5 py-2 bg-emerald-50/60 border-t border-emerald-100 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-slate-600 text-[11px]">
                 Ingin menggunakan nama bahan lain?
               </span>
               <button
                 type="button"
                 onClick={() => handleSelect(searchQuery.trim())}
-                className="text-[#087443] hover:text-emerald-800 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                className="min-h-[44px] px-2.5 text-[#087443] hover:text-emerald-800 font-bold text-xs flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="w-3 h-3" />
+                <Plus className="w-3.5 h-3.5" />
                 Gunakan &quot;{searchQuery.trim()}&quot;
               </button>
             </div>
@@ -398,7 +398,7 @@ export const IngredientSearchSelect: React.FC<IngredientSearchSelectProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="hover:text-slate-600 font-bold cursor-pointer"
+              className="min-h-[44px] px-2.5 hover:text-slate-600 font-bold cursor-pointer flex items-center"
             >
               Tutup
             </button>

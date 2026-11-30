@@ -159,11 +159,11 @@ export const SalesView: React.FC<SalesViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onNavigate && (
             <button
               onClick={() => onNavigate('tax')}
-              className="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <ReceiptText className="w-4 h-4 text-amber-600" /> Laporan Pajak PP 20/2026
             </button>
@@ -174,14 +174,14 @@ export const SalesView: React.FC<SalesViewProps> = ({
               setDownloadFilteredSales(sales);
               setIsDownloadModalOpen(true);
             }}
-            className="px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+            className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
             title="Download Laporan Penjualan Resmi (PDF / Excel) dengan pilihan periode"
           >
             <Download className="w-3.5 h-3.5" /> Download Laporan Penjualan
           </button>
           <button
             onClick={handleOpenModal}
-            className="px-4 py-2.5 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Catat Penjualan
           </button>
@@ -232,7 +232,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
             <button
               type="button"
               onClick={() => setShowClearAllConfirm(true)}
-              className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
               title="Hapus seluruh riwayat transaksi penjualan"
             >
               <Trash2 className="w-4 h-4 text-rose-600" /> Hapus Semua Riwayat
@@ -240,7 +240,120 @@ export const SalesView: React.FC<SalesViewProps> = ({
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {sales.length > 0 ? (
+            sales.map((s) => (
+              <div
+                key={s.id}
+                className="rounded-2xl border border-slate-200 bg-[#fbfdfc] p-4 space-y-3 shadow-2xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="inline-block font-mono text-[11px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                      #{s.invoiceNo || s.id}
+                    </span>
+                    <h3 className="font-bold text-slate-900 text-sm mt-1.5">{s.productName}</h3>
+                    {s.items && s.items.length > 1 && (
+                      <span className="text-[11px] text-[#087443] font-semibold block">
+                        +{s.items.length - 1} item tambahan
+                      </span>
+                    )}
+                    <p className="text-xs text-slate-500 mt-0.5">{fmtDate(s.date)}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Total Omzet</span>
+                    <span className="text-base font-black text-[#087443]">{rupiah(s.total)}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 text-xs bg-white p-3 rounded-xl border border-slate-100">
+                  <div>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Qty &amp; Harga</span>
+                    <span className="font-bold text-slate-800">
+                      {s.qty} × {rupiah(s.price)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 font-bold uppercase block">Pembeli</span>
+                    <span className="font-semibold text-slate-800 block truncate">{s.buyer}</span>
+                    {s.customerAddress && (
+                      <span className="text-[10px] text-slate-400 block truncate">{s.customerAddress}</span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <div className="relative inline-block flex-1 min-w-[140px]">
+                    <select
+                      value={s.paymentStatus || 'Lunas'}
+                      onChange={(e) => {
+                        const newStatus = e.target.value as 'Lunas' | 'Belum Lunas';
+                        handleTogglePaymentStatus(s, newStatus);
+                      }}
+                      className={`w-full min-h-[44px] appearance-none text-base sm:text-xs font-extrabold pl-8 pr-8 py-2 rounded-xl cursor-pointer transition-all border outline-none shadow-2xs ${
+                        (s.paymentStatus || 'Lunas') === 'Lunas'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                          : 'bg-amber-50 text-amber-800 border-amber-300'
+                      }`}
+                    >
+                      <option value="Lunas">Lunas</option>
+                      <option value="Belum Lunas">Belum Lunas</option>
+                    </select>
+                    <div className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2">
+                      {(s.paymentStatus || 'Lunas') === 'Lunas' ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                      ) : (
+                        <Clock className="w-4 h-4 text-amber-600" />
+                      )}
+                    </div>
+                    <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500">
+                      <ChevronDown className="w-4 h-4" />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedInvoiceSale(s);
+                        setIsInvoiceModalOpen(true);
+                      }}
+                      className="min-h-[44px] px-3 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1.5 border border-[#cbeedc] cursor-pointer"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>Invoice</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => exportInvoicePDF(s, companyProfile)}
+                      className="min-h-[44px] min-w-[44px] rounded-xl text-slate-600 hover:text-[#087443] bg-white border border-slate-200 flex items-center justify-center cursor-pointer"
+                      title="Download PDF Invoice"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
+                    {onDeleteSale && (
+                      <button
+                        type="button"
+                        onClick={() => setSaleToDelete(s)}
+                        className="min-h-[44px] min-w-[44px] rounded-xl text-rose-600 bg-rose-50 border border-rose-200 flex items-center justify-center cursor-pointer"
+                        title="Hapus transaksi"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-8 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              Belum ada catatan penjualan.
+            </div>
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -378,7 +491,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
               >
                 ✕
               </button>
@@ -397,7 +510,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                         const pCode = curProd?.code || 'ABH88';
                         setInvoiceNo(generateInvoiceNumber(nextSeq, pCode, date));
                       }}
-                      className="text-[10px] text-[#087443] hover:underline font-bold flex items-center gap-0.5 cursor-pointer"
+                      className="min-h-[44px] sm:min-h-0 px-2 sm:px-0 text-[11px] sm:text-[10px] text-[#087443] hover:underline font-bold flex items-center gap-0.5 cursor-pointer"
                       title="Terapkan format standar: nomor/kode produk/ABH/bulan/tahun (contoh: 024/ABH88/ABH/X/2026)"
                     >
                       <Sparkles className="w-2.5 h-2.5" /> Standar ABH
@@ -409,7 +522,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                     value={invoiceNo}
                     onChange={(e) => setInvoiceNo(e.target.value)}
                     placeholder="e.g. 024/ABH88/ABH/X/2026"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono font-bold"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono font-bold"
                   />
                   <span className="text-[10px] text-slate-400 block mt-0.5">
                     Format: nomor/kode produk/ABH/bulan/tahun
@@ -436,7 +549,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                       const pCode = curProd?.code || 'ABH88';
                       setInvoiceNo(generateInvoiceNumber(nextSeq, pCode, newDate));
                     }}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -445,7 +558,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -475,22 +588,24 @@ export const SalesView: React.FC<SalesViewProps> = ({
                   <label className="block font-bold text-slate-700 mb-1">Jumlah (Qty)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="1"
                     required
                     value={qty}
                     onChange={(e) => setQty(Number(e.target.value))}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-bold"
                   />
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Harga Satuan (Rp)</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     required
                     value={price}
                     onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold text-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-bold text-[#087443]"
                   />
                 </div>
               </div>
@@ -504,7 +619,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                     value={buyer}
                     onChange={(e) => setBuyer(e.target.value)}
                     placeholder="e.g. Katering Sehat PT ABC"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -512,7 +627,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                   <select
                     value={paymentStatus}
                     onChange={(e) => setPaymentStatus(e.target.value as 'Lunas' | 'Belum Lunas')}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-bold"
                   >
                     <option value="Lunas">Lunas</option>
                     <option value="Belum Lunas">Belum Lunas (Tempo)</option>
@@ -527,7 +642,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                   value={customerAddress}
                   onChange={(e) => setCustomerAddress(e.target.value)}
                   placeholder="e.g. Jl. Industri Makanan Sehat No. 12, Jakarta"
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
@@ -540,13 +655,13 @@ export const SalesView: React.FC<SalesViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer flex items-center gap-1.5"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-sm cursor-pointer flex items-center gap-1.5"
                 >
                   <CheckCircle2 className="w-4 h-4" /> Simpan &amp; Siapkan Invoice
                 </button>
@@ -586,7 +701,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSaleToDelete(null)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -598,7 +713,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                   }
                   setSaleToDelete(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm"
               >
                 Ya, Hapus
               </button>
@@ -627,7 +742,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowClearAllConfirm(false)}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
@@ -639,7 +754,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                   }
                   setShowClearAllConfirm(false);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer transition-colors shadow-sm"
               >
                 Ya, Kosongkan Semua
               </button>

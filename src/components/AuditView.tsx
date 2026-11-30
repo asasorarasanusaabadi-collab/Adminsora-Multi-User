@@ -134,19 +134,19 @@ export const AuditView: React.FC<AuditViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => onExportCSV('productions')}
-            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Produksi CSV
           </button>
           <button
             onClick={() => onExportCSV('sales')}
-            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Penjualan CSV
           </button>
           <button
             onClick={() => onExportCSV('ingredients')}
-            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> Bahan CSV
           </button>
@@ -165,16 +165,16 @@ export const AuditView: React.FC<AuditViewProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleOpenNewAudit}
-              className="px-4 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Audit Internal Baru
             </button>
             <button
               onClick={handleExportAuditCSV}
-              className="px-3 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Export Audit CSV
             </button>
@@ -212,8 +212,58 @@ export const AuditView: React.FC<AuditViewProps> = ({
           </div>
         </div>
 
+        {/* Audit Records Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {audits.length > 0 ? (
+            audits.map((a) => (
+              <div key={a.id} className="rounded-2xl border border-slate-200 bg-[#fbfdfc] p-4 space-y-2.5 text-xs shadow-2xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold text-slate-500">{fmtDate(a.date)}</span>
+                    <h3 className="font-bold text-slate-900 text-sm mt-0.5">{a.unit}</h3>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      a.conclusion === 'Memenuhi'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : a.conclusion === 'Dengan Catatan'
+                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                        : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }`}
+                  >
+                    {a.conclusion}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border border-slate-100 text-[11px]">
+                  <div>
+                    <span className="text-slate-400 block">Auditor</span>
+                    <span className="font-semibold text-slate-700 block truncate">{a.auditor}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Auditee</span>
+                    <span className="font-semibold text-slate-700 block truncate">{a.auditee}</span>
+                  </div>
+                </div>
+                <p className="text-slate-600 line-clamp-2 leading-relaxed">{a.findings}</p>
+                <div className="flex justify-end pt-1">
+                  <button
+                    onClick={() => setSelectedAuditForView(a)}
+                    className="min-h-[44px] px-4 rounded-xl bg-[#e9f8f0] hover:bg-[#d5f3e2] text-[#087443] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4" /> Detail Laporan
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-8 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+              Belum ada riwayat Audit Internal SPJH. Klik "Audit Internal Baru" untuk mengisi form 60 butir evaluasi.
+            </div>
+          )}
+        </div>
+
         {/* Audit Records Table */}
-        <div className="overflow-x-auto">
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -253,9 +303,9 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     <td className="py-3 px-3 text-right">
                       <button
                         onClick={() => setSelectedAuditForView(a)}
-                        className="px-2.5 py-1 rounded-lg bg-[#e9f8f0] hover:bg-[#d5f3e2] text-[#087443] font-bold text-[11px] flex items-center gap-1 cursor-pointer ml-auto"
+                        className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[#e9f8f0] hover:bg-[#d5f3e2] text-[#087443] font-bold text-xs inline-flex items-center gap-1 cursor-pointer ml-auto"
                       >
-                        <Eye className="w-3 h-3" /> Detail
+                        <Eye className="w-3.5 h-3.5" /> Detail
                       </button>
                     </td>
                   </tr>
@@ -275,7 +325,19 @@ export const AuditView: React.FC<AuditViewProps> = ({
       {/* Activity Log Trail */}
       <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
         <h2 className="text-base font-extrabold text-slate-800">Audit Trail Aktivitas Sistem</h2>
-        <div className="overflow-x-auto">
+        {/* Mobile Activity Trail Cards */}
+        <div className="md:hidden space-y-2.5">
+          {activities.map((act) => (
+            <div key={act.id} className="rounded-xl border border-slate-200 bg-[#fbfdfc] p-3.5 space-y-1 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-slate-900">{act.action}</span>
+                <span className="font-mono text-[10px] text-slate-500 shrink-0">{act.time}</span>
+              </div>
+              <p className="text-slate-600 leading-relaxed">{act.detail}</p>
+            </div>
+          ))}
+        </div>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -317,7 +379,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold flex items-center justify-center cursor-pointer text-sm"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold flex items-center justify-center cursor-pointer text-sm shrink-0"
               >
                 ✕
               </button>
@@ -333,7 +395,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     required
                     value={auditDate}
                     onChange={(e) => setAuditDate(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2 outline-none"
+                    className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2 text-base sm:text-xs outline-none"
                   />
                 </div>
                 <div>
@@ -343,7 +405,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     required
                     value={auditorName}
                     onChange={(e) => setAuditorName(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2 outline-none"
+                    className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2 text-base sm:text-xs outline-none"
                   />
                 </div>
                 <div>
@@ -353,7 +415,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     required
                     value={auditeeName}
                     onChange={(e) => setAuditeeName(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2 outline-none"
+                    className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2 text-base sm:text-xs outline-none"
                   />
                 </div>
                 <div>
@@ -363,7 +425,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     required
                     value={unitName}
                     onChange={(e) => setUnitName(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2 outline-none"
+                    className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2 text-base sm:text-xs outline-none"
                   />
                 </div>
               </div>
@@ -401,11 +463,11 @@ export const AuditView: React.FC<AuditViewProps> = ({
                             </div>
 
                             {/* Radio Choices */}
-                            <div className="lg:col-span-2 flex items-center gap-3">
+                            <div className="lg:col-span-2 flex flex-wrap items-center gap-2">
                               {(['Ya', 'Tidak', 'N/A'] as const).map((opt) => (
                                 <label
                                   key={opt}
-                                  className="flex items-center gap-1 font-bold text-slate-700 cursor-pointer"
+                                  className="min-h-[44px] px-2 flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer rounded-lg hover:bg-slate-100"
                                 >
                                   <input
                                     type="radio"
@@ -413,7 +475,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                                     value={opt}
                                     checked={ans.result === opt}
                                     onChange={() => handleAnswerChange(item.no, 'result', opt)}
-                                    className="accent-[#087443] w-3.5 h-3.5"
+                                    className="accent-[#087443] w-4 h-4"
                                   />
                                   <span>{opt}</span>
                                 </label>
@@ -429,7 +491,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                                   handleAnswerChange(item.no, 'evidence', e.target.value)
                                 }
                                 placeholder="Bukti objektif / SOP..."
-                                className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs outline-none"
+                                className="w-full min-h-[44px] bg-white border border-slate-200 rounded-lg p-2 text-base sm:text-xs outline-none"
                               />
                             </div>
                             <div className="lg:col-span-2">
@@ -440,7 +502,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                                   handleAnswerChange(item.no, 'remark', e.target.value)
                                 }
                                 placeholder="Catatan / temuan..."
-                                className="w-full bg-white border border-slate-200 rounded-lg p-1.5 text-xs outline-none"
+                                className="w-full min-h-[44px] bg-white border border-slate-200 rounded-lg p-2 text-base sm:text-xs outline-none"
                               />
                             </div>
                           </div>
@@ -469,7 +531,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                           e.target.value as 'Memenuhi' | 'Dengan Catatan' | 'Tidak Memenuhi'
                         )
                       }
-                      className="w-full bg-white border border-slate-200 rounded-xl p-2.5 font-bold outline-none text-[#087443]"
+                      className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs font-bold outline-none text-[#087443]"
                     >
                       <option value="Memenuhi">Memenuhi Kriteria SJPH</option>
                       <option value="Dengan Catatan">Memenuhi Dengan Catatan Korektif</option>
@@ -484,7 +546,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                       type="date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none"
+                      className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none"
                     />
                   </div>
                 </div>
@@ -497,7 +559,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     rows={2}
                     value={findings}
                     onChange={(e) => setFindings(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none"
+                    className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none"
                   />
                 </div>
 
@@ -509,23 +571,23 @@ export const AuditView: React.FC<AuditViewProps> = ({
                     rows={2}
                     value={correctiveActions}
                     onChange={(e) => setCorrectiveActions(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl p-2.5 outline-none"
+                    className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none"
                   />
                 </div>
               </div>
 
               {/* Submit buttons */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+              <div className="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Tutup Form
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-md cursor-pointer"
+                  className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold shadow-md cursor-pointer"
                 >
                   Simpan Hasil Audit Internal
                 </button>
@@ -550,7 +612,7 @@ export const AuditView: React.FC<AuditViewProps> = ({
               </h2>
               <button
                 onClick={() => setSelectedAuditForView(null)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 font-bold flex items-center justify-center cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 text-slate-500 font-bold flex items-center justify-center cursor-pointer"
               >
                 ✕
               </button>
@@ -585,16 +647,16 @@ export const AuditView: React.FC<AuditViewProps> = ({
               <p className="p-3 bg-[#e9f8f0] rounded-xl text-[#087443]">{selectedAuditForView.correctiveActions}</p>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3">
               <button
                 onClick={() => window.print()}
-                className="px-4 py-2 rounded-xl bg-[#087443] text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] text-white font-bold flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" /> Cetak Lembar Hasil
+                <Printer className="w-4 h-4" /> Cetak Lembar Hasil
               </button>
               <button
                 onClick={() => setSelectedAuditForView(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold cursor-pointer"
               >
                 Tutup
               </button>

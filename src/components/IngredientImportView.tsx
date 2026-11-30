@@ -390,14 +390,14 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
             <button
               onClick={handleDownloadExcelTemplate}
               title="Download Template Excel"
-              className="px-3 py-2 bg-[#087443] hover:bg-[#065b34] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-3 py-2 bg-[#087443] hover:bg-[#065b34] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Template Excel (.xlsx)
             </button>
             <button
               onClick={handleDownloadCSVTemplate}
               title="Download Template CSV"
-              className="px-3 py-2 bg-[#0a8c52] hover:bg-[#087443] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border-l border-emerald-600"
+              className="min-h-[44px] px-3 py-2 bg-[#0a8c52] hover:bg-[#087443] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer border-l border-emerald-600"
             >
               <Download className="w-3.5 h-3.5" /> CSV
             </button>
@@ -405,14 +405,14 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
 
           <button
             onClick={loadSampleData}
-            className="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200/80 flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200/80 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-600" /> Contoh Data
           </button>
 
           <button
             onClick={() => onNavigate('ingredients')}
-            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
           >
             Ke Daftar Bahan
           </button>
@@ -435,7 +435,7 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
           </div>
           <button
             onClick={() => onNavigate('ingredients')}
-            className="px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
           >
             Buka Daftar Bahan <ArrowRight className="w-4 h-4" />
           </button>
@@ -583,16 +583,16 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setPreviewData([])}
-                className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition-colors cursor-pointer"
               >
                 Batalkan
               </button>
               <button
                 onClick={handleExecuteImport}
-                className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" /> Import ke Master Bahan Sekarang
               </button>
@@ -611,11 +611,11 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
                   : `Mode Gabung: Menambahkan ${previewData.length} data baru ke ${ingredients.length} bahan yang sudah ada.`}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => setImportMode('replace')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   importMode === 'replace'
                     ? 'bg-[#087443] text-white shadow-xs'
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
@@ -626,7 +626,7 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
               <button
                 type="button"
                 onClick={() => setImportMode('append')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   importMode === 'append'
                     ? 'bg-[#087443] text-white shadow-xs'
                     : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50'
@@ -637,7 +637,58 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {previewData.map((item, idx) => (
+              <div key={idx} className="p-4 space-y-2.5 bg-white">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-bold text-slate-400">#{idx + 1}</span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          item.status === 'Aman'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : item.status === 'Butuh Dokumen'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-rose-100 text-rose-800'
+                        }`}
+                      >
+                        {item.status || 'Aman'}
+                      </span>
+                    </div>
+                    <h4 className="font-extrabold text-sm text-slate-900 mt-1">{item.name}</h4>
+                    <p className="text-xs text-slate-500">
+                      {item.brand} · {item.producer}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleRemoveRow(idx)}
+                    title="Hapus baris dari pratinjau"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Stok</span>
+                    <span className="font-bold text-slate-900">{item.stock} {item.unit}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Berlaku s/d</span>
+                    <span className="font-mono text-slate-700">{item.valid}</span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-[10px] text-slate-400 block">No. Sertifikat Halal</span>
+                    <span className="font-mono text-[11px] text-slate-800 break-all">{item.cert}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
@@ -693,9 +744,9 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
                       <button
                         onClick={() => handleRemoveRow(idx)}
                         title="Hapus baris dari pratinjau"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </td>
                   </tr>
@@ -707,7 +758,7 @@ export const IngredientImportView: React.FC<IngredientImportViewProps> = ({
           <div className="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
             <button
               onClick={handleExecuteImport}
-              className="px-6 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-extrabold shadow-sm flex items-center gap-2 transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065b34] text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <CheckCircle2 className="w-4 h-4" /> Import {previewData.length} Bahan ke Master Data
             </button>

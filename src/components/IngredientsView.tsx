@@ -153,7 +153,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => onNavigate('ingredientImport')}
-            className="px-3.5 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" /> Import Excel
           </button>
@@ -162,7 +162,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
           <div className="relative">
             <button
               onClick={() => setShowDownloadMenu((prev) => !prev)}
-              className="px-3.5 py-2 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
               title="Download Daftar Bahan Baku (PDF / Excel)"
             >
               <Download className="w-3.5 h-3.5" /> Download Bahan <ChevronDown className="w-3 h-3 ml-0.5" />
@@ -183,7 +183,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                       exportIngredientsPDF(ingredients, companyProfile);
                       setShowDownloadMenu(false);
                     }}
-                    className="w-full px-3 py-2 text-left hover:bg-emerald-50 text-slate-700 hover:text-[#087443] flex items-center gap-2.5 text-xs font-semibold cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] px-3 py-2 text-left hover:bg-emerald-50 text-slate-700 hover:text-[#087443] flex items-center gap-2.5 text-xs font-semibold cursor-pointer transition-colors"
                   >
                     <div className="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                       <FileText className="w-4 h-4" />
@@ -198,7 +198,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                       exportIngredientsExcel(ingredients, companyProfile);
                       setShowDownloadMenu(false);
                     }}
-                    className="w-full px-3 py-2 text-left hover:bg-emerald-50 text-slate-700 hover:text-[#087443] flex items-center gap-2.5 text-xs font-semibold cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] px-3 py-2 text-left hover:bg-emerald-50 text-slate-700 hover:text-[#087443] flex items-center gap-2.5 text-xs font-semibold cursor-pointer transition-colors"
                   >
                     <div className="w-7 h-7 rounded-lg bg-emerald-100 text-[#087443] flex items-center justify-center shrink-0">
                       <FileSpreadsheet className="w-4 h-4" />
@@ -214,7 +214,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                       handleDownloadTemplate();
                       setShowDownloadMenu(false);
                     }}
-                    className="w-full px-3 py-1.5 text-left hover:bg-slate-50 text-slate-600 flex items-center gap-2.5 text-xs cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] px-3 py-2 text-left hover:bg-slate-50 text-slate-600 flex items-center gap-2.5 text-xs cursor-pointer transition-colors"
                   >
                     <Download className="w-4 h-4 text-slate-400" />
                     <div>
@@ -229,14 +229,14 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
 
           <button
             onClick={() => setShowResetConfirm(true)}
-            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
             title="Reset Master Bahan Baku ke Pengaturan Awal"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Reset
           </button>
           <button
             onClick={handleOpenAdd}
-            className="px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Tambah Bahan
           </button>
@@ -252,7 +252,8 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
           </div>
           <button
             onClick={() => setResetMessage(null)}
-            className="p-1 text-[#087443] hover:bg-emerald-100 rounded-lg cursor-pointer"
+            className="min-h-[44px] min-w-[44px] p-1 text-[#087443] hover:bg-emerald-100 rounded-lg cursor-pointer flex items-center justify-center"
+            aria-label="Tutup notifikasi"
           >
             <X className="w-4 h-4" />
           </button>
@@ -260,7 +261,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
       )}
 
       {/* Main Table Card */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-sm">
@@ -269,16 +270,16 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari nama bahan, merek, sertifikat..."
-              className="w-full bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2 pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] outline-none"
+              className="w-full min-h-[44px] bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2.5 pl-10 pr-3 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] outline-none"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           <div className="flex items-center gap-2">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2 px-3 text-xs text-slate-700 outline-none focus:border-[#087443]"
+              className="w-full sm:w-auto min-h-[44px] bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2 px-3 text-base sm:text-xs text-slate-700 outline-none focus:border-[#087443]"
             >
               <option value="">Semua Status</option>
               <option value="Aman">Aman</option>
@@ -288,8 +289,111 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
+        {/* Mobile Card View */}
+        <div className="md:hidden space-y-3">
+          {filtered.length > 0 ? (
+            filtered.map((ing) => (
+              <div
+                key={ing.id}
+                className="p-4 rounded-2xl bg-[#fbfdfc] border border-slate-200/80 space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-sm text-slate-900 leading-snug">{ing.name}</h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {ing.brand || '-'} • {ing.producer || '-'}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
+                      ing.status === 'Aman'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : ing.status === 'Kritis'
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    }`}
+                  >
+                    {ing.status === 'Aman' ? <ShieldCheck className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
+                    {ing.status}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs pt-2 border-t border-slate-100">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Sisa Stok</span>
+                    <span className={`font-bold tabular-nums ${ing.stock <= 3 ? 'text-rose-600' : 'text-slate-800'}`}>
+                      {ing.stock} {ing.unit}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block">Valid s/d</span>
+                    <span className="font-semibold text-slate-700 tabular-nums">{fmtDate(ing.valid)}</span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-[10px] text-slate-400 block">No. Sertifikat Halal</span>
+                    <span className="font-mono text-xs text-slate-700 break-all">{ing.cert || '-'}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                  <button
+                    onClick={() => handleOpenEdit(ing)}
+                    className="flex-1 min-h-[44px] px-3 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d5f3e2] text-[#087443] font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Edit2 className="w-3.5 h-3.5" /> Edit Bahan
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (window.confirm(`Apakah Anda yakin ingin menghapus bahan baku "${ing.name}"?`)) {
+                        onDeleteIngredient(ing.id);
+                      }
+                    }}
+                    title={`Hapus ${ing.name}`}
+                    aria-label={`Hapus ${ing.name}`}
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : ingredients.length === 0 ? (
+            <div className="py-10 text-center">
+              <div className="flex flex-col items-center justify-center max-w-sm mx-auto space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#087443] flex items-center justify-center border border-emerald-100">
+                  <Wheat className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="font-bold text-slate-800 text-sm">Daftar Bahan Baku Masih Kosong</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Data bahan telah direset (0 bahan). Silakan upload file Excel/CSV master bahan Anda atau tambah bahan secara manual.
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center items-center gap-2 pt-2">
+                  <button
+                    onClick={() => onNavigate('ingredientImport')}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+                  >
+                    <Upload className="w-3.5 h-3.5" /> Upload Excel / CSV
+                  </button>
+                  <button
+                    onClick={handleOpenAdd}
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> + Tambah Manual
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="py-10 text-center text-slate-400 text-xs">
+              Tidak ada bahan baku yang cocok dengan pencarian atau filter.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-[#f7faf8] text-[10px] font-extrabold text-[#61736b] uppercase tracking-wider border-b border-slate-200">
@@ -413,7 +517,8 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
               </h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center font-bold text-sm cursor-pointer"
+                aria-label="Tutup modal"
               >
                 ✕
               </button>
@@ -428,11 +533,11 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
                   placeholder="e.g. Daging Ayam Fillet"
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Merek</label>
                   <input
@@ -440,7 +545,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                     value={formBrand}
                     onChange={(e) => setFormBrand(e.target.value)}
                     placeholder="e.g. Charoen Pokphand"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -450,7 +555,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                     value={formProducer}
                     onChange={(e) => setFormProducer(e.target.value)}
                     placeholder="e.g. PT CP Indonesia"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -460,9 +565,10 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                   <label className="block font-bold text-slate-700 mb-1">Stok Saat Ini</label>
                   <input
                     type="number"
+                    inputMode="numeric"
                     value={formStock}
                     onChange={(e) => setFormStock(Number(e.target.value))}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -472,7 +578,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                     value={formUnit}
                     onChange={(e) => setFormUnit(e.target.value)}
                     placeholder="e.g. kg, liter, pcs, pack"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -482,7 +588,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                 <select
                   value={formStatus}
                   onChange={(e) => setFormStatus(e.target.value as HalalStatus)}
-                  className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 >
                   <option value="Aman">Aman (Sertifikat Halal Valid)</option>
                   <option value="Butuh Dokumen">Butuh Dokumen (Perlu Unggah/Verifikasi)</option>
@@ -490,7 +596,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                 </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">No. Sertifikat Halal</label>
                   <input
@@ -498,7 +604,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                     value={formCert}
                     onChange={(e) => setFormCert(e.target.value)}
                     placeholder="e.g. ID0011000012345"
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
                 <div>
@@ -507,7 +613,7 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                     type="date"
                     value={formValid}
                     onChange={(e) => setFormValid(e.target.value)}
-                    className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                    className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                   />
                 </div>
               </div>
@@ -516,13 +622,13 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold cursor-pointer shadow-sm"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold cursor-pointer shadow-sm"
                 >
                   Simpan Bahan
                 </button>
@@ -558,14 +664,14 @@ export const IngredientsView: React.FC<IngredientsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleConfirmReset}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Ya, Reset &amp; Kosongkan Bahan
               </button>

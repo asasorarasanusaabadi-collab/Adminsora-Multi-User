@@ -1790,7 +1790,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1869,7 +1869,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setOrientation('portrait')}
-                      className={`py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all border cursor-pointer ${
+                      className={`min-h-[44px] py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all border cursor-pointer ${
                         orientation === 'portrait'
                           ? 'bg-[#087443] text-white border-[#087443] shadow-xs ring-2 ring-[#087443]/20'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -1880,7 +1880,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setOrientation('landscape')}
-                      className={`py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all border cursor-pointer ${
+                      className={`min-h-[44px] py-2 px-3 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition-all border cursor-pointer ${
                         orientation === 'landscape'
                           ? 'bg-[#087443] text-white border-[#087443] shadow-xs ring-2 ring-[#087443]/20'
                           : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
@@ -1898,27 +1898,28 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
               <label className="text-xs font-black text-slate-900 flex items-center gap-1.5 uppercase tracking-wider">
                 <Copy className="w-3.5 h-3.5 text-[#087443]" /> 2. Jumlah Lembar Label:
               </label>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden shadow-2xs">
                   <button
                     type="button"
                     onClick={() => setCopies((c) => Math.max(1, c - 1))}
-                    className="px-3 py-2 text-slate-600 hover:bg-slate-100 font-black text-sm cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 text-slate-600 hover:bg-slate-100 font-black text-sm cursor-pointer flex items-center justify-center"
                   >
                     -
                   </button>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min={1}
                     max={1000}
                     value={copies}
                     onChange={(e) => setCopies(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="w-16 text-center font-bold text-sm text-slate-900 focus:outline-hidden py-2"
+                    className="w-16 min-h-[44px] text-center font-bold text-base sm:text-sm text-slate-900 focus:outline-hidden py-2"
                   />
                   <button
                     type="button"
                     onClick={() => setCopies((c) => c + 1)}
-                    className="px-3 py-2 text-slate-600 hover:bg-slate-100 font-black text-sm cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] px-3 py-2 text-slate-600 hover:bg-slate-100 font-black text-sm cursor-pointer flex items-center justify-center"
                   >
                     +
                   </button>
@@ -1927,7 +1928,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setCopies(1)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                       copies === 1
                         ? 'bg-[#087443] text-white shadow-2xs'
                         : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -1939,7 +1940,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setCopies(data.qty || 1)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                      className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                         copies === data.qty
                           ? 'bg-[#087443] text-white shadow-2xs'
                           : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
@@ -2046,11 +2047,11 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
 
             {/* 5. Pengaturan Tampilan Elemen */}
             <div>
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <label className="text-xs font-black text-slate-900 flex items-center gap-1.5 uppercase tracking-wider">
                   <Sparkles className="w-3.5 h-3.5 text-[#087443]" /> 5. Elemen yang Dicetak:
                 </label>
-                <div className="flex items-center gap-1.5 text-[10px]">
+                <div className="flex items-center gap-1.5 text-[11px]">
                   <button
                     type="button"
                     onClick={() => {
@@ -2059,7 +2060,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                       setShowPack(true);
                       setShowBarcode(true);
                     }}
-                    className="font-bold text-[#087443] hover:text-[#065e36] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 cursor-pointer transition-colors"
+                    className="min-h-[44px] sm:min-h-0 font-bold text-[#087443] hover:text-[#065e36] bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer transition-colors"
                   >
                     + Semua Elemen (Lengkap)
                   </button>
@@ -2071,7 +2072,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                       setShowPack(false);
                       setShowBarcode(true);
                     }}
-                    className="text-slate-500 hover:text-slate-800 bg-white px-2 py-0.5 rounded-md border border-slate-200 cursor-pointer transition-colors"
+                    className="min-h-[44px] sm:min-h-0 text-slate-500 hover:text-slate-800 bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer transition-colors"
                   >
                     Ringkas
                   </button>
@@ -2079,39 +2080,39 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <label className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
+                <label className="min-h-[44px] flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showCompany}
                     onChange={(e) => setShowCompany(e.target.checked)}
-                    className="rounded text-[#087443] focus:ring-[#087443]"
+                    className="w-4 h-4 rounded text-[#087443] focus:ring-[#087443]"
                   />
                   <span className="font-semibold text-slate-800">Nama Perusahaan</span>
                 </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
+                <label className="min-h-[44px] flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showHalal}
                     onChange={(e) => setShowHalal(e.target.checked)}
-                    className="rounded text-[#087443] focus:ring-[#087443]"
+                    className="w-4 h-4 rounded text-[#087443] focus:ring-[#087443]"
                   />
                   <span className="font-semibold text-slate-800">Badge Halal</span>
                 </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
+                <label className="min-h-[44px] flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showPack}
                     onChange={(e) => setShowPack(e.target.checked)}
-                    className="rounded text-[#087443] focus:ring-[#087443]"
+                    className="w-4 h-4 rounded text-[#087443] focus:ring-[#087443]"
                   />
                   <span className="font-semibold text-slate-800">Jenis Kemasan</span>
                 </label>
-                <label className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
+                <label className="min-h-[44px] flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showBarcode}
                     onChange={(e) => setShowBarcode(e.target.checked)}
-                    className="rounded text-[#087443] focus:ring-[#087443]"
+                    className="w-4 h-4 rounded text-[#087443] focus:ring-[#087443]"
                   />
                   <span className="font-semibold text-slate-800">Barcode Code-128</span>
                 </label>
@@ -2131,18 +2132,18 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
           {/* Right: Live Preview Panel */}
           <div className="lg:col-span-6 flex flex-col justify-between bg-slate-50/70 p-4 sm:p-5 rounded-3xl border border-slate-200">
             <div>
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
                   <Eye className="w-4 h-4 text-[#087443]" />
                   <span className="text-xs font-black text-slate-900 uppercase tracking-wider">
                     Live Preview Stiker
                   </span>
                 </div>
-                <div className="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-slate-200 text-[10px]">
+                <div className="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-slate-200 text-[11px]">
                   <button
                     type="button"
                     onClick={() => setZoomMode('actual')}
-                    className={`px-2 py-1 rounded-lg font-bold cursor-pointer ${
+                    className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
                       zoomMode === 'actual'
                         ? 'bg-[#087443] text-white shadow-2xs'
                         : 'text-slate-500 hover:text-slate-800'
@@ -2153,7 +2154,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setZoomMode('zoom')}
-                    className={`px-2 py-1 rounded-lg font-bold cursor-pointer ${
+                    className={`min-h-[44px] sm:min-h-0 px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
                       zoomMode === 'zoom'
                         ? 'bg-[#087443] text-white shadow-2xs'
                         : 'text-slate-500 hover:text-slate-800'
@@ -2220,7 +2221,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-200 text-slate-700 font-bold text-xs cursor-pointer transition-colors"
           >
             Tutup
           </button>
@@ -2228,7 +2229,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#087443] border border-[#087443]/30 font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#087443] border border-[#087443]/30 font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors"
               title={`Unduh stiker label PDF presisi ${activeSize.widthMm}×${activeSize.heightMm} mm`}
             >
               <Download className="w-4 h-4" /> Unduh PDF Stiker ({activeSize.widthMm}×{activeSize.heightMm}mm)
@@ -2236,7 +2237,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="px-6 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-colors"
+              className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-colors"
             >
               <Printer className="w-4 h-4" /> Cetak Label Sekarang ({copies} Lembar)
             </button>

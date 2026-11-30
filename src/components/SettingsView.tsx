@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { CompanyProfile, UserProfile } from '../types';
-import { firebaseProjectInfo } from '../firebase';
+import { firebaseProjectInfo, changeUserPassword, isEmailPasswordAccount } from '../firebase';
 import {
   Save,
   RotateCcw,
@@ -17,7 +17,10 @@ import {
   User,
   Building2,
   Mail,
-  LogOut
+  LogOut,
+  KeyRound,
+  Eye,
+  EyeOff
 } from 'lucide-react';
 
 interface SettingsViewProps {
@@ -75,6 +78,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [accountSuccessMsg, setAccountSuccessMsg] = useState<string | null>(null);
   const [accountErrorMsg, setAccountErrorMsg] = useState<string | null>(null);
   const [isSavingAccount, setIsSavingAccount] = useState(false);
+
+  // Change Password State (never persisted locally or in Firestore; sent directly to Firebase Auth)
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showPassFields, setShowPassFields] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState<string | null>(null);
+  const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null);
+  const canChangePassword = isEmailPasswordAccount();
 
   useEffect(() => {
     setOwnerNameInput(userProfile?.ownerName || '');
@@ -160,12 +173,103 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     const reader = new FileReader();
     reader.onload = (event) => {
       const dataUrl = event.target?.result as string;
-      if (dataUrl) {
+      if (!dataUrl) return;
+
+      // SVG images stay vector; ensure length fits Firestore rules (< 800,000 chars)
+      if (file.type === 'image/svg+xml') {
+        if (dataUrl.length > 750000) {
+          setErrorMessage('Ukuran file SVG melebihi batas penyimpanan Cloud (maks. ~750KB).');
+          return;
+        }
         setFormData((prev) => ({ ...prev, logoUrl: dataUrl }));
         setErrorMessage(null);
+        return;
       }
+
+      // Compress/resize raster logos (PNG/JPG/WebP) to max 512px so DataURL fits Firestore safely
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 512;
+        let w = img.width || maxDim;
+        let h = img.height || maxDim;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setFormData((prev) => ({ ...prev, logoUrl: dataUrl }));
+          setErrorMessage(null);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        let compressed = canvas.toDataURL('image/png');
+        if (compressed.length > 700000) {
+          compressed = canvas.toDataURL('image/jpeg', 0.86);
+        }
+        if (compressed.length > 780000) {
+          setErrorMessage('Ukuran logo masih terlalu besar untuk Cloud Firestore. Gunakan gambar dengan resolusi lebih kecil.');
+          return;
+        }
+        setFormData((prev) => ({ ...prev, logoUrl: compressed }));
+        setErrorMessage(null);
+      };
+      img.onerror = () => {
+        setErrorMessage('Gagal membaca file gambar logo. Coba gunakan file PNG atau JPG lain.');
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleChangePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordErrorMsg(null);
+    setPasswordSuccessMsg(null);
+
+    if (!currentPassword) {
+      setPasswordErrorMsg('Masukkan password saat ini untuk verifikasi.');
+      return;
+    }
+    if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+      setPasswordErrorMsg('Password baru minimal 8 karakter dan wajib menggabungkan huruf serta angka.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordErrorMsg('Konfirmasi password baru tidak cocok.');
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      await changeUserPassword(currentPassword, newPassword);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPasswordSuccessMsg('Password akun berhasil diperbarui secara aman di Firebase Authentication!');
+      setTimeout(() => setPasswordSuccessMsg(null), 5000);
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+        setPasswordErrorMsg('Password saat ini salah. Silakan periksa kembali.');
+      } else if (code === 'auth/weak-password') {
+        setPasswordErrorMsg('Password baru terlalu lemah. Gunakan minimal 8 karakter huruf & angka.');
+      } else if (code === 'auth/too-many-requests') {
+        setPasswordErrorMsg('Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.');
+      } else {
+        setPasswordErrorMsg(err?.message || 'Gagal memperbarui password. Silakan coba lagi.');
+      }
+    } finally {
+      setIsUpdatingPassword(false);
+    }
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -233,7 +337,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={() => setSaveSuccess(false)}
-            className="ml-2 text-xs font-bold text-emerald-200 hover:text-white cursor-pointer"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center ml-1 text-xs font-bold text-emerald-200 hover:text-white cursor-pointer"
           >
             ✕
           </button>
@@ -255,7 +359,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           type="button"
           onClick={() => handleSave()}
           disabled={isSaving}
-          className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 self-start sm:self-auto"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-sm flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 self-start sm:self-auto"
         >
           {isSaving ? (
             <>
@@ -351,14 +455,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadLogoOnly}
-                    className="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" /> Unduh File Logo
                   </button>
                   <button
                     type="button"
                     onClick={handleRemoveLogo}
-                    className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     title="Hapus logo kustom"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Hapus
@@ -418,26 +522,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 required
                 value={formData.name}
                 onChange={(e) => handleChange('name', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-bold"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-bold"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-700 mb-1">Nomor Induk Berusaha (NIB)</label>
               <input
                 type="text"
+                inputMode="numeric"
                 value={formData.nib}
                 onChange={(e) => handleChange('nib', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-700 mb-1">NPWP Wajib Pajak (16/15 Digit)</label>
               <input
                 type="text"
+                inputMode="numeric"
                 value={formData.npwp || ''}
                 placeholder="01.234.567.8-012.000"
                 onChange={(e) => handleChange('npwp', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono"
               />
             </div>
             <div>
@@ -445,7 +551,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <select
                 value={formData.taxpayerType || 'Badan'}
                 onChange={(e) => handleChange('taxpayerType', e.target.value as 'Orang Pribadi' | 'Badan')}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-semibold"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-semibold"
               >
                 <option value="Badan">Wajib Pajak Badan (PT / CV / Koperasi - 0.5% dari rupiah pertama)</option>
                 <option value="Orang Pribadi">Wajib Pajak Orang Pribadi (0.5% Berlaku Selamanya &amp; Bebas s/d Rp 500 Jt)</option>
@@ -457,7 +563,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={formData.khNumber}
                 onChange={(e) => handleChange('khNumber', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono"
               />
             </div>
             <div>
@@ -466,7 +572,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={formData.certNumber}
                 onChange={(e) => handleChange('certNumber', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono"
               />
             </div>
             <div>
@@ -475,7 +581,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="date"
                 value={formData.validUntil}
                 onChange={(e) => handleChange('validUntil', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
               />
             </div>
             <div>
@@ -484,7 +590,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={formData.halalSupervisor}
                 onChange={(e) => handleChange('halalSupervisor', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
               />
             </div>
             <div className="sm:col-span-2">
@@ -493,17 +599,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={formData.address}
                 onChange={(e) => handleChange('address', e.target.value)}
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-700 mb-1">Nomor Telepon / WhatsApp Resmi</label>
               <input
                 type="text"
+                inputMode="numeric"
                 value={formData.phone || ''}
                 onChange={(e) => handleChange('phone', e.target.value)}
                 placeholder="(021) 5890-2345 / 0812-9876-5432"
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
               />
             </div>
             <div>
@@ -513,17 +620,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 value={formData.bankName || ''}
                 onChange={(e) => handleChange('bankName', e.target.value)}
                 placeholder="Bank Central Asia (BCA)"
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443]"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
               />
             </div>
             <div>
               <label className="block font-bold text-slate-700 mb-1">Nomor Rekening Bank (Invoice)</label>
               <input
                 type="text"
+                inputMode="numeric"
                 value={formData.bankAccountNo || ''}
                 onChange={(e) => handleChange('bankAccountNo', e.target.value)}
                 placeholder="8830-1928-33"
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono"
               />
             </div>
             <div>
@@ -533,7 +641,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 value={formData.bankSwift || ''}
                 onChange={(e) => handleChange('bankSwift', e.target.value)}
                 placeholder="CENAIDJA"
-                className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 outline-none focus:border-[#087443] font-mono"
+                className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] font-mono"
               />
             </div>
           </div>
@@ -551,7 +659,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             rows={4}
             value={formData.halalPolicy}
             onChange={(e) => handleChange('halalPolicy', e.target.value)}
-            className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 outline-none focus:border-[#087443] leading-relaxed text-slate-800"
+            className="w-full bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] leading-relaxed text-slate-800"
           />
         </div>
 
@@ -570,7 +678,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
+            className="w-full sm:w-auto min-h-[44px] px-8 py-3 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-black text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50"
           >
             {isSaving ? (
               <>
@@ -637,9 +745,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   type="email"
                   readOnly
                   value={activeEmail}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 pr-9 text-xs text-slate-600 font-mono outline-none cursor-not-allowed"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 pr-9 text-base sm:text-xs text-slate-600 font-mono outline-none cursor-not-allowed"
                 />
-                <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                <Mail className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Identitas login utama Firebase Authentication
@@ -657,9 +765,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   value={ownerNameInput}
                   onChange={(e) => setOwnerNameInput(e.target.value)}
                   placeholder="Nama Pemilik Usaha"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 pr-9 text-xs text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-2 focus:ring-[#087443]/15 outline-none font-medium"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 pr-9 text-base sm:text-xs text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-2 focus:ring-[#087443]/15 outline-none font-medium"
                 />
-                <User className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                <User className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Ditampilkan pada header pengguna atas
@@ -677,9 +785,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   value={businessNameInput}
                   onChange={(e) => setBusinessNameInput(e.target.value)}
                   placeholder="Nama Usaha Anda"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 pr-9 text-xs text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-2 focus:ring-[#087443]/15 outline-none font-bold"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 pr-9 text-base sm:text-xs text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-2 focus:ring-[#087443]/15 outline-none font-bold"
                 />
-                <Building2 className="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" />
+                <Building2 className="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" />
               </div>
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Otomatis tampil di Header, Sidebar &amp; Label Cetak
@@ -692,7 +800,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               Profil akun disimpan di koleksi <code className="font-mono">users/{userProfile?.uid || 'uid'}</code>.
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {onLogout && (
                 <button
                   type="button"
@@ -701,7 +809,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       onLogout();
                     }
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
                 >
                   <LogOut className="w-3.5 h-3.5 text-rose-600" /> Keluar Akun
                 </button>
@@ -711,7 +819,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 id="settings-save-account-btn"
                 type="submit"
                 disabled={isSavingAccount}
-                className="px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
               >
                 {isSavingAccount ? (
                   <>
@@ -726,6 +834,105 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
         </form>
+
+        {/* Change Password & Account Security */}
+        <div className="pt-5 border-t border-slate-100 space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-[#087443]" />
+              <h3 className="text-sm font-extrabold text-slate-800">
+                Keamanan Password Akun
+              </h3>
+            </div>
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+              Dienkripsi &amp; Dikelola oleh Firebase Auth (Tidak disimpan di browser/database)
+            </span>
+          </div>
+
+          {!canChangePassword ? (
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              Akun ini masuk menggunakan <strong>Google Sign-In</strong>. Pengaturan password dikelola langsung melalui keamanan Akun Google Anda.
+            </div>
+          ) : (
+            <form onSubmit={handleChangePasswordSubmit} className="space-y-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/80">
+              {passwordSuccessMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{passwordSuccessMsg}</span>
+                </div>
+              )}
+              {passwordErrorMsg && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{passwordErrorMsg}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Password Saat Ini</label>
+                  <input
+                    type={showPassFields ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Password lama"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs outline-none focus:border-[#087443]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Password Baru</label>
+                  <input
+                    type={showPassFields ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Min. 8 karakter (huruf & angka)"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs outline-none focus:border-[#087443]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Konfirmasi Password Baru</label>
+                  <input
+                    type={showPassFields ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmNewPassword}
+                    onChange={(e) => setConfirmNewPassword(e.target.value)}
+                    placeholder="Ulangi password baru"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white px-3 py-2 text-base sm:text-xs outline-none focus:border-[#087443]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowPassFields((prev) => !prev)}
+                  className="min-h-[44px] px-2 text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 cursor-pointer"
+                >
+                  {showPassFields ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassFields ? 'Sembunyikan Password' : 'Tampilkan Password'}
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isUpdatingPassword}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                >
+                  {isUpdatingPassword ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Memperbarui...
+                    </>
+                  ) : (
+                    <>
+                      <KeyRound className="w-3.5 h-3.5" /> Perbarui Password
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
       </div>
 
       {/* Backup & Restore Data */}
@@ -748,12 +955,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 : 'Saat ini menggunakan inisial usaha bawaan MinSora.'}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {formData.logoUrl && (
               <button
                 type="button"
                 onClick={handleDownloadLogoOnly}
-                className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <Download className="w-3.5 h-3.5 text-[#087443]" /> Unduh Logo Saja
               </button>
@@ -761,7 +968,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={() => quickLogoInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-[#e9f8f0] border border-[#cbeedc] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#e9f8f0] border border-[#cbeedc] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" /> Restore Logo dari File
             </button>
@@ -779,12 +986,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={onExportFullBackup}
-            className="px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-4 h-4" /> Download Backup Lengkap (.JSON)
           </button>
 
-          <label className="px-5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer">
+          <label className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] flex items-center gap-1.5 cursor-pointer">
             <Upload className="w-4 h-4" /> Restore dari File JSON
             <input
               type="file"
@@ -797,7 +1004,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={onResetFactory}
-            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer sm:ml-auto"
+            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer sm:ml-auto"
           >
             <RotateCcw className="w-4 h-4" /> Reset ke Bawaan
           </button>
@@ -806,7 +1013,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button
               type="button"
               onClick={onClearAllDummyData}
-              className="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer border border-rose-200 transition-colors shadow-2xs"
             >
               <Trash2 className="w-4 h-4 text-rose-600" /> Kosongkan Semua Data Akun
             </button>
@@ -836,11 +1043,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+              {syncStatus !== 'offline' && syncStatus !== 'error' && (
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              )}
+              <span
+                className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                  syncStatus === 'offline' || syncStatus === 'error' ? 'bg-amber-500' : 'bg-emerald-500'
+                }`}
+              ></span>
             </span>
-            <span className="text-xs font-bold text-emerald-700">
-              {syncStatus === 'syncing' ? 'Menyinkronkan...' : 'Terhubung & Aktif'}
+            <span
+              className={`text-xs font-bold ${
+                syncStatus === 'offline' || syncStatus === 'error' ? 'text-amber-700' : 'text-emerald-700'
+              }`}
+            >
+              {syncStatus === 'syncing'
+                ? 'Menyinkronkan...'
+                : syncStatus === 'offline' || syncStatus === 'error'
+                ? 'Mode Offline (Cache Lokal)'
+                : 'Terhubung & Aktif'}
             </span>
           </div>
         </div>
@@ -894,7 +1115,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   setSyncingCloud(false);
                 }
               }}
-              className="px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-xs transition-colors disabled:opacity-50"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${syncingCloud ? 'animate-spin' : ''}`} />
               {syncingCloud ? 'Sedang Menyinkronkan...' : 'Sinkronkan Ulang ke Cloud Sekarang'}
