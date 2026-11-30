@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Remix MinSora Admin Asasora",
+  "description": "Sistem Informasi Manajemen SJPH dan Operasional Produksi — PT. ASASORA BIO HEALTHORA",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

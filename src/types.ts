@@ -1,0 +1,274 @@
+export interface UserProfile {
+  uid: string;
+  email: string;
+  ownerName: string;
+  businessName: string;
+  role?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Product {
+  id: number;
+  no: number;
+  name: string;
+  code: string;
+  category: string;
+  categoryCode: string;
+  subCategory: string;
+  unit: string;
+  formula: string;
+  pack: string;
+  group: string;
+  shelf: number; // shelf life in days
+  userId?: string;
+  _docId?: string;
+}
+
+export type HalalStatus = 'Aman' | 'Butuh Dokumen' | 'Kritis';
+
+export interface Ingredient {
+  id: number;
+  name: string;
+  brand: string;
+  producer: string;
+  stock: number;
+  unit: string;
+  cert: string;
+  valid: string;
+  status: HalalStatus;
+  userId?: string;
+  _docId?: string;
+}
+
+export interface ProductionBatch {
+  id: number | string;
+  _docId?: string;
+  date: string;
+  productName: string;
+  productCode?: string;
+  qty: number;
+  batch: string;
+  ed: string;
+  buyer?: string;
+  notes?: string;
+  userId?: string;
+}
+
+export interface PurchaseReceipt {
+  name: string;
+  type: string;
+  dataUrl: string;
+  size?: number;
+  uploadedAt?: string;
+}
+
+export interface Purchase {
+  id: number;
+  date: string;
+  ingredient: string;
+  qty: number;
+  unit: string;
+  supplier: string;
+  total: number;
+  receiptStatus?: string;
+  receipt?: PurchaseReceipt;
+  poNumber?: string;
+  paymentStatus?: 'Dibayar' | 'Belum Dibayar';
+  paymentMethod?: string;
+  userId?: string;
+  _docId?: string;
+}
+
+export interface InvoiceItem {
+  id: string | number;
+  name: string;
+  qty: number;
+  price: number;
+  subtotal: number;
+}
+
+export interface Sale {
+  id: number;
+  date: string;
+  productId: number;
+  productName: string;
+  qty: number;
+  price: number;
+  total: number;
+  buyer: string;
+  invoiceNo?: string;
+  paymentStatus?: 'Lunas' | 'Belum Lunas';
+  paymentMethod?: string;
+  customerAddress?: string;
+  dueDate?: string;
+  items?: InvoiceItem[];
+  notes?: string;
+  bankInfo?: {
+    bankName?: string;
+    accountNo?: string;
+    accountName?: string;
+    swiftBic?: string;
+    branch?: string;
+  };
+  userId?: string;
+  _docId?: string;
+}
+
+export interface HPPHistoryItem {
+  id: number;
+  date: string;
+  productId: number;
+  productName: string;
+  qty: number;
+  total: number;
+  unit: number;
+  margin: number;
+  selling: number;
+  userId?: string;
+  _docId?: string;
+}
+
+export interface Expense {
+  id: number;
+  date: string;
+  category: string;
+  description: string;
+  amount: number;
+  userId?: string;
+  _docId?: string;
+}
+
+export type CashFlowType = 'Pemasukan' | 'Pengeluaran';
+export type CashFlowSource =
+  | 'Penjualan'
+  | 'Pembelian Bahan'
+  | 'Biaya Operasional'
+  | 'Modal'
+  | 'Manual'
+  | 'Lainnya';
+
+export interface CashTransaction {
+  id: string | number;
+  date: string;
+  trxNo: string;
+  type: CashFlowType;
+  category: string;
+  description: string;
+  paymentMethod: string;
+  amount: number;
+  source: CashFlowSource;
+  refId?: string | number;
+  notes?: string;
+  isAuto?: boolean;
+  runningBalance?: number;
+  userId?: string;
+  _docId?: string;
+}
+
+export interface CashSettings {
+  initialBalanceDate: string;
+  initialBalanceAmount: number;
+  initialBalanceNotes: string;
+  userId?: string;
+}
+
+export interface Activity {
+  id: string | number;
+  time: string;
+  action: string;
+  detail: string;
+}
+
+export interface CompanyProfile {
+  name: string;
+  nib: string;
+  npwp?: string;
+  taxpayerType?: 'Orang Pribadi' | 'Badan';
+  taxIdKPP?: string;
+  khNumber: string;
+  certNumber: string;
+  validUntil: string;
+  address: string;
+  phone?: string;
+  email?: string;
+  bankName?: string;
+  bankAccountNo?: string;
+  bankAccountName?: string;
+  bankSwift?: string;
+  halalSupervisor: string;
+  supervisorCert: string;
+  halalPolicy: string;
+  logoUrl?: string;
+  userId?: string;
+}
+
+export interface AuditQuestion {
+  no: number;
+  question: string;
+  clause?: string;
+}
+
+export interface AuditSection {
+  code: string;
+  title: string;
+  items: AuditQuestion[];
+}
+
+export interface AuditAnswer {
+  no: number;
+  result: 'Ya' | 'Tidak' | 'N/A';
+  evidence: string;
+  remark: string;
+}
+
+export interface AuditRecord {
+  id: number;
+  date: string;
+  auditor: string;
+  auditee: string;
+  unit: string;
+  answers: Record<number, AuditAnswer>;
+  conclusion: 'Memenuhi' | 'Dengan Catatan' | 'Tidak Memenuhi';
+  findings: string;
+  correctiveActions: string;
+  dueDate: string;
+  verificationStatus: 'Selesai' | 'Dalam Proses' | 'Belum Terverifikasi';
+  userId?: string;
+  _docId?: string;
+}
+
+export interface UserCredentials {
+  username: string;
+  password: string;
+  fullName: string;
+  role: string;
+  lastUpdated?: string;
+}
+
+export interface CompanySettings {
+  companyName: string;
+  userName: string;
+  address: string;
+  phone: string;
+  loginUser: string;
+  loginPass: string;
+  googleSyncUrl: string;
+  googleSheetUrl: string;
+}
+
+export type NavPage =
+  | 'dashboard'
+  | 'products'
+  | 'productImport'
+  | 'ingredients'
+  | 'ingredientImport'
+  | 'production'
+  | 'purchases'
+  | 'hpp'
+  | 'sales'
+  | 'finance'
+  | 'tax'
+  | 'reports'
+  | 'alerts'
+  | 'settings';

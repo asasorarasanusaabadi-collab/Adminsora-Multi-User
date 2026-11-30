@@ -1,0 +1,273 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered business owner profile stored by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID", "maxLength": 128 },
+        "email": { "type": "string", "description": "Registered email address", "maxLength": 150 },
+        "ownerName": { "type": "string", "description": "Owner full name", "maxLength": 150 },
+        "businessName": { "type": "string", "description": "Business / company name", "maxLength": 200 },
+        "role": { "type": "string", "description": "User role", "maxLength": 100 },
+        "createdAt": { "type": "string", "description": "Account creation timestamp", "maxLength": 50 },
+        "updatedAt": { "type": "string", "description": "Last profile update timestamp", "maxLength": 50 }
+      },
+      "required": ["uid", "email", "ownerName", "businessName"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Finished product master data for MinSora ERP",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Numeric identifier of product" },
+        "no": { "type": "number", "description": "Display order number" },
+        "name": { "type": "string", "description": "Product display name", "maxLength": 200 },
+        "code": { "type": "string", "description": "SKU code", "maxLength": 50 },
+        "group": { "type": "string", "description": "Group name", "maxLength": 100 },
+        "category": { "type": "string", "description": "Main category", "maxLength": 100 },
+        "categoryCode": { "type": "string", "description": "Category code", "maxLength": 50 },
+        "subCategory": { "type": "string", "description": "Subcategory name", "maxLength": 100 },
+        "unit": { "type": "string", "description": "Unit of measurement", "maxLength": 30 },
+        "formula": { "type": "string", "description": "Formula code or description", "maxLength": 2000 },
+        "pack": { "type": "string", "description": "Packaging description", "maxLength": 200 },
+        "shelf": { "type": "number", "description": "Shelf life in days" },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "name", "code", "userId"]
+    },
+    "Ingredient": {
+      "title": "Ingredient",
+      "description": "Raw material and packaging ingredient",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Numeric identifier of ingredient" },
+        "name": { "type": "string", "description": "Ingredient name", "maxLength": 200 },
+        "brand": { "type": "string", "description": "Brand name", "maxLength": 150 },
+        "producer": { "type": "string", "description": "Manufacturer or producer", "maxLength": 200 },
+        "stock": { "type": "number", "description": "Current inventory stock level" },
+        "unit": { "type": "string", "description": "Stock unit", "maxLength": 30 },
+        "cert": { "type": "string", "description": "Halal certification number", "maxLength": 150 },
+        "valid": { "type": "string", "description": "Halal certificate expiry date", "maxLength": 50 },
+        "status": { "type": "string", "description": "Halal status approval", "enum": ["Aman", "Butuh Dokumen", "Kritis"], "maxLength": 50 },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "name", "stock", "unit", "userId"]
+    },
+    "ProductionBatch": {
+      "title": "ProductionBatch",
+      "description": "SJPH operational production batch record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Unique batch numeric or string ID" },
+        "date": { "type": "string", "description": "Production date", "maxLength": 30 },
+        "productName": { "type": "string", "description": "Target product name", "maxLength": 200 },
+        "productCode": { "type": "string", "description": "Target product code", "maxLength": 50 },
+        "qty": { "type": "number", "description": "Output quantity" },
+        "batch": { "type": "string", "description": "Batch code number", "maxLength": 80 },
+        "ed": { "type": "string", "description": "Expiry date", "maxLength": 30 },
+        "buyer": { "type": "string", "description": "Target buyer", "maxLength": 200 },
+        "notes": { "type": "string", "description": "Quality notes and SJPH log", "maxLength": 1000 },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "batch", "date", "productName", "qty", "userId"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Ingredient procurement record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Purchase transaction ID" },
+        "date": { "type": "string", "description": "Purchase date", "maxLength": 30 },
+        "ingredient": { "type": "string", "description": "Ingredient name", "maxLength": 200 },
+        "qty": { "type": "number", "description": "Quantity purchased" },
+        "unit": { "type": "string", "description": "Unit of measurement", "maxLength": 30 },
+        "supplier": { "type": "string", "description": "Supplier name", "maxLength": 200 },
+        "total": { "type": "number", "description": "Total purchase cost" },
+        "receiptStatus": { "type": "string", "description": "Receipt status", "maxLength": 50 },
+        "receipt": { "type": "object", "description": "Uploaded receipt metadata" },
+        "poNumber": { "type": "string", "description": "PO number", "maxLength": 80 },
+        "paymentStatus": { "type": "string", "description": "Payment status", "maxLength": 30 },
+        "paymentMethod": { "type": "string", "description": "Payment method", "maxLength": 80 },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "date", "ingredient", "qty", "total", "userId"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Product sales invoice transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Sales invoice ID" },
+        "date": { "type": "string", "description": "Transaction date", "maxLength": 30 },
+        "productId": { "type": "number", "description": "Product ID" },
+        "productName": { "type": "string", "description": "Product name", "maxLength": 200 },
+        "qty": { "type": "number", "description": "Units sold" },
+        "price": { "type": "number", "description": "Selling price per unit" },
+        "total": { "type": "number", "description": "Total sales revenue" },
+        "buyer": { "type": "string", "description": "Buyer or distributor name", "maxLength": 200 },
+        "invoiceNo": { "type": "string", "description": "Invoice number", "maxLength": 80 },
+        "paymentStatus": { "type": "string", "description": "Payment status", "maxLength": 30 },
+        "paymentMethod": { "type": "string", "description": "Payment method", "maxLength": 80 },
+        "customerAddress": { "type": "string", "description": "Customer address", "maxLength": 500 },
+        "dueDate": { "type": "string", "description": "Due date", "maxLength": 30 },
+        "items": { "type": "array", "description": "Line items array" },
+        "notes": { "type": "string", "description": "Invoice notes", "maxLength": 1000 },
+        "bankInfo": { "type": "object", "description": "Bank details" },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "date", "productId", "qty", "total", "userId"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Operating overhead expense item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Expense transaction ID" },
+        "date": { "type": "string", "description": "Expense date", "maxLength": 30 },
+        "category": { "type": "string", "description": "Expense category", "maxLength": 100 },
+        "description": { "type": "string", "description": "Expense description", "maxLength": 500 },
+        "amount": { "type": "number", "description": "Total amount in IDR" },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "date", "category", "amount", "userId"]
+    },
+    "CashTransaction": {
+      "title": "CashTransaction",
+      "description": "Cash flow ledger transaction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Transaction ID" },
+        "date": { "type": "string", "description": "Transaction date", "maxLength": 30 },
+        "trxNo": { "type": "string", "description": "Transaction code", "maxLength": 80 },
+        "type": { "type": "string", "description": "Inflow or Outflow", "maxLength": 30 },
+        "category": { "type": "string", "description": "Transaction category", "maxLength": 100 },
+        "description": { "type": "string", "description": "Description", "maxLength": 500 },
+        "paymentMethod": { "type": "string", "description": "Payment method", "maxLength": 80 },
+        "amount": { "type": "number", "description": "Amount in IDR" },
+        "source": { "type": "string", "description": "Source category", "maxLength": 50 },
+        "refId": { "type": "string", "description": "Reference ID", "maxLength": 100 },
+        "notes": { "type": "string", "description": "Notes", "maxLength": 500 },
+        "isAuto": { "type": "boolean", "description": "Auto-generated flag" },
+        "runningBalance": { "type": "number", "description": "Running balance" },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "date", "trxNo", "type", "amount", "userId"]
+    },
+    "HPPHistoryItem": {
+      "title": "HPPHistoryItem",
+      "description": "COGS / HPP calculation record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "HPP record ID" },
+        "date": { "type": "string", "description": "Calculation date", "maxLength": 30 },
+        "productId": { "type": "number", "description": "Product ID" },
+        "productName": { "type": "string", "description": "Product name", "maxLength": 200 },
+        "qty": { "type": "number", "description": "Batch quantity" },
+        "total": { "type": "number", "description": "Total batch HPP" },
+        "unit": { "type": "number", "description": "Unit HPP" },
+        "margin": { "type": "number", "description": "Margin percentage" },
+        "selling": { "type": "number", "description": "Recommended selling price" },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "productId", "date", "unit", "userId"]
+    },
+    "AuditRecord": {
+      "title": "AuditRecord",
+      "description": "Halal SJPH audit checklist record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Audit record ID" },
+        "date": { "type": "string", "description": "Audit check date", "maxLength": 30 },
+        "auditor": { "type": "string", "description": "Auditor name", "maxLength": 150 },
+        "auditee": { "type": "string", "description": "Auditee name", "maxLength": 150 },
+        "unit": { "type": "string", "description": "Audited unit", "maxLength": 150 },
+        "answers": { "type": "object", "description": "Map of 60 clause answers" },
+        "conclusion": { "type": "string", "description": "Conclusion", "maxLength": 50 },
+        "findings": { "type": "string", "description": "Audit findings", "maxLength": 2000 },
+        "correctiveActions": { "type": "string", "description": "Corrective actions", "maxLength": 2000 },
+        "dueDate": { "type": "string", "description": "Due date", "maxLength": 30 },
+        "verificationStatus": { "type": "string", "description": "Verification status", "maxLength": 50 },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["id", "date", "unit", "conclusion", "userId"]
+    },
+    "SettingDocument": {
+      "title": "SettingDocument",
+      "description": "Tenant-isolated company profile or cash settings document",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Business name", "maxLength": 200 },
+        "nib": { "type": "string", "description": "NIB", "maxLength": 80 },
+        "npwp": { "type": "string", "description": "NPWP", "maxLength": 80 },
+        "taxpayerType": { "type": "string", "description": "Taxpayer type", "maxLength": 50 },
+        "taxIdKPP": { "type": "string", "description": "KPP office", "maxLength": 150 },
+        "khNumber": { "type": "string", "description": "KH number", "maxLength": 100 },
+        "certNumber": { "type": "string", "description": "Halal certificate number", "maxLength": 100 },
+        "validUntil": { "type": "string", "description": "Expiry date", "maxLength": 50 },
+        "address": { "type": "string", "description": "Address", "maxLength": 500 },
+        "phone": { "type": "string", "description": "Phone", "maxLength": 80 },
+        "email": { "type": "string", "description": "Email", "maxLength": 150 },
+        "bankName": { "type": "string", "description": "Bank name", "maxLength": 150 },
+        "bankAccountNo": { "type": "string", "description": "Bank account number", "maxLength": 80 },
+        "bankAccountName": { "type": "string", "description": "Bank account holder", "maxLength": 150 },
+        "bankSwift": { "type": "string", "description": "SWIFT code", "maxLength": 50 },
+        "halalSupervisor": { "type": "string", "description": "Halal supervisor", "maxLength": 150 },
+        "supervisorCert": { "type": "string", "description": "Supervisor cert", "maxLength": 150 },
+        "halalPolicy": { "type": "string", "description": "Halal policy statement", "maxLength": 2000 },
+        "logoUrl": { "type": "string", "description": "Logo URL or data URI", "maxLength": 800000 },
+        "initialBalanceDate": { "type": "string", "description": "Cash initial balance date", "maxLength": 30 },
+        "initialBalanceAmount": { "type": "number", "description": "Cash initial balance amount" },
+        "initialBalanceNotes": { "type": "string", "description": "Cash initial balance notes", "maxLength": 500 },
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
+      },
+      "required": ["userId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Registered business owner profile documents keyed by UID"
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": "SettingDocument",
+      "description": "Tenant-isolated business profile and cash settings"
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Multi-tenant catalog of finished goods filtered by userId"
+    },
+    "/ingredients/{ingredientId}": {
+      "schema": "Ingredient",
+      "description": "Multi-tenant catalog of raw materials and packaging materials filtered by userId"
+    },
+    "/productions/{productionId}": {
+      "schema": "ProductionBatch",
+      "description": "Multi-tenant SJPH manufacturing batch records filtered by userId"
+    },
+    "/purchases/{purchaseId}": {
+      "schema": "Purchase",
+      "description": "Multi-tenant procurement orders filtered by userId"
+    },
+    "/sales/{saleId}": {
+      "schema": "Sale",
+      "description": "Multi-tenant sales orders and invoices filtered by userId"
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Multi-tenant operational expenses log filtered by userId"
+    },
+    "/cash_transactions/{txId}": {
+      "schema": "CashTransaction",
+      "description": "Multi-tenant cash flow ledger transactions filtered by userId"
+    },
+    "/hppHistory/{hppId}": {
+      "schema": "HPPHistoryItem",
+      "description": "Multi-tenant Cost of Goods Sold calculations filtered by userId"
+    },
+    "/audits/{auditId}": {
+      "schema": "AuditRecord",
+      "description": "Multi-tenant internal halal audit assessments filtered by userId"
+    }
+  }
+}

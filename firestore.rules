@@ -1,0 +1,351 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== GLOBAL HELPERS ====================
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isResourceOwner(data) {
+      return isSignedIn() && ('userId' in data) && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    function userIdImmutable() {
+      return ('userId' in existing()) && ('userId' in incoming()) && incoming().userId == existing().userId;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptNum(data, key) {
+      return !(key in data) || data[key] == null || (data[key] is number);
+    }
+
+    function isOptBool(data, key) {
+      return !(key in data) || data[key] == null || (data[key] is bool);
+    }
+
+    function isOptMap(data, key) {
+      return !(key in data) || data[key] == null || (data[key] is map);
+    }
+
+    function isOptNumOrStr(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is number) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // ==================== ENTITY VALIDATION HELPERS ====================
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'ownerName', 'businessName']) &&
+        data.keys().hasOnly(['uid', 'email', 'ownerName', 'businessName', 'role', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == uid && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 150 &&
+        data.ownerName is string && data.ownerName.size() > 0 && data.ownerName.size() <= 150 &&
+        data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 200 &&
+        isOptStr(data, 'role', 100) &&
+        isOptStr(data, 'createdAt', 50) &&
+        isOptStr(data, 'updatedAt', 50);
+    }
+
+    function isValidSettingDoc(data, uid) {
+      return data.keys().hasAll(['userId']) &&
+        data.keys().hasOnly([
+          'name', 'nib', 'npwp', 'taxpayerType', 'taxIdKPP', 'khNumber', 'certNumber', 'validUntil',
+          'address', 'phone', 'email', 'bankName', 'bankAccountNo', 'bankAccountName', 'bankSwift',
+          'halalSupervisor', 'supervisorCert', 'halalPolicy', 'logoUrl',
+          'initialBalanceDate', 'initialBalanceAmount', 'initialBalanceNotes', 'userId'
+        ]) &&
+        data.userId is string && data.userId == uid && data.userId.size() <= 128 &&
+        isOptStr(data, 'name', 200) &&
+        isOptStr(data, 'nib', 80) &&
+        isOptStr(data, 'npwp', 80) &&
+        isOptStr(data, 'taxpayerType', 50) &&
+        isOptStr(data, 'taxIdKPP', 150) &&
+        isOptStr(data, 'khNumber', 100) &&
+        isOptStr(data, 'certNumber', 100) &&
+        isOptStr(data, 'validUntil', 50) &&
+        isOptStr(data, 'address', 500) &&
+        isOptStr(data, 'phone', 80) &&
+        isOptStr(data, 'email', 150) &&
+        isOptStr(data, 'bankName', 150) &&
+        isOptStr(data, 'bankAccountNo', 80) &&
+        isOptStr(data, 'bankAccountName', 150) &&
+        isOptStr(data, 'bankSwift', 50) &&
+        isOptStr(data, 'halalSupervisor', 150) &&
+        isOptStr(data, 'supervisorCert', 150) &&
+        isOptStr(data, 'halalPolicy', 2000) &&
+        isOptStr(data, 'logoUrl', 800000) &&
+        isOptStr(data, 'initialBalanceDate', 30) &&
+        isOptNum(data, 'initialBalanceAmount') &&
+        isOptStr(data, 'initialBalanceNotes', 500);
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'code', 'userId']) &&
+        data.keys().hasOnly(['id', 'no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        isOptNum(data, 'no') &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+        data.code is string && data.code.size() <= 50 &&
+        isOptStr(data, 'category', 100) &&
+        isOptStr(data, 'categoryCode', 50) &&
+        isOptStr(data, 'subCategory', 100) &&
+        isOptStr(data, 'unit', 30) &&
+        isOptStr(data, 'formula', 2000) &&
+        isOptStr(data, 'pack', 200) &&
+        isOptStr(data, 'group', 100) &&
+        isOptNum(data, 'shelf');
+    }
+
+    function isValidIngredient(data) {
+      return data.keys().hasAll(['id', 'name', 'stock', 'unit', 'userId']) &&
+        data.keys().hasOnly(['id', 'name', 'brand', 'producer', 'stock', 'unit', 'cert', 'valid', 'status', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+        isOptStr(data, 'brand', 150) &&
+        isOptStr(data, 'producer', 200) &&
+        data.stock is number &&
+        data.unit is string && data.unit.size() <= 30 &&
+        isOptStr(data, 'cert', 150) &&
+        isOptStr(data, 'valid', 50) &&
+        (!('status' in data) || data.status in ['Aman', 'Butuh Dokumen', 'Kritis']);
+    }
+
+    function isValidProduction(data) {
+      return data.keys().hasAll(['id', 'date', 'productName', 'qty', 'batch', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'productName', 'productCode', 'qty', 'batch', 'ed', 'buyer', 'notes', 'userId']) &&
+        isResourceOwner(data) &&
+        (data.id is number || (data.id is string && data.id.size() > 0 && data.id.size() <= 128)) &&
+        data.date is string && data.date.size() <= 30 &&
+        data.productName is string && data.productName.size() > 0 && data.productName.size() <= 200 &&
+        isOptStr(data, 'productCode', 50) &&
+        data.qty is number &&
+        data.batch is string && data.batch.size() <= 80 &&
+        isOptStr(data, 'ed', 30) &&
+        isOptStr(data, 'buyer', 200) &&
+        isOptStr(data, 'notes', 1000);
+    }
+
+    function isValidPurchase(data) {
+      return data.keys().hasAll(['id', 'date', 'ingredient', 'qty', 'total', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'ingredient', 'qty', 'unit', 'supplier', 'total', 'receiptStatus', 'receipt', 'poNumber', 'paymentStatus', 'paymentMethod', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        data.date is string && data.date.size() <= 30 &&
+        data.ingredient is string && data.ingredient.size() > 0 && data.ingredient.size() <= 200 &&
+        data.qty is number &&
+        isOptStr(data, 'unit', 30) &&
+        isOptStr(data, 'supplier', 200) &&
+        data.total is number &&
+        isOptStr(data, 'receiptStatus', 50) &&
+        isOptMap(data, 'receipt') &&
+        isOptStr(data, 'poNumber', 80) &&
+        isOptStr(data, 'paymentStatus', 30) &&
+        isOptStr(data, 'paymentMethod', 80);
+    }
+
+    function isValidSale(data) {
+      return data.keys().hasAll(['id', 'date', 'productId', 'qty', 'total', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer', 'invoiceNo', 'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate', 'items', 'notes', 'bankInfo', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        data.date is string && data.date.size() <= 30 &&
+        data.productId is number &&
+        isOptStr(data, 'productName', 200) &&
+        data.qty is number &&
+        isOptNum(data, 'price') &&
+        data.total is number &&
+        isOptStr(data, 'buyer', 200) &&
+        isOptStr(data, 'invoiceNo', 80) &&
+        isOptStr(data, 'paymentStatus', 30) &&
+        isOptStr(data, 'paymentMethod', 80) &&
+        isOptStr(data, 'customerAddress', 500) &&
+        isOptStr(data, 'dueDate', 30) &&
+        (!('items' in data) || data.items == null || (data.items is list && data.items.size() <= 200 && (data.items.size() == 0 || data.items[0] is map))) &&
+        isOptStr(data, 'notes', 1000) &&
+        isOptMap(data, 'bankInfo');
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'date', 'category', 'amount', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'category', 'description', 'amount', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        data.date is string && data.date.size() <= 30 &&
+        data.category is string && data.category.size() <= 100 &&
+        isOptStr(data, 'description', 500) &&
+        data.amount is number;
+    }
+
+    function isValidCashTransaction(data) {
+      return data.keys().hasAll(['id', 'date', 'trxNo', 'type', 'amount', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'trxNo', 'type', 'category', 'description', 'paymentMethod', 'amount', 'source', 'refId', 'notes', 'isAuto', 'runningBalance', 'userId']) &&
+        isResourceOwner(data) &&
+        (data.id is number || (data.id is string && data.id.size() > 0 && data.id.size() <= 128)) &&
+        data.date is string && data.date.size() <= 30 &&
+        data.trxNo is string && data.trxNo.size() <= 80 &&
+        data.type is string && data.type.size() <= 30 &&
+        isOptStr(data, 'category', 100) &&
+        isOptStr(data, 'description', 500) &&
+        isOptStr(data, 'paymentMethod', 80) &&
+        data.amount is number &&
+        isOptStr(data, 'source', 50) &&
+        isOptNumOrStr(data, 'refId', 100) &&
+        isOptStr(data, 'notes', 500) &&
+        isOptBool(data, 'isAuto') &&
+        isOptNum(data, 'runningBalance');
+    }
+
+    function isValidHPP(data) {
+      return data.keys().hasAll(['id', 'productId', 'date', 'unit', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'productId', 'productName', 'qty', 'total', 'unit', 'margin', 'selling', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        data.date is string && data.date.size() <= 30 &&
+        data.productId is number &&
+        isOptStr(data, 'productName', 200) &&
+        isOptNum(data, 'qty') &&
+        isOptNum(data, 'total') &&
+        data.unit is number &&
+        isOptNum(data, 'margin') &&
+        isOptNum(data, 'selling');
+    }
+
+    function isValidAudit(data) {
+      return data.keys().hasAll(['id', 'date', 'unit', 'conclusion', 'userId']) &&
+        data.keys().hasOnly(['id', 'date', 'auditor', 'auditee', 'unit', 'answers', 'conclusion', 'findings', 'correctiveActions', 'dueDate', 'verificationStatus', 'userId']) &&
+        isResourceOwner(data) &&
+        data.id is number &&
+        data.date is string && data.date.size() <= 30 &&
+        isOptStr(data, 'auditor', 150) &&
+        isOptStr(data, 'auditee', 150) &&
+        data.unit is string && data.unit.size() <= 150 &&
+        isOptMap(data, 'answers') &&
+        data.conclusion is string && data.conclusion.size() <= 50 &&
+        isOptStr(data, 'findings', 2000) &&
+        isOptStr(data, 'correctiveActions', 2000) &&
+        isOptStr(data, 'dueDate', 30) &&
+        isOptStr(data, 'verificationStatus', 50);
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // User Profiles & Tenant Settings (Strictly private per UID)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwnerUid(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) && isOwnerUid(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isOwnerUid(userId) && isValidUserProfile(incoming(), userId) && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'ownerName', 'businessName', 'role', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwnerUid(userId);
+
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId);
+        allow list: if false;
+        allow create: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId) && isValidSettingDoc(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId) && isValidSettingDoc(incoming(), userId) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'nib', 'npwp', 'taxpayerType', 'taxIdKPP', 'khNumber', 'certNumber', 'validUntil',
+          'address', 'phone', 'email', 'bankName', 'bankAccountNo', 'bankAccountName', 'bankSwift',
+          'halalSupervisor', 'supervisorCert', 'halalPolicy', 'logoUrl',
+          'initialBalanceDate', 'initialBalanceAmount', 'initialBalanceNotes'
+        ]);
+        allow delete: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId);
+      }
+    }
+
+    // Multi-Tenant ERP Collections (Strict userId == request.auth.uid Isolation)
+    match /products/{productId} {
+      allow get: if isValidId(productId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(productId) && isSignedIn() && isValidProduct(incoming());
+      allow update: if isValidId(productId) && isSignedIn() && isValidProduct(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf']);
+      allow delete: if isValidId(productId) && isResourceOwner(existing());
+    }
+
+    match /ingredients/{ingredientId} {
+      allow get: if isValidId(ingredientId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(ingredientId) && isSignedIn() && isValidIngredient(incoming());
+      allow update: if isValidId(ingredientId) && isSignedIn() && isValidIngredient(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'producer', 'stock', 'unit', 'cert', 'valid', 'status']);
+      allow delete: if isValidId(ingredientId) && isResourceOwner(existing());
+    }
+
+    match /productions/{productionId} {
+      allow get: if isValidId(productionId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(productionId) && isSignedIn() && isValidProduction(incoming());
+      allow update: if isValidId(productionId) && isSignedIn() && isValidProduction(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productName', 'productCode', 'qty', 'batch', 'ed', 'buyer', 'notes']);
+      allow delete: if isValidId(productionId) && isResourceOwner(existing());
+    }
+
+    match /purchases/{purchaseId} {
+      allow get: if isValidId(purchaseId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(purchaseId) && isSignedIn() && isValidPurchase(incoming());
+      allow update: if isValidId(purchaseId) && isSignedIn() && isValidPurchase(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'ingredient', 'qty', 'unit', 'supplier', 'total', 'receiptStatus', 'receipt', 'poNumber', 'paymentStatus', 'paymentMethod']);
+      allow delete: if isValidId(purchaseId) && isResourceOwner(existing());
+    }
+
+    match /sales/{saleId} {
+      allow get: if isValidId(saleId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(saleId) && isSignedIn() && isValidSale(incoming());
+      allow update: if isValidId(saleId) && isSignedIn() && isValidSale(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer', 'invoiceNo', 'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate', 'items', 'notes', 'bankInfo']);
+      allow delete: if isValidId(saleId) && isResourceOwner(existing());
+    }
+
+    match /expenses/{expenseId} {
+      allow get: if isValidId(expenseId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(expenseId) && isSignedIn() && isValidExpense(incoming());
+      allow update: if isValidId(expenseId) && isSignedIn() && isValidExpense(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'category', 'description', 'amount']);
+      allow delete: if isValidId(expenseId) && isResourceOwner(existing());
+    }
+
+    match /cash_transactions/{txId} {
+      allow get: if isValidId(txId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(txId) && isSignedIn() && isValidCashTransaction(incoming());
+      allow update: if isValidId(txId) && isSignedIn() && isValidCashTransaction(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'trxNo', 'type', 'category', 'description', 'paymentMethod', 'amount', 'source', 'refId', 'notes', 'isAuto', 'runningBalance']);
+      allow delete: if isValidId(txId) && isResourceOwner(existing());
+    }
+
+    match /hppHistory/{hppId} {
+      allow get: if isValidId(hppId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(hppId) && isSignedIn() && isValidHPP(incoming());
+      allow update: if isValidId(hppId) && isSignedIn() && isValidHPP(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productId', 'productName', 'qty', 'total', 'unit', 'margin', 'selling']);
+      allow delete: if isValidId(hppId) && isResourceOwner(existing());
+    }
+
+    match /audits/{auditId} {
+      allow get: if isValidId(auditId) && isResourceOwner(existing());
+      allow list: if isResourceOwner(resource.data);
+      allow create: if isValidId(auditId) && isSignedIn() && isValidAudit(incoming());
+      allow update: if isValidId(auditId) && isSignedIn() && isValidAudit(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'auditor', 'auditee', 'unit', 'answers', 'conclusion', 'findings', 'correctiveActions', 'dueDate', 'verificationStatus']);
+      allow delete: if isValidId(auditId) && isResourceOwner(existing());
+    }
+  }
+}
