@@ -3,6 +3,7 @@ import { Product, Ingredient, ProductionBatch, Sale, Activity } from '../types';
 import { rupiah, fmtDate, today } from '../utils/formatters';
 import { UtensilsCrossed, Wheat, Factory, DollarSign, ArrowRight, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { NavPage } from './Sidebar';
+import { useTheme } from '../context/ThemeContext';
 
 interface DashboardViewProps {
   products: Product[];
@@ -25,6 +26,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   userName,
   businessName
 }) => {
+  const { activeBrandHex, resolvedDark } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Compute metrics
@@ -110,8 +112,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
       // Grid lines & labels
       ctx.font = '11px sans-serif';
-      ctx.fillStyle = '#8a9891';
-      ctx.strokeStyle = '#e7efeb';
+      ctx.fillStyle = resolvedDark ? '#94a3b8' : '#75847d';
+      ctx.strokeStyle = resolvedDark ? 'rgba(148, 163, 184, 0.16)' : '#e7efeb';
       ctx.lineWidth = 1;
 
       for (let i = 0; i < 5; i++) {
@@ -124,7 +126,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       }
 
       // Line drawing helper
-      const drawLine = (data: number[], color: string) => {
+      const drawLine = (data: number[], color: string, drawXLabels: boolean) => {
         ctx.strokeStyle = color;
         ctx.lineWidth = 3;
         ctx.lineJoin = 'round';
@@ -148,15 +150,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ctx.arc(x, y, 4, 0, Math.PI * 2);
           ctx.fill();
 
-          if (color === '#087443') {
-            ctx.fillStyle = '#75847d';
+          if (drawXLabels) {
+            ctx.fillStyle = resolvedDark ? '#94a3b8' : '#75847d';
             ctx.fillText(months[i], x - 10, H - 12);
           }
         });
       };
 
-      drawLine(prodData, '#087443');
-      drawLine(salesData, '#f47b20');
+      drawLine(prodData, activeBrandHex, true);
+      drawLine(salesData, '#f47b20', false);
     };
 
     renderChart();
@@ -169,7 +171,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return () => {
       resizeObserver.disconnect();
     };
-  }, [productions, sales]);
+  }, [productions, sales, activeBrandHex, resolvedDark]);
 
   return (
     <div className="space-y-6">
@@ -184,13 +186,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             onClick={() => onNavigate('production')}
-            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#f47b20] hover:bg-[#e06d17] text-white font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+            style={{
+              backgroundColor: 'var(--brand-primary)',
+              color: 'var(--brand-contrast)'
+            }}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl hover:opacity-90 font-bold text-xs sm:text-sm shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
           >
             ＋ Produksi Baru
           </button>
           <button
             onClick={() => onNavigate('purchases')}
-            className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs sm:text-sm border border-[#cbeedc] transition-all cursor-pointer flex items-center gap-1.5"
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-on-soft)',
+              borderColor: 'var(--brand-soft-border)'
+            }}
+            className="min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border transition-all cursor-pointer flex items-center gap-1.5 hover:opacity-90"
           >
             ＋ Pembelian
           </button>
@@ -203,20 +214,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           onClick={() => onNavigate('products')}
           title="Klik untuk membuka Master Data Produk"
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_12px_30px_rgba(16,65,45,0.06)] relative overflow-hidden cursor-pointer hover:border-[#087443] transition-all hover:scale-[1.01] group"
+          className="minsora-card p-5 border relative overflow-hidden cursor-pointer hover:border-[var(--brand-primary)] transition-all hover:scale-[1.01] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-[#087443] transition-colors">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 transition-colors">
               Total Varian Produk
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#e9f8f0] text-[#087443] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div
+              style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-on-soft)' }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform"
+            >
               <UtensilsCrossed className="w-5 h-5" />
             </div>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3 mb-1">
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-3 mb-1">
             {totalProducts}
           </h3>
-          <span className="text-xs font-bold text-[#087443] flex items-center gap-1">
+          <span
+            style={{ color: 'var(--brand-on-soft)' }}
+            className="text-xs font-bold flex items-center gap-1"
+          >
             <CheckCircle2 className="w-3.5 h-3.5" /> Master data aktif →
           </span>
         </div>
@@ -225,20 +242,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           onClick={() => onNavigate('ingredients')}
           title="Klik untuk membuka Bahan Baku Halal"
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_12px_30px_rgba(16,65,45,0.06)] relative overflow-hidden cursor-pointer hover:border-[#f47b20] transition-all hover:scale-[1.01] group"
+          className="minsora-card p-5 border relative overflow-hidden cursor-pointer hover:border-[#f47b20] transition-all hover:scale-[1.01] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-[#f47b20] transition-colors">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover:text-[#f47b20] transition-colors">
               Status Bahan Baku
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#fff1e7] text-[#f47b20] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#fff1e7] dark:bg-amber-500/15 text-[#f47b20] flex items-center justify-center group-hover:scale-110 transition-transform">
               <Wheat className="w-5 h-5" />
             </div>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3 mb-1">
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-3 mb-1">
             {safeIngredients} / {needDocIngredients}
           </h3>
-          <span className="text-xs font-bold text-slate-600 flex items-center justify-between">
+          <span className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between">
             <span>Aman / Butuh dokumen</span>
             <span className="text-xs text-[#f47b20] font-bold">Cek →</span>
           </span>
@@ -248,22 +265,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           onClick={() => onNavigate('production')}
           title="Klik untuk membuka Rencana & Batch Produksi"
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_12px_30px_rgba(16,65,45,0.06)] relative overflow-hidden cursor-pointer hover:border-[#087443] transition-all hover:scale-[1.01] group"
+          className="minsora-card p-5 border relative overflow-hidden cursor-pointer hover:border-[var(--brand-primary)] transition-all hover:scale-[1.01] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-[#087443] transition-colors">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 transition-colors">
               Produksi Hari Ini
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#e9f8f0] text-[#087443] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div
+              style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-on-soft)' }}
+              className="w-10 h-10 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform"
+            >
               <Factory className="w-5 h-5" />
             </div>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3 mb-1">
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-3 mb-1">
             {todayProdQty.toLocaleString('id-ID')}
           </h3>
-          <span className="text-xs font-bold text-[#087443] flex items-center justify-between">
+          <span
+            style={{ color: 'var(--brand-on-soft)' }}
+            className="text-xs font-bold flex items-center justify-between"
+          >
             <span>Porsi tercatat</span>
-            <span className="text-xs font-bold text-[#087443]">Kelola →</span>
+            <span className="text-xs font-bold">Kelola →</span>
           </span>
         </div>
 
@@ -271,20 +294,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div
           onClick={() => onNavigate('sales')}
           title="Klik untuk membuka Catatan Penjualan"
-          className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-[0_12px_30px_rgba(16,65,45,0.06)] relative overflow-hidden cursor-pointer hover:border-[#f47b20] transition-all hover:scale-[1.01] group"
+          className="minsora-card p-5 border relative overflow-hidden cursor-pointer hover:border-[#f47b20] transition-all hover:scale-[1.01] group"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 group-hover:text-[#f47b20] transition-colors">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 group-hover:text-[#f47b20] transition-colors">
               Total Penjualan
             </span>
-            <div className="w-10 h-10 rounded-xl bg-[#fff1e7] text-[#f47b20] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <div className="w-10 h-10 rounded-xl bg-[#fff1e7] dark:bg-amber-500/15 text-[#f47b20] flex items-center justify-center group-hover:scale-110 transition-transform">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mt-3 mb-1">
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-3 mb-1">
             {rupiah(totalSalesRevenue)}
           </h3>
-          <span className="text-xs font-bold text-[#087443] flex items-center justify-between">
+          <span
+            style={{ color: 'var(--brand-on-soft)' }}
+            className="text-xs font-bold flex items-center justify-between"
+          >
             <span>Data faktur aplikasi</span>
             <span className="text-xs text-[#f47b20] font-bold">Rincian →</span>
           </span>
@@ -294,12 +320,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Row 2: Chart & Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Chart */}
-        <div className="lg:col-span-8 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div className="lg:col-span-8 minsora-card p-5 border">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-base font-extrabold text-slate-800">Tren Produksi vs Penjualan</h2>
-            <div className="flex items-center gap-4 text-xs text-slate-500 font-semibold">
+            <h2 className="text-base font-extrabold text-slate-800 dark:text-slate-100">Tren Produksi vs Penjualan</h2>
+            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 font-semibold">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#087443] inline-block" /> Produksi
+                <span
+                  style={{ backgroundColor: activeBrandHex }}
+                  className="w-2.5 h-2.5 rounded-full inline-block"
+                />{' '}
+                Produksi
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#f47b20] inline-block" /> Penjualan
@@ -312,9 +342,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Right: Halal Compliance Alerts */}
-        <div className="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+        <div className="lg:col-span-4 minsora-card p-5 border flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <h2 className="text-base font-extrabold text-slate-800 dark:text-slate-100 mb-3 flex items-center gap-2">
               <span className="text-amber-500">🔔</span> Pusat Notifikasi &amp; SJPH
             </h2>
             <div className="space-y-2.5">
@@ -324,8 +354,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     key={a.id}
                     className={`p-3 rounded-xl flex gap-3 border-l-4 ${
                       a.type === 'danger'
-                        ? 'bg-rose-50/80 border-l-rose-500'
-                        : 'bg-amber-50/80 border-l-amber-500'
+                        ? 'bg-rose-50/80 dark:bg-rose-950/40 border-l-rose-500'
+                        : 'bg-amber-50/80 dark:bg-amber-950/40 border-l-amber-500'
                     }`}
                   >
                     <AlertTriangle
@@ -334,17 +364,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       }`}
                     />
                     <div>
-                      <strong className="block text-xs font-bold text-slate-900 leading-tight">
+                      <strong className="block text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight">
                         {a.title}
                       </strong>
-                      <small className="block text-[11px] text-slate-600 mt-1 leading-normal">
+                      <small className="block text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-normal">
                         {a.detail}
                       </small>
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-xs text-center font-medium">
+                <div
+                  style={{
+                    backgroundColor: 'var(--brand-soft)',
+                    color: 'var(--brand-on-soft)'
+                  }}
+                  className="p-4 rounded-xl text-xs text-center font-medium"
+                >
                   ✓ Semua pemeriksaan sertifikat halal dan stok bahan terpantau aman.
                 </div>
               )}
@@ -353,7 +389,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <button
             onClick={() => onNavigate('alerts')}
-            className="w-full min-h-[44px] mt-4 py-2.5 px-3 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] font-bold text-xs border border-[#cbeedc] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-on-soft)',
+              borderColor: 'var(--brand-soft-border)'
+            }}
+            className="w-full min-h-[44px] mt-4 py-2.5 px-3 rounded-xl font-bold text-xs border transition-all flex items-center justify-center gap-1.5 cursor-pointer hover:opacity-90"
           >
             Lihat semua notifikasi kepatuhan <ArrowRight className="w-3.5 h-3.5" />
           </button>
@@ -363,12 +404,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       {/* Row 3: Active Batches & Recent Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Active Batches Table */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div className="lg:col-span-7 minsora-card p-5 border">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-extrabold text-slate-800">Batch Produksi Aktif</h2>
+            <h2 className="text-base font-extrabold text-slate-800 dark:text-slate-100">Batch Produksi Aktif</h2>
             <button
               onClick={() => onNavigate('production')}
-              className="min-h-[44px] px-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer flex items-center"
+              style={{ color: 'var(--brand-on-soft)' }}
+              className="min-h-[44px] px-2 text-xs font-bold hover:underline cursor-pointer flex items-center"
             >
               Kelola Batch →
             </button>
@@ -379,20 +421,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               productions.slice(0, 5).map((p) => (
                 <div
                   key={p.id}
-                  className="p-3.5 rounded-xl bg-[#fbfdfc] border border-slate-200/80 space-y-2"
+                  className="p-3.5 rounded-xl bg-[#fbfdfc] dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="font-bold text-sm text-slate-900 truncate">{p.productName}</p>
-                      <p className="font-mono text-xs font-bold text-[#087443] mt-0.5">{p.batch}</p>
+                      <p className="font-bold text-sm text-slate-900 dark:text-white truncate">{p.productName}</p>
+                      <p style={{ color: 'var(--brand-on-soft)' }} className="font-mono text-xs font-bold mt-0.5">{p.batch}</p>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 shrink-0">
+                    <span
+                      style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-on-soft)' }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"
+                    >
                       ● Aktif
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs text-slate-500 pt-1.5 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1.5 border-t border-slate-100 dark:border-slate-700">
                     <span>Kedaluwarsa (ED)</span>
-                    <span className="font-semibold text-slate-700 tabular-nums">{fmtDate(p.ed)}</span>
+                    <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{fmtDate(p.ed)}</span>
                   </div>
                 </div>
               ))
@@ -407,22 +452,25 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <tr className="border-b border-slate-100 dark:border-slate-800 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                   <th className="py-2.5 px-2">Produk</th>
                   <th className="py-2.5 px-2">Batch</th>
                   <th className="py-2.5 px-2">ED</th>
                   <th className="py-2.5 px-2">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {productions.length > 0 ? (
                   productions.slice(0, 5).map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-2.5 px-2 font-semibold text-slate-800">{p.productName}</td>
-                      <td className="py-2.5 px-2 font-bold text-[#087443]">{p.batch}</td>
-                      <td className="py-2.5 px-2 text-slate-600">{fmtDate(p.ed)}</td>
+                    <tr key={p.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/50 transition-colors">
+                      <td className="py-2.5 px-2 font-semibold text-slate-800 dark:text-slate-100">{p.productName}</td>
+                      <td style={{ color: 'var(--brand-on-soft)' }} className="py-2.5 px-2 font-bold">{p.batch}</td>
+                      <td className="py-2.5 px-2 text-slate-600 dark:text-slate-300">{fmtDate(p.ed)}</td>
                       <td className="py-2.5 px-2">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                        <span
+                          style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-on-soft)' }}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        >
                           ● Aktif
                         </span>
                       </td>
@@ -441,27 +489,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
 
         {/* Recent Activities */}
-        <div className="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div className="lg:col-span-5 minsora-card p-5 border">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-extrabold text-slate-800">Aktivitas Terbaru</h2>
+            <h2 className="text-base font-extrabold text-slate-800 dark:text-slate-100">Aktivitas Terbaru</h2>
             <button
               onClick={() => onNavigate('reports')}
-              className="min-h-[44px] px-2 text-xs font-bold text-[#087443] hover:underline cursor-pointer flex items-center"
+              style={{ color: 'var(--brand-on-soft)' }}
+              className="min-h-[44px] px-2 text-xs font-bold hover:underline cursor-pointer flex items-center"
             >
               Lihat Log →
             </button>
           </div>
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {activities.length > 0 ? (
               activities.slice(0, 4).map((act) => (
                 <div key={act.id} className="py-2.5 first:pt-0 last:pb-0">
                   <div className="flex items-center justify-between">
-                    <b className="text-xs font-bold text-slate-800">{act.action}</b>
+                    <b className="text-xs font-bold text-slate-800 dark:text-slate-100">{act.action}</b>
                     <span className="text-[10px] text-slate-400 flex items-center gap-1">
                       <Clock className="w-3 h-3" /> {act.time}
                     </span>
                   </div>
-                  <small className="text-slate-500 block text-[11px] mt-0.5 line-clamp-1">
+                  <small className="text-slate-500 dark:text-slate-400 block text-[11px] mt-0.5 line-clamp-1">
                     {act.detail}
                   </small>
                 </div>

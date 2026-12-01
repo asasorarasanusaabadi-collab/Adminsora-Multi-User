@@ -53,6 +53,8 @@ import { AuditView } from './components/AuditView';
 import { AlertsView } from './components/AlertsView';
 import { SettingsView } from './components/SettingsView';
 import { SuperAdminView } from './components/SuperAdminView';
+import { ThemeProvider } from './context/ThemeContext';
+import { ThemeStudioDrawer } from './components/ThemeStudioDrawer';
 import {
   onAuthChange,
   logoutFromFirebase,
@@ -1514,7 +1516,8 @@ function AppContent() {
     currentPage === 'superAdmin' && !isSuperAdmin ? 'dashboard' : currentPage;
 
   return (
-    <div className="min-h-screen bg-[#f7faf8] text-slate-800 flex font-sans antialiased selection:bg-[#087443] selection:text-white">
+    <div className="minsora-app-shell min-h-screen text-slate-800 dark:text-slate-100 flex font-sans antialiased selection:bg-[var(--brand-primary)] selection:text-white">
+      <ThemeStudioDrawer />
       {/* Welcome 90-Day Trial Email Toast (Fixed & non-layout-shifting) */}
       {welcomeToast && (
         <div
@@ -1600,7 +1603,7 @@ function AppContent() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-6 xl:p-8 w-full">
+        <main className="minsora-workspace flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-6 xl:p-8 w-full">
           {currentPage === 'dashboard' && (
             <DashboardView
               products={products}
@@ -1819,7 +1822,9 @@ function AppContent() {
 export default function App() {
   return (
     <AppErrorBoundary>
-      <AppContent />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </AppErrorBoundary>
   );
 }

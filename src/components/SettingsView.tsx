@@ -28,8 +28,10 @@ import {
   Eye,
   EyeOff,
   Link2,
-  CreditCard
+  CreditCard,
+  Palette
 } from 'lucide-react';
+import { DESIGN_STYLE_OPTIONS, useTheme } from '../context/ThemeContext';
 
 interface SettingsViewProps {
   profile: CompanyProfile;
@@ -76,6 +78,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   tokenConfig,
   onSaveTokenConfig
 }) => {
+  const { settings: themeSettings, resolvedDark, activeBrandHex, openStudio } = useTheme();
   const [formData, setFormData] = useState<CompanyProfile>({ ...profile });
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -423,6 +426,64 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <span>{errorMessage}</span>
         </div>
       )}
+
+      {/* Kustomisasi Tampilan & Desain Studio Card */}
+      <div className="minsora-card p-5 sm:p-6 border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-on-soft)',
+              borderColor: 'var(--brand-soft-border)'
+            }}
+            className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0"
+          >
+            <Palette className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+              Kustomisasi Tampilan &amp; Desain
+              <span
+                style={{
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-on-soft)',
+                  borderColor: 'var(--brand-soft-border)'
+                }}
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
+              >
+                {DESIGN_STYLE_OPTIONS.find((d) => d.id === themeSettings.designStyle)?.name}
+              </span>
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex flex-wrap items-center gap-2">
+              <span>
+                Mode: <b className="text-slate-700 dark:text-slate-200">{themeSettings.mode === 'auto' ? `Ikuti Sistem (${resolvedDark ? 'Gelap' : 'Terang'})` : resolvedDark ? 'Gelap' : 'Terang'}</b>
+              </span>
+              <span>•</span>
+              <span className="inline-flex items-center gap-1">
+                Aksen:
+                <span
+                  className="inline-block w-3 h-3 rounded-full border border-black/15"
+                  style={{ backgroundColor: activeBrandHex }}
+                />
+                <b className="font-mono text-slate-700 dark:text-slate-200">{activeBrandHex.toUpperCase()}</b>
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={openStudio}
+          style={{
+            backgroundColor: 'var(--brand-primary)',
+            color: 'var(--brand-contrast)'
+          }}
+          className="min-h-[44px] px-5 py-2.5 rounded-xl font-bold text-xs shadow-xs flex items-center justify-center gap-2 cursor-pointer transition-opacity hover:opacity-90 shrink-0"
+        >
+          <Palette className="w-4 h-4" />
+          <span>Buka Studio Tampilan</span>
+        </button>
+      </div>
 
       {/* Main Settings Form */}
       <form onSubmit={handleSave} className="space-y-6 text-xs">

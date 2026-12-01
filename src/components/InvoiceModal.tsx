@@ -612,7 +612,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
           {/* THE OFFICIAL INVOICE PAPER VIEW (matches contoh_invoice_asasora_food_a2482af7.pdf) */}
           <div
             id="printable-invoice"
-            className="w-full max-w-[760px] bg-white rounded-2xl shadow-xl p-8 sm:p-12 text-slate-900 border border-slate-200/80 transition-all flex flex-col justify-between min-h-[960px]"
+            className="no-dark-adapt w-full max-w-[760px] bg-white rounded-2xl shadow-xl p-8 sm:p-12 text-slate-900 border border-slate-200/80 transition-all flex flex-col justify-between min-h-[960px]"
           >
             <div>
               {/* 1. Header Logo */}

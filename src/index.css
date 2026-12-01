@@ -1,4 +1,73 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Default CSS Variables untuk Mode Pencahayaan, Warna Aksen, dan Gaya Desain */
+:root {
+  --brand-primary: #059669;
+  --brand-hover: #047857;
+  --brand-contrast: #ffffff;
+  --brand-on-soft: #065f46;
+  --brand-sidebar-text: #34d399;
+  --brand-soft: rgba(5, 150, 105, 0.11);
+  --brand-soft-hover: rgba(5, 150, 105, 0.18);
+  --brand-soft-border: rgba(5, 150, 105, 0.28);
+  --brand-ring: rgba(5, 150, 105, 0.22);
+  --brand-rgb: 5, 150, 105;
+
+  --surface-canvas: #f7faf8;
+  --surface-card: #ffffff;
+  --surface-card-muted: #f8fafc;
+  --surface-border: rgba(226, 232, 240, 0.85);
+  --surface-divider: rgba(241, 245, 249, 0.95);
+  --surface-shadow: 0 12px 30px rgba(16, 65, 45, 0.06);
+  --card-radius: 1rem;
+  --card-blur: 0px;
+}
+
+.dark {
+  --surface-canvas: #090e1a;
+  --surface-card: #111827;
+  --surface-card-muted: #1e293b;
+  --surface-border: rgba(51, 65, 85, 0.78);
+  --surface-divider: rgba(30, 41, 59, 0.9);
+  --surface-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+}
+
+/* Design Style: Modern Soft */
+html[data-design-style="modern-soft"] {
+  --card-radius: 1rem;
+  --card-blur: 0px;
+  --surface-shadow: 0 12px 30px rgba(16, 65, 45, 0.06);
+}
+html.dark[data-design-style="modern-soft"] {
+  --surface-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+}
+
+/* Design Style: Glassmorphism */
+html[data-design-style="glass"] {
+  --card-radius: 1rem;
+  --card-blur: 12px;
+  --surface-card: rgba(255, 255, 255, 0.72);
+  --surface-card-muted: rgba(248, 250, 252, 0.65);
+  --surface-border: rgba(255, 255, 255, 0.65);
+  --surface-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+}
+html.dark[data-design-style="glass"] {
+  --surface-card: rgba(15, 23, 42, 0.66);
+  --surface-card-muted: rgba(30, 41, 59, 0.58);
+  --surface-border: rgba(148, 163, 184, 0.22);
+  --surface-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Design Style: Compact Pro */
+html[data-design-style="compact-pro"] {
+  --card-radius: 0.5rem;
+  --card-blur: 0px;
+  --surface-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+html.dark[data-design-style="compact-pro"] {
+  --surface-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
 
 /* Cegah pull-to-refresh bawaan browser mobile saat scroll ke atas agar tidak memicu reload halaman */
 html {
@@ -43,6 +112,116 @@ body,
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Latar belakang workspace ERP mengikuti Mode Pencahayaan & Gaya Desain */
+.minsora-app-shell {
+  background-color: var(--surface-canvas);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+html[data-design-style="glass"] .minsora-app-shell {
+  background-image:
+    radial-gradient(at 12% 8%, rgba(var(--brand-rgb), 0.14) 0px, transparent 48%),
+    radial-gradient(at 88% 18%, rgba(14, 165, 233, 0.1) 0px, transparent 45%),
+    radial-gradient(at 50% 92%, rgba(var(--brand-rgb), 0.08) 0px, transparent 52%);
+  background-attachment: fixed;
+}
+
+html.dark[data-design-style="glass"] .minsora-app-shell {
+  background-image:
+    radial-gradient(at 10% 10%, rgba(var(--brand-rgb), 0.22) 0px, transparent 48%),
+    radial-gradient(at 90% 15%, rgba(56, 189, 248, 0.12) 0px, transparent 44%),
+    radial-gradient(at 50% 90%, rgba(var(--brand-rgb), 0.14) 0px, transparent 52%);
+  background-attachment: fixed;
+}
+
+/* Kartu & Surface Adaptif (Modern Soft / Glassmorphism / Compact Pro) */
+.minsora-card {
+  background-color: var(--surface-card);
+  border-color: var(--surface-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--surface-shadow);
+  backdrop-filter: blur(var(--card-blur));
+  -webkit-backdrop-filter: blur(var(--card-blur));
+  transition: border-radius 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+html[data-design-style="compact-pro"] .minsora-card {
+  padding: 0.875rem 1rem;
+}
+
+/* Adaptasi Global Ringan untuk Halaman ERP di Dalam .minsora-workspace (Zero-specificity :where agar tidak menimpa dark:* eksplisit & tidak merusak kertas cetak) */
+:where(html[data-design-style="glass"]) .minsora-workspace :where(.bg-white.rounded-2xl, .bg-white.rounded-3xl) {
+  background-color: var(--surface-card);
+  border-color: var(--surface-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--surface-shadow);
+}
+
+:where(html[data-design-style="compact-pro"]) .minsora-workspace :where(.bg-white.rounded-2xl, .bg-white.rounded-3xl, .minsora-card) {
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+:where(html[data-design-style="compact-pro"]) .minsora-workspace :where(.p-5, .p-6, .sm\:p-6, .sm\:p-7) {
+  padding: 0.875rem 1rem;
+}
+
+:where(html[data-design-style="compact-pro"]) .minsora-workspace :where(.space-y-6) > :not(:first-child) {
+  margin-top: 0.875rem;
+}
+
+:where(html[data-design-style="compact-pro"]) .minsora-workspace :where(.gap-5, .gap-6) {
+  gap: 0.75rem;
+}
+
+/* Brand CSS Variable Propagation across Workspace Primary Actions */
+:where(.minsora-workspace) :where(.bg-\[\#087443\], .bg-\[\#059669\]) {
+  background-color: var(--brand-primary);
+  color: var(--brand-contrast);
+}
+:where(.minsora-workspace) :where(.hover\:bg-\[\#065e36\]:hover, .hover\:bg-emerald-700:hover, .hover\:bg-\[\#065b34\]:hover) {
+  background-color: var(--brand-hover);
+}
+:where(.minsora-workspace) :where(.bg-\[\#e9f8f0\]) {
+  background-color: var(--brand-soft);
+  border-color: var(--brand-soft-border);
+}
+:where(.minsora-workspace) :where(.text-\[\#087443\], .text-\[\#059669\]) {
+  color: var(--brand-on-soft);
+}
+:where(.minsora-workspace) :where(.border-\[\#cbeedc\]) {
+  border-color: var(--brand-soft-border);
+}
+
+/* Dark Mode Surface & Text Adaptation untuk seluruh halaman ERP (kecuali kertas print / area no-dark-adapt) */
+:where(html.dark) .minsora-workspace :where(.bg-white):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  background-color: var(--surface-card);
+}
+:where(html.dark) .minsora-workspace :where(.bg-\[\#fbfdfc\], .bg-\[\#f8faf9\], .bg-\[\#f5f8f6\], .bg-slate-50, .bg-slate-100):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  background-color: var(--surface-card-muted);
+}
+:where(html.dark) .minsora-workspace :where(.border-slate-200, .border-slate-200\/80, .border-slate-200\/70, .border-slate-100, .border-\[\#e3ece7\]):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  border-color: var(--surface-border);
+}
+:where(html.dark) .minsora-workspace :where(.divide-slate-100, .divide-slate-200) > :not(:first-child) {
+  border-color: var(--surface-divider);
+}
+:where(html.dark) .minsora-workspace :where(.text-slate-900, .text-slate-800):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  color: #f1f5f9;
+}
+:where(html.dark) .minsora-workspace :where(.text-slate-700, .text-slate-600):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  color: #cbd5e1;
+}
+:where(html.dark) .minsora-workspace :where(.text-slate-500, .text-slate-400):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  color: #94a3b8;
+}
+:where(html.dark) .minsora-workspace :where(input, select, textarea):not([type='color']):not(.no-dark-adapt):not(.no-dark-adapt *) {
+  background-color: #0f172a;
+  color: #f8fafc;
+  border-color: rgba(71, 85, 105, 0.75);
+}
+
 /* Sembunyikan scrollbar agar tampilan sidebar bersih tanpa bilah gulir default */
 .no-scrollbar::-webkit-scrollbar,
 .custom-scrollbar::-webkit-scrollbar,
@@ -79,7 +258,7 @@ body,
 
 /* Cegah browser HP melakukan auto-zoom saat kolom input/select/textarea difokuskan */
 @media (max-width: 767px) {
-  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
   select,
   textarea {
     font-size: 16px !important;
@@ -96,6 +275,9 @@ body,
     color: #0f172a !important;
     font-size: 11pt !important;
   }
+  .minsora-app-shell {
+    background: white !important;
+  }
   aside, header, nav, button, .no-print {
     display: none !important;
   }
@@ -105,4 +287,3 @@ body,
     width: 100% !important;
   }
 }
-

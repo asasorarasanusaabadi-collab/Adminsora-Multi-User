@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Search, CheckCircle2, Bell, Settings, LogOut, UtensilsCrossed, Wheat, Factory, X, Cloud, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Menu, Search, CheckCircle2, Bell, Settings, LogOut, UtensilsCrossed, Wheat, Factory, X, Cloud, RefreshCw, ShieldCheck, Palette } from 'lucide-react';
 import { NavPage } from './Sidebar';
 import { Product, Ingredient, ProductionBatch } from '../types';
+import { useTheme } from '../context/ThemeContext';
 
 interface TopbarProps {
   onToggleSidebar: () => void;
@@ -50,6 +51,7 @@ export const Topbar: React.FC<TopbarProps> = ({
   syncStatus = 'connected',
   isSuperAdmin = false
 }) => {
+  const { openStudio, activeBrandHex } = useTheme();
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -107,39 +109,53 @@ export const Topbar: React.FC<TopbarProps> = ({
   };
 
   return (
-    <header className="h-[64px] sm:h-[74px] bg-white border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+    <header className="h-[64px] sm:h-[74px] bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs transition-colors">
       {/* Left side: Hamburger & Brand Title */}
       <div className="flex items-center gap-2 sm:gap-4 min-w-0">
         <button
           onClick={onToggleSidebar}
           aria-label="Toggle Menu Sidebar"
           title="Buka/Tutup Menu Navigasi"
-          className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-[#e9f8f0] hover:bg-[#d8f2e4] text-[#087443] flex items-center justify-center transition-colors cursor-pointer border border-[#cbeedc] shadow-xs shrink-0"
+          style={{
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-on-soft)',
+            borderColor: 'var(--brand-soft-border)'
+          }}
+          className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl hover:opacity-90 flex items-center justify-center transition-all cursor-pointer border shadow-xs shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 shadow-xs flex items-center justify-center overflow-hidden p-1 shrink-0">
+          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center justify-center overflow-hidden p-1 shrink-0">
             {logoUrl ? (
               <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
             ) : (
-              <div className="w-full h-full rounded-lg bg-linear-to-br from-[#087443] to-[#f47b20] text-white flex items-center justify-center font-black text-xs sm:text-sm">
+              <div
+                style={{ backgroundImage: `linear-gradient(135deg, ${activeBrandHex}, #f47b20)` }}
+                className="w-full h-full rounded-lg text-white flex items-center justify-center font-black text-xs sm:text-sm"
+              >
                 {brandInitials}
               </div>
             )}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-base sm:text-lg font-black text-[#087443] leading-none truncate">
+              <span
+                style={{ color: 'var(--brand-on-soft)' }}
+                className="text-base sm:text-lg font-black leading-none truncate"
+              >
                 MinSora
               </span>
-              <span className="hidden md:inline-block text-xs font-semibold text-slate-600 truncate max-w-[260px]" title={businessName}>
+              <span className="hidden md:inline-block text-xs font-semibold text-slate-600 dark:text-slate-300 truncate max-w-[260px]" title={businessName}>
                 • {businessName}
               </span>
             </div>
-            <span className="hidden sm:flex items-center gap-1 text-[11px] text-emerald-600 font-semibold mt-0.5">
-              <CheckCircle2 className="w-3 h-3 inline text-emerald-600" /> Sistem Manajemen UMKM
+            <span
+              style={{ color: 'var(--brand-on-soft)' }}
+              className="hidden sm:flex items-center gap-1 text-[11px] font-semibold mt-0.5"
+            >
+              <CheckCircle2 className="w-3 h-3 inline" /> Sistem Manajemen UMKM
             </span>
           </div>
         </div>
@@ -157,7 +173,7 @@ export const Topbar: React.FC<TopbarProps> = ({
               setIsSearchFocused(true);
             }}
             placeholder="Cari produk olahan, bahan halal, nomor batch..."
-            className="w-full min-h-[44px] bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2 pl-10 pr-10 text-base md:text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] focus:ring-3 focus:ring-[#087443]/15 outline-none transition-all shadow-2xs"
+            className="w-full min-h-[44px] bg-[#f5f8f6] dark:bg-slate-800/80 border border-[#e3ece7] dark:border-slate-700 rounded-xl py-2 pl-10 pr-10 text-base md:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-[var(--brand-primary)] focus:ring-3 focus:ring-[var(--brand-ring)] outline-none transition-all shadow-2xs"
           />
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
           {searchQuery && (
@@ -167,7 +183,7 @@ export const Topbar: React.FC<TopbarProps> = ({
                 setIsSearchFocused(false);
               }}
               aria-label="Bersihkan pencarian"
-              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
             >
               ✕
             </button>
@@ -176,7 +192,7 @@ export const Topbar: React.FC<TopbarProps> = ({
 
         {/* Live Search Results Dropdown */}
         {isSearchFocused && query && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden z-50 text-xs divide-y divide-slate-100 max-h-[380px] overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden z-50 text-xs divide-y divide-slate-100 dark:divide-slate-800 max-h-[380px] overflow-y-auto">
             {totalResults > 0 ? (
               <>
                 {matchingProducts.length > 0 && (
@@ -317,9 +333,26 @@ export const Topbar: React.FC<TopbarProps> = ({
           onClick={() => setShowMobileSearch((prev) => !prev)}
           title="Cari"
           aria-label="Cari data"
-          className="md:hidden min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+          className="md:hidden min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-[var(--brand-soft)] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition-colors cursor-pointer shrink-0"
         >
           <Search className="w-4 h-4" />
+        </button>
+
+        {/* Theme & Design Studio Button (Mobile + Desktop) */}
+        <button
+          type="button"
+          onClick={openStudio}
+          title="Kustomisasi Tampilan & Desain"
+          aria-label="Kustomisasi Tampilan & Desain"
+          style={{
+            backgroundColor: 'var(--brand-soft)',
+            color: 'var(--brand-on-soft)',
+            borderColor: 'var(--brand-soft-border)'
+          }}
+          className="min-h-[44px] min-w-[44px] px-2.5 sm:px-3 rounded-xl border flex items-center justify-center gap-1.5 text-xs font-extrabold transition-all hover:opacity-90 cursor-pointer shrink-0 shadow-2xs"
+        >
+          <Palette className="w-4 h-4 shrink-0" />
+          <span className="hidden xl:inline">Tampilan</span>
         </button>
 
         {/* Notification Bell */}
@@ -327,7 +360,7 @@ export const Topbar: React.FC<TopbarProps> = ({
           <button
             onClick={onNavigateAlerts}
             title="Peringatan Kepatuhan Halal & Stok"
-            className="relative min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="relative min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-[var(--brand-soft)] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <Bell className="w-4 h-4" />
             {alertCount > 0 && (
@@ -343,25 +376,33 @@ export const Topbar: React.FC<TopbarProps> = ({
           <button
             onClick={onNavigateSettings}
             title="Profil Perusahaan & Pengaturan"
-            className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-[#087443] border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="hidden sm:flex min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 hover:bg-[var(--brand-soft)] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <Settings className="w-4 h-4" />
           </button>
         )}
 
         {/* Profile Pill */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 pl-1.5 sm:pl-2 border-l border-slate-200 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 pl-1.5 sm:pl-2 border-l border-slate-200 dark:border-slate-700 shrink-0">
           <div className="hidden lg:block text-right">
-            <span className="block text-xs font-black text-slate-800 leading-tight">
+            <span className="block text-xs font-black text-slate-800 dark:text-slate-100 leading-tight">
               {userName}
             </span>
-            <small className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider block">
+            <small
+              style={{ color: 'var(--brand-on-soft)' }}
+              className="text-[10px] font-bold uppercase tracking-wider block"
+            >
               Penyelia Halal
             </small>
           </div>
           <div
             title={`Login sebagai ${userName}`}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#e9f8f0] text-[#087443] border border-[#cbeedc] flex items-center justify-center font-black text-xs sm:text-sm shadow-xs select-none shrink-0"
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand-on-soft)',
+              borderColor: 'var(--brand-soft-border)'
+            }}
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center font-black text-xs sm:text-sm shadow-xs select-none shrink-0"
           >
             {userInitials}
           </div>
@@ -371,7 +412,7 @@ export const Topbar: React.FC<TopbarProps> = ({
               onClick={onLogout}
               title="Keluar"
               aria-label="Keluar dari akun"
-              className="min-h-[44px] min-w-[44px] w-11 h-11 flex items-center justify-center rounded-xl text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer lg:hidden shrink-0"
+              className="min-h-[44px] min-w-[44px] w-11 h-11 flex items-center justify-center rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer lg:hidden shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -381,7 +422,7 @@ export const Topbar: React.FC<TopbarProps> = ({
 
       {/* Mobile Search Overlay */}
       {showMobileSearch && (
-        <div className="md:hidden absolute top-[64px] sm:top-[74px] left-0 right-0 bg-white border-b border-slate-200 p-3 shadow-lg z-50">
+        <div className="md:hidden absolute top-[64px] sm:top-[74px] left-0 right-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 p-3 shadow-lg z-50">
           <div className="relative">
             <input
               type="text"
@@ -389,13 +430,13 @@ export const Topbar: React.FC<TopbarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Cari produk, bahan halal, nomor batch..."
-              className="w-full min-h-[44px] bg-[#f5f8f6] border border-[#e3ece7] rounded-xl py-2.5 pl-10 pr-12 text-base text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] outline-none"
+              className="w-full min-h-[44px] bg-[#f5f8f6] dark:bg-slate-800 border border-[#e3ece7] dark:border-slate-700 rounded-xl py-2.5 pl-10 pr-12 text-base text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:border-[var(--brand-primary)] outline-none"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
             <button
               onClick={() => setShowMobileSearch(false)}
               aria-label="Tutup pencarian"
-              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

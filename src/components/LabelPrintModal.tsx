@@ -2188,7 +2188,7 @@ export const LabelPrintModal: React.FC<LabelPrintModalProps> = ({
               </div>
 
               {/* The Live Label Box */}
-              <div className="flex items-center justify-center p-3 sm:p-4 bg-slate-100/70 rounded-2xl border border-slate-200/90 shadow-inner min-h-[220px] overflow-x-auto">
+              <div className="no-dark-adapt flex items-center justify-center p-3 sm:p-4 bg-slate-100/70 rounded-2xl border border-slate-200/90 shadow-inner min-h-[220px] overflow-x-auto">
                 <LabelStickerPreview
                   data={data}
                   activeSize={activeSize}

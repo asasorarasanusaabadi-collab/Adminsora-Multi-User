@@ -17,9 +17,11 @@ import {
   ChevronLeft,
   X,
   Menu,
-  ShieldCheck
+  ShieldCheck,
+  Palette
 } from 'lucide-react';
 import { NavPage } from '../types';
+import { useTheme } from '../context/ThemeContext';
 
 export type { NavPage };
 
@@ -64,6 +66,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   businessName = 'Usaha Saya',
   isSuperAdmin = false
 }) => {
+  const { openStudio } = useTheme();
   const initials = getBusinessInitials(businessName);
 
   const handleNav = (page: NavPage) => {
@@ -72,6 +75,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
       onCloseMobile();
     }
   };
+
+  const getDesktopNavStyle = (active: boolean): React.CSSProperties | undefined =>
+    active
+      ? {
+          backgroundColor: 'var(--brand-soft-hover)',
+          color: 'var(--brand-sidebar-text)',
+          borderColor: 'var(--brand-soft-border)'
+        }
+      : undefined;
+
+  const desktopActiveClass = (active: boolean) =>
+    active
+      ? 'border shadow-2xs'
+      : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent';
+
+  const getMobileTabStyle = (active: boolean): React.CSSProperties | undefined =>
+    active
+      ? {
+          backgroundColor: 'var(--brand-soft)',
+          color: 'var(--brand-on-soft)'
+        }
+      : undefined;
 
   return (
     <>
@@ -97,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {logoUrl ? (
                   <img src={logoUrl} alt="Logo Usaha" className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-[#059669] font-black text-sm tracking-wider">{initials}</span>
+                  <span style={{ color: 'var(--brand-primary)' }} className="font-black text-sm tracking-wider">{initials}</span>
                 )}
               </div>
               <div className="min-w-0 leading-tight">
@@ -113,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {logoUrl ? (
                   <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-[#059669] font-black text-xs">{initials}</span>
+                  <span style={{ color: 'var(--brand-primary)' }} className="font-black text-xs">{initials}</span>
                 )}
               </div>
             </div>
@@ -152,11 +177,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('dashboard')}
                 title="Dashboard Utama"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'dashboard')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'dashboard'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <LayoutDashboard className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Dashboard Utama</span>}
@@ -176,11 +200,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('products')}
                 title="Daftar Produk"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'products' || currentPage === 'productImport')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'products' || currentPage === 'productImport'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <UtensilsCrossed className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span className="flex-1 text-left">Daftar Produk</span>}
@@ -189,11 +212,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('ingredients')}
                 title="Daftar Bahan (Halal)"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer relative ${
+                style={getDesktopNavStyle(currentPage === 'ingredients' || currentPage === 'ingredientImport')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer relative ${desktopActiveClass(
                   currentPage === 'ingredients' || currentPage === 'ingredientImport'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Wheat className="w-4 h-4 shrink-0" />
                 {!isCollapsed && (
@@ -224,11 +246,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('production')}
                 title="Produksi & Batch"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'production')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'production'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Factory className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Produksi &amp; Batch</span>}
@@ -237,11 +258,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('purchases')}
                 title="Pembelian Bahan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'purchases')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'purchases'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <ShoppingCart className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Pembelian Bahan</span>}
@@ -250,11 +270,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('hpp')}
                 title="Kalkulator HPP"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'hpp')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'hpp'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Calculator className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Kalkulator HPP</span>}
@@ -273,11 +292,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('sales')}
                 title="Penjualan & Invoice"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'sales')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'sales'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <BadgePercent className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Penjualan</span>}
@@ -286,11 +304,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('finance')}
                 title="Keuangan & Laba Rugi"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'finance')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'finance'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <TrendingUp className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Keuangan &amp; Laba Rugi</span>}
@@ -299,17 +316,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('tax')}
                 title="Pajak UMKM (PP 20/2026: PPh Final 0.5% Berlaku Selamanya)"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'tax')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'tax'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <ReceiptText className="w-4 h-4 shrink-0" />
                 {!isCollapsed && (
                   <>
                     <span className="flex-1 text-left">Pajak UMKM (PP 20)</span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-extrabold">
+                    <span
+                      style={{
+                        backgroundColor: 'var(--brand-soft-hover)',
+                        color: 'var(--brand-sidebar-text)'
+                      }}
+                      className="text-[9px] px-1.5 py-0.5 rounded font-extrabold"
+                    >
                       0.5%
                     </span>
                   </>
@@ -329,11 +351,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('reports')}
                 title="Audit Internal & Laporan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'reports')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'reports'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <FileSpreadsheet className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Audit SJPH &amp; Laporan</span>}
@@ -342,11 +363,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('alerts')}
                 title="Notifikasi Kepatuhan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'alerts')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'alerts'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Bell className="w-4 h-4 shrink-0" />
                 {!isCollapsed && (
@@ -372,13 +392,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
             <div className="space-y-1">
               <button
+                type="button"
+                onClick={() => {
+                  onCloseMobile();
+                  openStudio();
+                }}
+                title="Kustomisasi Tampilan & Desain"
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent transition-all cursor-pointer ${
+                  isCollapsed ? 'justify-center px-0' : ''
+                }`}
+              >
+                <Palette style={{ color: 'var(--brand-sidebar-text)' }} className="w-4 h-4 shrink-0" />
+                {!isCollapsed && <span>Tampilan &amp; Desain</span>}
+              </button>
+
+              <button
                 onClick={() => handleNav('settings')}
                 title="Profil & Pengaturan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                style={getDesktopNavStyle(currentPage === 'settings')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                   currentPage === 'settings'
-                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
-                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Settings className="w-4 h-4 shrink-0" />
                 {!isCollapsed && <span>Profil &amp; Backup</span>}
@@ -401,7 +435,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {isSuperAdmin && (
             <div className="pt-2 border-t border-slate-800/80">
               {!isCollapsed && (
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80 mb-1.5">
+                <div
+                  style={{ color: 'var(--brand-sidebar-text)' }}
+                  className="px-3 text-[10px] font-bold uppercase tracking-wider opacity-90 mb-1.5"
+                >
                   Admin Pusat
                 </div>
               )}
@@ -409,17 +446,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   onClick={() => handleNav('superAdmin')}
                   title="Admin Pusat — Pantau UMKM Terdaftar"
-                  className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${
+                  style={getDesktopNavStyle(currentPage === 'superAdmin')}
+                  className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
                     currentPage === 'superAdmin'
-                      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shadow-2xs'
-                      : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
-                  } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                  )} ${isCollapsed ? 'justify-center px-0' : ''}`}
                 >
-                  <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-400" />
+                  <ShieldCheck style={{ color: 'var(--brand-sidebar-text)' }} className="w-4 h-4 shrink-0" />
                   {!isCollapsed && (
                     <>
                       <span className="flex-1 text-left">Monitoring UMKM</span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 font-extrabold">
+                      <span
+                        style={{
+                          backgroundColor: 'var(--brand-soft-hover)',
+                          color: 'var(--brand-sidebar-text)',
+                          borderColor: 'var(--brand-soft-border)'
+                        }}
+                        className="text-[9px] px-1.5 py-0.5 rounded border font-extrabold"
+                      >
                         PUSAT
                       </span>
                     </>
@@ -447,16 +490,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Fixed Bottom Navigation Bar specifically for Mobile (<768px) */}
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden"
       >
         <div className="grid grid-cols-5 gap-1">
           <button
             type="button"
             onClick={() => handleNav('dashboard')}
+            style={getMobileTabStyle(currentPage === 'dashboard')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
               currentPage === 'dashboard'
-                ? 'text-[#087443] bg-emerald-50 font-extrabold'
-                : 'text-slate-500 hover:text-slate-800 font-semibold'
+                ? 'font-extrabold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
             }`}
           >
             <LayoutDashboard className="w-5 h-5 shrink-0" />
@@ -466,10 +510,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => handleNav('products')}
+            style={getMobileTabStyle(currentPage === 'products' || currentPage === 'productImport')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
               currentPage === 'products' || currentPage === 'productImport'
-                ? 'text-[#087443] bg-emerald-50 font-extrabold'
-                : 'text-slate-500 hover:text-slate-800 font-semibold'
+                ? 'font-extrabold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
             }`}
           >
             <UtensilsCrossed className="w-5 h-5 shrink-0" />
@@ -479,10 +524,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => handleNav('production')}
+            style={getMobileTabStyle(currentPage === 'production')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
               currentPage === 'production'
-                ? 'text-[#087443] bg-emerald-50 font-extrabold'
-                : 'text-slate-500 hover:text-slate-800 font-semibold'
+                ? 'font-extrabold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
             }`}
           >
             <Factory className="w-5 h-5 shrink-0" />
@@ -492,10 +538,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={() => handleNav('sales')}
+            style={getMobileTabStyle(currentPage === 'sales')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
               currentPage === 'sales'
-                ? 'text-[#087443] bg-emerald-50 font-extrabold'
-                : 'text-slate-500 hover:text-slate-800 font-semibold'
+                ? 'font-extrabold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
             }`}
           >
             <BadgePercent className="w-5 h-5 shrink-0" />
@@ -506,6 +553,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={() => (mobileOpen ? onCloseMobile() : onOpenMobile?.())}
             aria-expanded={mobileOpen}
+            style={getMobileTabStyle(
+              mobileOpen ||
+                [
+                  'ingredients',
+                  'ingredientImport',
+                  'purchases',
+                  'hpp',
+                  'finance',
+                  'tax',
+                  'reports',
+                  'alerts',
+                  'settings',
+                  'superAdmin'
+                ].includes(currentPage)
+            )}
             className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
               mobileOpen ||
               [
@@ -520,8 +582,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 'settings',
                 'superAdmin'
               ].includes(currentPage)
-                ? 'text-[#087443] bg-emerald-50 font-extrabold'
-                : 'text-slate-500 hover:text-slate-800 font-semibold'
+                ? 'font-extrabold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-semibold'
             }`}
           >
             <Menu className="w-5 h-5 shrink-0" />
