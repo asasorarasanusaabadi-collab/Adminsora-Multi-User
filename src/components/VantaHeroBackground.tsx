@@ -48,7 +48,7 @@ export const VantaHeroBackground: React.FC<VantaHeroBackgroundProps> = ({
           el,
           THREE: threeCompat,
           mouseControls: !isMobile,
-          touchControls: true,
+          touchControls: false,
           gyroControls: false,
           minHeight: 200,
           minWidth: 200,
@@ -58,9 +58,9 @@ export const VantaHeroBackground: React.FC<VantaHeroBackgroundProps> = ({
           color: 0x14b8a6,
           backgroundColor: 0x053522,
           // Lower point density on mobile (<768px) for smooth performance & battery efficiency
-          points: isMobile ? 6.0 : 11.0,
-          maxDistance: isMobile ? 16.0 : 22.0,
-          spacing: isMobile ? 22.0 : 16.0,
+          points: isMobile ? 5.0 : 11.0,
+          maxDistance: isMobile ? 15.0 : 22.0,
+          spacing: isMobile ? 24.0 : 16.0,
           showDots: true
         });
       } catch (err) {

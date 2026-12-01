@@ -85,35 +85,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Main Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 bg-[#063e28] text-[#dff3e8] transition-all duration-300 ease-in-out flex flex-col shadow-xl overflow-hidden ${
+        className={`fixed top-0 bottom-0 left-0 z-50 bg-slate-950 text-slate-300 border-r border-slate-800/80 transition-all duration-300 ease-in-out flex flex-col shadow-xl overflow-hidden ${
           mobileOpen ? 'w-[280px] translate-x-0' : '-translate-x-full lg:translate-x-0'
         } ${isCollapsed ? 'lg:w-[76px]' : 'lg:w-[264px]'}`}
       >
         {/* Brand Header */}
-        <div className="p-4 border-b border-[#0b5437] flex items-center justify-between">
+        <div className="p-4 border-b border-slate-800/80 flex items-center justify-between">
           {!isCollapsed ? (
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md shrink-0 overflow-hidden p-1">
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0 overflow-hidden p-1">
                 {logoUrl ? (
                   <img src={logoUrl} alt="Logo Usaha" className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-[#087443] font-black text-sm tracking-wider">{initials}</span>
+                  <span className="text-[#059669] font-black text-sm tracking-wider">{initials}</span>
                 )}
               </div>
               <div className="min-w-0 leading-tight">
                 <h2 className="text-lg font-black text-white tracking-tight truncate">MinSora</h2>
-                <span className="text-[11px] font-semibold text-[#8fc8aa] block truncate" title={businessName}>
+                <span className="text-[11px] font-semibold text-slate-400 block truncate" title={businessName}>
                   {businessName}
                 </span>
               </div>
             </div>
           ) : (
             <div className="w-full flex justify-center">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-md overflow-hidden p-1">
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm overflow-hidden p-1">
                 {logoUrl ? (
                   <img src={logoUrl} alt="Logo" className="w-full h-full object-contain" />
                 ) : (
-                  <span className="text-[#087443] font-black text-xs">{initials}</span>
+                  <span className="text-[#059669] font-black text-xs">{initials}</span>
                 )}
               </div>
             </div>
@@ -124,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={onToggleCollapse}
               title={isCollapsed ? 'Perluas Menu' : 'Ciutkan Menu'}
-              className="hidden lg:flex min-h-[44px] min-w-[44px] rounded-lg bg-[#0b5437] hover:bg-[#0d6945] text-[#b9dfca] hover:text-white items-center justify-center transition-colors cursor-pointer"
+              className="hidden lg:flex min-h-[44px] min-w-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white items-center justify-center transition-colors cursor-pointer"
             >
               {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
             </button>
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               onClick={onCloseMobile}
               aria-label="Tutup Menu"
-              className="lg:hidden min-h-[44px] min-w-[44px] rounded-lg bg-[#0b5437] text-white flex items-center justify-center cursor-pointer"
+              className="lg:hidden min-h-[44px] min-w-[44px] rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -140,11 +140,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Scrollable Navigation Menu */}
-        <div className="flex-1 overflow-y-auto px-3 py-3 pb-20 lg:pb-4 space-y-3.5 custom-scrollbar no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex-1 overflow-y-auto px-3 py-3 pb-20 lg:pb-4 space-y-4 custom-scrollbar no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {/* SECTION 1: UTAMA */}
           <div>
             {!isCollapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7ebf9d] mb-1.5">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Utama
               </div>
             )}
@@ -154,8 +154,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Dashboard Utama"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'dashboard'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <LayoutDashboard className="w-4 h-4 shrink-0" />
@@ -167,19 +167,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* SECTION 2: MASTER DATA */}
           <div>
             {!isCollapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7ebf9d] mb-1.5">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Master Data
               </div>
             )}
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <button
                 onClick={() => handleNav('products')}
                 title="Daftar Produk"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'products' || currentPage === 'productImport'
-                    ? 'bg-[#087443] text-white shadow-xs'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43]/70 hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <UtensilsCrossed className="w-4 h-4 shrink-0" />
@@ -191,8 +191,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Daftar Bahan (Halal)"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative ${
                   currentPage === 'ingredients' || currentPage === 'ingredientImport'
-                    ? 'bg-[#087443] text-white shadow-xs'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43]/70 hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Wheat className="w-4 h-4 shrink-0" />
@@ -200,14 +200,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <>
                     <span className="flex-1 text-left">Daftar Bahan</span>
                     {ingredientIssuesCount > 0 && (
-                      <span className="bg-[#f47b20] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                      <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold px-1.5 py-0.2 rounded-full">
                         {ingredientIssuesCount}
                       </span>
                     )}
                   </>
                 )}
                 {isCollapsed && ingredientIssuesCount > 0 && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#f47b20]" />
+                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400" />
                 )}
               </button>
             </div>
@@ -216,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* SECTION 3: OPERASIONAL & HPP */}
           <div>
             {!isCollapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7ebf9d] mb-1.5">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Operasional &amp; Biaya
               </div>
             )}
@@ -226,8 +226,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Produksi & Batch"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'production'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Factory className="w-4 h-4 shrink-0" />
@@ -239,8 +239,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Pembelian Bahan"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'purchases'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <ShoppingCart className="w-4 h-4 shrink-0" />
@@ -252,8 +252,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Kalkulator HPP"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'hpp'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Calculator className="w-4 h-4 shrink-0" />
@@ -265,7 +265,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* SECTION 4: TRANSAKSI */}
           <div>
             {!isCollapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7ebf9d] mb-1.5">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Transaksi &amp; Finansial
               </div>
             )}
@@ -275,8 +275,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Penjualan & Invoice"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'sales'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <BadgePercent className="w-4 h-4 shrink-0" />
@@ -288,8 +288,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Keuangan & Laba Rugi"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'finance'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <TrendingUp className="w-4 h-4 shrink-0" />
@@ -301,15 +301,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Pajak UMKM (PP 20/2026: PPh Final 0.5% Berlaku Selamanya)"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'tax'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <ReceiptText className="w-4 h-4 shrink-0" />
                 {!isCollapsed && (
                   <>
                     <span className="flex-1 text-left">Pajak UMKM (PP 20)</span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/25 text-amber-200 font-extrabold">
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-extrabold">
                       0.5%
                     </span>
                   </>
@@ -321,7 +321,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* SECTION 5: SJPH & AUDIT */}
           <div>
             {!isCollapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7ebf9d] mb-1.5">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Kepatuhan SJPH
               </div>
             )}
@@ -331,8 +331,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Audit Internal & Laporan"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'reports'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <FileSpreadsheet className="w-4 h-4 shrink-0" />
@@ -344,8 +344,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Notifikasi Kepatuhan"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'alerts'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Bell className="w-4 h-4 shrink-0" />
@@ -353,7 +353,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <>
                     <span className="flex-1 text-left">Peringatan Halal</span>
                     {alertsCount > 0 && (
-                      <span className="bg-[#f47b20] text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                      <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
                         {alertsCount}
                       </span>
                     )}
@@ -366,7 +366,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* SECTION 6: SISTEM */}
           <div>
             {!isCollapsed && (
-              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#7ebf9d] mb-1.5">
+              <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                 Sistem
               </div>
             )}
@@ -376,8 +376,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 title="Profil & Pengaturan"
                 className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPage === 'settings'
-                    ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                    : 'text-[#dff3e8] hover:bg-[#0b6b43] hover:text-white'
+                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                    : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                 } ${isCollapsed ? 'justify-center px-0' : ''}`}
               >
                 <Settings className="w-4 h-4 shrink-0" />
@@ -387,7 +387,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={onLogout}
                 title="Keluar dari Aplikasi"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-300 hover:bg-rose-950/50 hover:text-white transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-rose-400 hover:bg-rose-950/50 hover:text-rose-200 transition-all cursor-pointer border border-transparent ${
                   isCollapsed ? 'justify-center px-0' : ''
                 }`}
               >
@@ -399,9 +399,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* SECTION 7: ADMIN PUSAT (SUPER ADMIN ONLY) */}
           {isSuperAdmin && (
-            <div className="pt-1 border-t border-[#0b5437]">
+            <div className="pt-2 border-t border-slate-800/80">
               {!isCollapsed && (
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80 mb-1.5">
                   Admin Pusat
                 </div>
               )}
@@ -411,15 +411,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title="Admin Pusat — Pantau UMKM Terdaftar"
                   className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     currentPage === 'superAdmin'
-                      ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
-                      : 'bg-amber-400/10 text-amber-200 hover:bg-amber-400/20 hover:text-white border border-amber-300/20'
+                      ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shadow-2xs'
+                      : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
                   } ${isCollapsed ? 'justify-center px-0' : ''}`}
                 >
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-400" />
                   {!isCollapsed && (
                     <>
                       <span className="flex-1 text-left">Monitoring UMKM</span>
-                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-100 font-extrabold">
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 font-extrabold">
                         PUSAT
                       </span>
                     </>
@@ -432,10 +432,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer info when expanded (pojok kiri bawah) */}
         {!isCollapsed && (
-          <div className="p-3 border-t border-[#0b5437] text-[10px] text-[#8fc8aa] flex items-center justify-between gap-2">
+          <div className="p-3 border-t border-slate-800/80 text-[10px] text-slate-500 flex items-center justify-between gap-2">
             <span className="shrink-0">v2.3.0 • SJPH</span>
             <span
-              className="px-2 py-0.5 rounded bg-[#0b5437] text-[#cbeedc] font-bold truncate max-w-[140px]"
+              className="px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 font-bold truncate max-w-[140px]"
               title={businessName}
             >
               {businessName}

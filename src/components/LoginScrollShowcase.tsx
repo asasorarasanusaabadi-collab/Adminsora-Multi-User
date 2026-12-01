@@ -325,13 +325,26 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
   const shouldReduceMotion = useReducedMotion();
   const pinWrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const tabsTrackRef = useRef<HTMLDivElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const bentoRef = useRef<HTMLDivElement>(null);
   const featureLottieRef = useRef<LottieHandle>(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
 
   useEffect(() => {
     featureLottieRef.current?.setSpeed(0.6);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
   }, []);
 
   // GSAP matchMedia: Desktop (min-width: 768px) uses pinned horizontal scroll,
@@ -396,16 +409,24 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
     offset: ['start end', 'end start']
   });
 
-  const parallaxSlow = useTransform(bentoProgress, [0, 1], shouldReduceMotion ? [0, 0] : [20, -20]);
-  const parallaxCounter = useTransform(bentoProgress, [0, 1], shouldReduceMotion ? [0, 0] : [-14, 14]);
+  const parallaxSlow = useTransform(
+    bentoProgress,
+    [0, 1],
+    shouldReduceMotion || !isDesktop ? [0, 0] : [20, -20]
+  );
+  const parallaxCounter = useTransform(
+    bentoProgress,
+    [0, 1],
+    shouldReduceMotion || !isDesktop ? [0, 0] : [-14, 14]
+  );
 
   const revealProps = shouldReduceMotion
     ? {}
     : {
-        initial: { opacity: 0, y: 24 },
+        initial: { opacity: 0, y: 20 },
         whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.2 },
-        transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] as const }
+        viewport: { once: true, amount: 0.15 },
+        transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const }
       };
 
   const handleTrackMobileScroll = () => {
@@ -428,6 +449,20 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
     setActiveStep(closestIdx);
   };
 
+  // Sync stage tab strip horizontally without shifting vertical page scroll
+  useEffect(() => {
+    const tabsEl = tabsTrackRef.current;
+    if (!tabsEl || window.innerWidth >= 768) return;
+    const activeTab = tabsEl.children[activeStep] as HTMLElement | undefined;
+    if (!activeTab) return;
+    const targetLeft =
+      activeTab.offsetLeft - (tabsEl.clientWidth - activeTab.offsetWidth) / 2;
+    tabsEl.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: shouldReduceMotion ? 'auto' : 'smooth'
+    });
+  }, [activeStep, shouldReduceMotion]);
+
   const scrollToStep = (idx: number) => {
     const bounded = Math.max(0, Math.min(WORKFLOW_STEPS.length - 1, idx));
     setActiveStep(bounded);
@@ -443,22 +478,23 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       return;
     }
 
+    const track = trackRef.current;
     const el = document.getElementById(`workflow-step-${bounded}`);
-    if (el) {
-      el.scrollIntoView({
-        behavior: shouldReduceMotion ? 'auto' : 'smooth',
-        inline: 'center',
-        block: 'nearest'
+    if (track && el) {
+      const targetLeft = el.offsetLeft - (track.clientWidth - el.offsetWidth) / 2;
+      track.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: shouldReduceMotion ? 'auto' : 'smooth'
       });
     }
   };
 
   return (
-    <div className="bg-[#FAF9F5] text-slate-900 border-t border-slate-200/80">
+    <div className="bg-[#FAF9F5] text-slate-900 border-t border-slate-200/80 overflow-x-clip">
       {/* SECTION 1: GSAP PINNED HORIZONTAL SCROLL (DESKTOP) + SWIPE CAROUSEL (MOBILE) */}
       <section
         id="alur-kerja"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 lg:pt-24 pb-10"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 lg:pt-24 pb-6 sm:pb-10 scroll-mt-16"
       >
         <motion.div {...revealProps} className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087443]">
@@ -488,12 +524,15 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       {/* Pinned Viewport Wrapper on >=768px / Horizontal Swipe Container on <768px */}
       <div
         ref={pinWrapperRef}
-        className="w-full overflow-hidden pb-16 sm:pb-20"
+        className="w-full overflow-x-clip pb-12 sm:pb-20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Interactive Stage Switcher & Progress Bar */}
-          <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <div className="mb-4 sm:mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div
+              ref={tabsTrackRef}
+              className="flex items-center gap-2 overflow-x-auto horizontal-swipe-track -mx-4 px-4 md:mx-0 md:px-0 pb-1 md:pb-0"
+            >
               {WORKFLOW_STEPS.map((step, idx) => (
                 <button
                   key={step.id}
@@ -510,28 +549,33 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
               ))}
             </div>
 
-            <div className="hidden md:flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollToStep(activeStep - 1)}
-                disabled={activeStep === 0}
-                aria-label="Tahap sebelumnya"
-                className="min-h-[44px] min-w-[44px] rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center cursor-pointer disabled:opacity-40"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="font-mono-erp text-xs font-bold text-slate-600 px-1 tabular-nums">
-                {WORKFLOW_STEPS[activeStep].number} / 04
+            <div className="flex items-center justify-between md:justify-end gap-2 shrink-0">
+              <span className="md:hidden text-xs font-medium text-slate-500">
+                Geser kartu kanan/kiri
               </span>
-              <button
-                type="button"
-                onClick={() => scrollToStep(activeStep + 1)}
-                disabled={activeStep === WORKFLOW_STEPS.length - 1}
-                aria-label="Tahap berikutnya"
-                className="min-h-[44px] min-w-[44px] rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center cursor-pointer disabled:opacity-40"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => scrollToStep(activeStep - 1)}
+                  disabled={activeStep === 0}
+                  aria-label="Tahap sebelumnya"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center cursor-pointer disabled:opacity-40"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="font-mono-erp text-xs font-bold text-slate-600 px-1 tabular-nums">
+                  {WORKFLOW_STEPS[activeStep].number} / 04
+                </span>
+                <button
+                  type="button"
+                  onClick={() => scrollToStep(activeStep + 1)}
+                  disabled={activeStep === WORKFLOW_STEPS.length - 1}
+                  aria-label="Tahap berikutnya"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center cursor-pointer disabled:opacity-40"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -539,7 +583,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
           <div
             ref={trackRef}
             onScroll={handleTrackMobileScroll}
-            className="flex gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none no-scrollbar pb-2 md:pb-0 will-change-transform"
+            className="flex gap-3.5 md:gap-6 overflow-x-auto md:overflow-visible horizontal-swipe-track snap-x snap-mandatory md:snap-none -mx-4 px-4 md:mx-0 md:px-0 scroll-px-4 pb-2 md:pb-0 md:will-change-transform"
           >
             {WORKFLOW_STEPS.map((step, index) => {
               const isActive = activeStep === index;
@@ -547,30 +591,30 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
                 <article
                   key={step.id}
                   id={`workflow-step-${index}`}
-                  className={`w-[88vw] sm:w-[82vw] md:w-[760px] lg:w-[880px] shrink-0 snap-center rounded-3xl border transition-colors duration-300 overflow-hidden grid grid-cols-1 md:grid-cols-12 ${
+                  className={`w-[85vw] sm:w-[78vw] md:w-[760px] lg:w-[880px] shrink-0 snap-start md:snap-center rounded-2xl sm:rounded-3xl border transition-colors duration-300 overflow-hidden grid grid-cols-1 md:grid-cols-12 ${
                     isActive
-                      ? 'bg-white border-[#087443]/35 shadow-[0_18px_45px_rgba(6,62,40,0.10)]'
+                      ? 'bg-white border-[#087443]/35 shadow-[0_14px_34px_rgba(6,62,40,0.10)]'
                       : 'bg-white border-slate-200/90 shadow-xs'
                   }`}
                 >
                   {/* Narrative Panel */}
-                  <div className="md:col-span-5 p-5 sm:p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-100">
+                  <div className="md:col-span-5 p-4 sm:p-7 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-100">
                     <div>
                       <div className="flex items-center justify-between gap-2 text-xs font-mono-erp font-bold text-[#087443]">
                         <span>TAHAP {step.number}</span>
                         <span className="text-slate-400">0{index + 1} / 04</span>
                       </div>
-                      <h3 className="mt-3 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                      <h3 className="mt-2 sm:mt-3 text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
                         {step.title}
                       </h3>
-                      <p className="mt-1.5 text-xs font-semibold text-[#087443]">{step.subtitle}</p>
-                      <p className="mt-3 text-sm text-slate-600 leading-relaxed">{step.description}</p>
+                      <p className="mt-1 sm:mt-1.5 text-xs font-semibold text-[#087443]">{step.subtitle}</p>
+                      <p className="mt-2 sm:mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed">{step.description}</p>
                     </div>
 
-                    <div className="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
+                    <div className="mt-4 sm:mt-5 pt-3 sm:pt-4 border-t border-slate-100 grid grid-cols-2 gap-3">
                       {step.metrics.map((m) => (
                         <div key={m.label}>
-                          <p className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
+                          <p className="text-[10px] sm:text-[11px] font-medium text-slate-400 uppercase tracking-wider">
                             {m.label}
                           </p>
                           <p className="text-xs font-bold text-slate-800 mt-0.5">{m.value}</p>
@@ -580,10 +624,10 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
                   </div>
 
                   {/* Live Stage Preview Panel */}
-                  <div className="md:col-span-7 bg-[#063E28] p-5 sm:p-7 text-white flex flex-col justify-between">
+                  <div className="md:col-span-7 bg-[#063E28] p-4 sm:p-7 text-white flex flex-col justify-between">
                     {renderStagePreview(index)}
 
-                    <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between text-[11px] text-emerald-200/80">
+                    <div className="mt-4 sm:mt-5 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-emerald-200/80">
                       <span>Progres Alur Operasional</span>
                       <span className="font-mono-erp font-bold text-[#f47b20] tabular-nums">
                         {Math.round(((index + 1) / WORKFLOW_STEPS.length) * 100)}%
@@ -596,7 +640,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
           </div>
 
           {/* Mobile Swipe Helper Dots */}
-          <div className="mt-4 flex md:hidden items-center justify-center gap-2">
+          <div className="mt-3 flex md:hidden items-center justify-center gap-1">
             {WORKFLOW_STEPS.map((step, idx) => (
               <button
                 key={step.id}
@@ -620,7 +664,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       <section
         id="fitur"
         ref={bentoRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 border-t border-slate-200/80"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
           <motion.div {...revealProps} className="lg:col-span-7 max-w-2xl">
@@ -669,34 +713,34 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
           {/* Wide Feature Card */}
           <motion.div
             style={{ y: parallaxSlow }}
-            className="md:col-span-2 rounded-3xl bg-white border border-slate-200/90 p-7 sm:p-9 flex flex-col justify-between"
+            className="md:col-span-2 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-9 flex flex-col justify-between"
           >
             <div>
               <span className="font-mono-erp text-xs font-bold text-[#087443]">
                 MODUL PRODUKSI &amp; HPP
               </span>
-              <h3 className="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">
+              <h3 className="mt-2.5 sm:mt-3 text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
                 Resep Bahan Baku Terhubung ke Harga Pokok Produksi
               </h3>
-              <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+              <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
                 Ubah biaya pembelian satu bahan baku dan lihat dampaknya langsung terhadap HPP produk Anda. Tidak ada lagi perkiraan kasar saat memberi diskon reseller atau paket grosir.
               </p>
             </div>
-            <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
               <div>
-                <p className="font-mono-erp text-lg font-extrabold text-slate-900">10×15 cm</p>
+                <p className="font-mono-erp text-base sm:text-lg font-extrabold text-slate-900">10×15 cm</p>
                 <p className="text-xs text-slate-500 mt-0.5">Cetak label batch siap potong</p>
               </div>
               <div>
-                <p className="font-mono-erp text-lg font-extrabold text-slate-900">Multi-Satuan</p>
+                <p className="font-mono-erp text-base sm:text-lg font-extrabold text-slate-900">Multi-Satuan</p>
                 <p className="text-xs text-slate-500 mt-0.5">Gram, kg, ml, liter, hingga pcs</p>
               </div>
               <div>
-                <p className="font-mono-erp text-lg font-extrabold text-slate-900">Real-Time</p>
+                <p className="font-mono-erp text-base sm:text-lg font-extrabold text-slate-900">Real-Time</p>
                 <p className="text-xs text-slate-500 mt-0.5">Pembaruan stok saat produksi</p>
               </div>
             </div>
@@ -705,23 +749,23 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
           {/* Side Accent Card */}
           <motion.div
             style={{ y: parallaxCounter }}
-            className="rounded-3xl bg-[#087443] text-white border border-[#065e36] p-7 sm:p-8 flex flex-col justify-between"
+            className="rounded-2xl sm:rounded-3xl bg-[#087443] text-white border border-[#065e36] p-5 sm:p-8 flex flex-col justify-between"
           >
             <div>
               <span className="font-mono-erp text-xs font-bold text-[#f47b20]">
                 MULTI-TENANT ISOLATED
               </span>
-              <h3 className="mt-3 text-2xl font-extrabold tracking-tight leading-snug">
+              <h3 className="mt-2.5 sm:mt-3 text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
                 Satu Akun, Ruang Kerja Bisnis Terpisah
               </h3>
-              <p className="mt-3 text-sm text-emerald-100/90 leading-relaxed">
+              <p className="mt-2.5 sm:mt-3 text-sm text-emerald-100/90 leading-relaxed">
                 Setiap UMKM yang mendaftar memiliki ruang data terpisah untuk produk, supplier, pelanggan, dan laporan keuangannya sendiri.
               </p>
             </div>
             <button
               type="button"
               onClick={() => onRequestAuth('register')}
-              className="mt-8 min-h-[44px] inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-white text-[#063E28] font-bold text-sm hover:bg-emerald-50 transition-colors cursor-pointer whitespace-nowrap"
+              className="mt-6 sm:mt-8 min-h-[44px] inline-flex items-center justify-between w-full px-4 py-3 rounded-xl bg-white text-[#063E28] font-bold text-sm hover:bg-emerald-50 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>Daftar Usaha Baru</span>
               <ArrowUpRight className="w-4 h-4 shrink-0" />
@@ -731,28 +775,28 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
           {/* Bottom Row Asymmetric Cards */}
           <motion.div
             {...revealProps}
-            className="rounded-3xl bg-white border border-slate-200/90 p-7"
+            className="rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7"
           >
             <span className="font-mono-erp text-xs font-bold text-slate-400">
               PENJUALAN &amp; PIUTANG
             </span>
-            <h3 className="mt-2.5 text-xl font-bold text-slate-900">
+            <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900">
               Faktur &amp; Kontrol Pembayaran
             </h3>
-            <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
               Catat penjualan tunai maupun tempo, pantau piutang pelanggan, dan cetak invoice profesional langsung dari browser.
             </p>
           </motion.div>
 
           <motion.div
             {...revealProps}
-            className="md:col-span-2 rounded-3xl bg-white border border-slate-200/90 p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+            className="md:col-span-2 rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6"
           >
             <div className="max-w-xl">
               <span className="font-mono-erp text-xs font-bold text-[#d87018]">
                 PAJAK UMKM PP 20/2026
               </span>
-              <h3 className="mt-2.5 text-xl font-bold text-slate-900">
+              <h3 className="mt-2 text-lg sm:text-xl font-bold text-slate-900">
                 Rekap Omzet &amp; PPh Final 0,5% Siap Lapor
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
@@ -761,7 +805,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
             </div>
             <div className="shrink-0 rounded-2xl bg-[#FAF9F5] border border-slate-200 px-5 py-4 text-left sm:text-right">
               <p className="text-[11px] font-semibold text-slate-500 uppercase">Tarif Final</p>
-              <p className="font-mono-erp text-3xl font-extrabold text-[#087443] mt-0.5">0,5%</p>
+              <p className="font-mono-erp text-3xl font-extrabold text-[#087443] mt-0.5 tabular-nums">0,5%</p>
               <p className="text-[11px] text-slate-500 mt-0.5">Dari omzet bulanan</p>
             </div>
           </motion.div>
@@ -771,15 +815,15 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       {/* SECTION 3: KEAMANAN & ISOLASI DATA */}
       <section
         id="keamanan"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 border-t border-slate-200/80"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
       >
-        <motion.div {...revealProps} className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <motion.div {...revealProps} className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-start">
           <div className="lg:col-span-4">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087443]">
               03 · KEAMANAN &amp; ISOLASI DATA
             </p>
             <h2
-              className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 leading-tight"
+              className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 leading-tight"
               style={{ textWrap: 'balance' }}
             >
               Privasi bisnis Anda dijaga di{' '}
@@ -791,9 +835,12 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
             <p className="mt-3 text-sm text-slate-600 leading-relaxed">
               Banyak pemilik usaha memakai MinSora secara bersamaan tanpa risiko data stok, resep, atau omzet saling terlihat.
             </p>
+            <p className="mt-2 text-xs font-medium text-slate-500 sm:hidden">
+              Geser kartu ke kanan atau kiri untuk melihat detail keamanan.
+            </p>
           </div>
 
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="lg:col-span-8 flex sm:grid sm:grid-cols-3 gap-3.5 sm:gap-4 overflow-x-auto sm:overflow-visible horizontal-swipe-track snap-x snap-mandatory sm:snap-none -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 pb-2 sm:pb-0">
             {[
               {
                 icon: Database,
@@ -815,7 +862,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
               return (
                 <div
                   key={item.title}
-                  className="rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between"
+                  className="w-[82vw] sm:w-auto shrink-0 snap-start rounded-2xl bg-white border border-slate-200/90 p-5 sm:p-6 flex flex-col justify-between"
                 >
                   <div>
                     <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#087443] flex items-center justify-center border border-emerald-100">
@@ -837,15 +884,15 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       </section>
 
       {/* SECTION 4: CLOSING CONVERSION & FOOTER */}
-      <section id="pajak" className="bg-[#063E28] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-12 border-b border-white/15">
+      <section id="pajak" className="bg-[#063E28] text-white scroll-mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-7 sm:gap-8 pb-10 sm:pb-12 border-b border-white/15">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f47b20]">
                 04 · MULAI SEKARANG
               </p>
               <h2
-                className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
+                className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight"
                 style={{ textWrap: 'balance' }}
               >
                 Siap merapikan{' '}
@@ -858,18 +905,18 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
                 Buat ruang kerja UMKM Anda dalam hitungan detik atau masuk ke akun yang sudah terdaftar.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto">
               <button
                 type="button"
                 onClick={() => onRequestAuth('register')}
-                className="min-h-[44px] px-6 py-3 rounded-xl bg-[#f47b20] hover:bg-[#df6b13] text-white font-bold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-[#f47b20] hover:bg-[#df6b13] text-white font-bold text-sm transition-colors cursor-pointer whitespace-nowrap flex items-center justify-center shrink-0"
               >
                 Daftar Akun Usaha Baru
               </button>
               <button
                 type="button"
                 onClick={() => onRequestAuth('login')}
-                className="min-h-[44px] px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
               >
                 <Lock className="w-4 h-4" /> Masuk ke Akun
               </button>
@@ -877,22 +924,22 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
           </div>
 
           {/* Quiet Footer */}
-          <footer className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-emerald-100/70">
+          <footer className="pt-6 sm:pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-emerald-100/70">
             <div className="flex items-center gap-4">
               <span className="font-extrabold text-sm text-white tracking-tight">MinSora</span>
               <span>Sistem Manajemen UMKM</span>
             </div>
-            <div className="flex flex-wrap items-center gap-6">
-              <a href="#alur-kerja" className="hover:text-white transition-colors">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <a href="#alur-kerja" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">
                 Alur Kerja
               </a>
-              <a href="#fitur" className="hover:text-white transition-colors">
+              <a href="#fitur" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">
                 Modul ERP
               </a>
-              <a href="#keamanan" className="hover:text-white transition-colors">
+              <a href="#keamanan" className="min-h-[44px] inline-flex items-center hover:text-white transition-colors">
                 Keamanan
               </a>
-              <span>© {new Date().getFullYear()} MinSora ERP</span>
+              <span className="min-h-[44px] inline-flex items-center">© {new Date().getFullYear()} MinSora ERP</span>
             </div>
           </footer>
         </div>

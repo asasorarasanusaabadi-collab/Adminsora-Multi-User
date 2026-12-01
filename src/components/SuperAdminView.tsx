@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ShieldCheck,
   Building2,
@@ -28,7 +28,9 @@ import {
   FileImage,
   Sparkles,
   Link2,
-  Save
+  Save,
+  MoreVertical,
+  SlidersHorizontal
 } from 'lucide-react';
 import {
   UserProfile,
@@ -54,7 +56,7 @@ import {
   sendAccountLockedTokenEmail,
   sendTokenVerifiedEmail
 } from '../services/emailService';
-import { downloadCSV, rupiah } from '../utils/formatters';
+import { downloadCSV } from '../utils/formatters';
 
 interface SuperAdminViewProps {
   currentUserEmail?: string | null;
@@ -68,6 +70,13 @@ interface SuperAdminViewProps {
 type SortOption = 'newest' | 'oldest' | 'businessAsc' | 'ownerAsc' | 'expiringSoon';
 type FilterTab = 'all' | 'pending_verification' | 'active_trial' | 'locked';
 type BusyActionType = 'lock_and_send' | 'resend_token' | 'unlock';
+
+interface OpenMenuState {
+  uid: string;
+  top: number;
+  right: number;
+  openUp: boolean;
+}
 
 function formatDateTimeID(iso?: string): string {
   if (!iso) return '-';
@@ -93,6 +102,12 @@ function formatDateOnlyID(iso?: string): string {
   });
 }
 
+function formatThousandID(val?: number): string {
+  const num = Number(val || 0);
+  if (!Number.isFinite(num)) return '0';
+  return num.toLocaleString('id-ID');
+}
+
 export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
   currentUserEmail,
   emailVerified = false,
@@ -108,7 +123,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [refreshKey, setRefreshKey] = useState<number>(0);
 
-  // Global Paid Token Link Settings Panel inside Admin Module
+  // Global Paid Token Link Settings Panel inside Admin Module (Collapsed by default)
   const [showTokenSettings, setShowTokenSettings] = useState<boolean>(false);
   const [tokenForm, setTokenForm] = useState<TokenConfig>({
     ...DEFAULT_TOKEN_CONFIG,
@@ -123,13 +138,17 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
     text: string;
   } | null>(null);
 
+  // Three-dots floating menu state
+  const [openMenu, setOpenMenu] = useState<OpenMenuState | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
   // Detail modal state
   const [selectedUMKM, setSelectedUMKM] = useState<UserProfile | null>(null);
   const [detailSummary, setDetailSummary] = useState<UMKMDetailSummary | null>(null);
   const [isLoadingDetail, setIsLoadingDetail] = useState<boolean>(false);
   const [detailError, setDetailError] = useState<string>('');
 
-  // Payment Verification & Extension Modal state
+  // Kelola / Payment Verification & Extension Modal state
   const [verifyTarget, setVerifyTarget] = useState<UserProfile | null>(null);
   const [verifyDays, setVerifyDays] = useState<30 | 90 | 365>(90);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
@@ -188,11 +207,61 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSuperAdmin, refreshKey]);
 
+  // Close three-dots dropdown on outside click, Escape, or scroll
+  useEffect(() => {
+    if (!openMenu) return;
+
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (menuRef.current && target && menuRef.current.contains(target)) {
+        return;
+      }
+      if (target?.closest('[data-dropdown-trigger="true"]')) {
+        return;
+      }
+      setOpenMenu(null);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenMenu(null);
+    };
+
+    const handleScrollClose = () => setOpenMenu(null);
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('scroll', handleScrollClose, true);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('scroll', handleScrollClose, true);
+    };
+  }, [openMenu]);
+
   const showToast = (type: 'success' | 'warning' | 'error', text: string) => {
     setToastMsg({ type, text });
     window.setTimeout(() => {
       setToastMsg((curr) => (curr?.text === text ? null : curr));
     }, 6000);
+  };
+
+  const handleToggleRowMenu = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    uid: string
+  ) => {
+    if (openMenu?.uid === uid) {
+      setOpenMenu(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < 240 && rect.top > 240;
+    setOpenMenu({
+      uid,
+      top: openUp ? rect.top - 6 : rect.bottom + 6,
+      right: Math.max(12, window.innerWidth - rect.right),
+      openUp
+    });
   };
 
   const handleSaveGlobalTokenSettings = async (e: React.FormEvent) => {
@@ -217,6 +286,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
   };
 
   const handleOpenDetail = async (umkm: UserProfile) => {
+    setOpenMenu(null);
     setSelectedUMKM(umkm);
     setDetailSummary(null);
     setDetailError('');
@@ -243,6 +313,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
   };
 
   const handleOpenVerifyModal = (umkm: UserProfile) => {
+    setOpenMenu(null);
     const pkgNum = Number(umkm.tokenPackage);
     const defaultDays: 30 | 90 | 365 =
       pkgNum === 30 || pkgNum === 90 || pkgNum === 365 ? pkgNum : 90;
@@ -293,11 +364,9 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
     }
   };
 
-  /**
-   * Flow 2A: Lock account ('locked') AND automatically send locked + token link email via EmailJS.
-   */
   const handleLockAndSendTokenEmail = async (umkm: UserProfile) => {
     if (umkm.email?.toLowerCase() === SUPER_ADMIN_EMAIL) return;
+    setOpenMenu(null);
     setBusyAction({ uid: umkm.uid, type: 'lock_and_send' });
     try {
       await adminSetUserLockStatus(
@@ -327,6 +396,9 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
           `Akun ${umkm.businessName} dikunci, tetapi email gagal dikirim: ${emailRes.message}`
         );
       }
+      setVerifyTarget((curr) =>
+        curr?.uid === umkm.uid ? { ...curr, subscriptionStatus: 'locked' } : curr
+      );
     } catch (err: any) {
       showToast('error', err?.message || 'Gagal mengunci akun & mengirim link token.');
     } finally {
@@ -334,10 +406,8 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
     }
   };
 
-  /**
-   * Flow 2B: Resend Token Link Email without changing lock state.
-   */
   const handleResendTokenEmail = async (umkm: UserProfile) => {
+    setOpenMenu(null);
     setBusyAction({ uid: umkm.uid, type: 'resend_token' });
     try {
       const emailRes = await sendAccountLockedTokenEmail(
@@ -360,6 +430,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
   const handleManualUnlock = async (umkm: UserProfile) => {
     if (umkm.email?.toLowerCase() === SUPER_ADMIN_EMAIL) return;
+    setOpenMenu(null);
     setBusyAction({ uid: umkm.uid, type: 'unlock' });
     try {
       await adminSetUserLockStatus(
@@ -369,6 +440,9 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         currentUserEmail || SUPER_ADMIN_EMAIL
       );
       showToast('success', `Akun ${umkm.businessName} berhasil dibuka kembali.`);
+      setVerifyTarget((curr) =>
+        curr?.uid === umkm.uid ? { ...curr, subscriptionStatus: 'active' } : curr
+      );
     } catch (err: any) {
       showToast('error', err?.message || 'Gagal membuka kunci akun.');
     } finally {
@@ -463,6 +537,11 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
     });
   }, [enrichedList, activeTab, searchQuery, sortBy]);
 
+  const activeMenuEntry = useMemo(
+    () => (openMenu ? enrichedList.find((e) => e.profile.uid === openMenu.uid) || null : null),
+    [openMenu, enrichedList]
+  );
+
   const handleExportCSV = () => {
     const headers = [
       'No',
@@ -500,39 +579,39 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
   ) => {
     if (isTargetAdmin) {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
-          <ShieldCheck className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/80 text-[10px] font-bold">
+          <ShieldCheck className="w-3 h-3 text-emerald-600" />
           Admin Pusat
         </span>
       );
     }
     if (status === 'pending_verification') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-extrabold">
-          <Clock className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 text-[10px] font-bold">
+          <Clock className="w-3 h-3 text-amber-600" />
           Menunggu Verifikasi
         </span>
       );
     }
     if (status === 'locked') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-extrabold">
-          <Lock className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 text-[10px] font-bold">
+          <Lock className="w-3 h-3 text-rose-600" />
           Terkunci
         </span>
       );
     }
     if (status === 'active') {
       return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold">
-          <CheckCircle2 className="w-3 h-3" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-bold">
+          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
           Aktif ({remainingDays} hr)
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-extrabold">
-        <Sparkles className="w-3 h-3" />
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80 text-[10px] font-bold">
+        <Sparkles className="w-3 h-3 text-teal-600" />
         Trial 90 Hari ({remainingDays} hr)
       </span>
     );
@@ -540,7 +619,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
   if (!isSuperAdmin) {
     return (
-      <div className="max-w-xl mx-auto mt-10 bg-white rounded-3xl border border-rose-200 p-8 text-center shadow-sm space-y-4">
+      <div className="max-w-xl mx-auto mt-10 bg-white rounded-3xl border border-slate-200/70 p-8 text-center shadow-sm space-y-4">
         <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
           <Lock className="w-7 h-7" />
         </div>
@@ -558,12 +637,12 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
       {toastMsg && (
         <div
           role="status"
-          className={`fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-md z-40 px-4 py-3.5 rounded-2xl shadow-xl border text-xs font-bold flex items-start gap-2.5 ${
+          className={`fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-md z-50 px-4 py-3.5 rounded-2xl shadow-xl border text-xs font-bold flex items-start gap-2.5 ${
             toastMsg.type === 'success'
-              ? 'bg-[#087443] text-white border-emerald-400/40'
+              ? 'bg-emerald-700 text-white border-emerald-500/40'
               : toastMsg.type === 'warning'
-              ? 'bg-amber-600 text-white border-amber-300/40'
-              : 'bg-rose-700 text-white border-rose-400/40'
+              ? 'bg-amber-600 text-white border-amber-400/40'
+              : 'bg-rose-700 text-white border-rose-500/40'
           }`}
         >
           {toastMsg.type === 'success' ? (
@@ -583,19 +662,19 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="bg-linear-to-br from-[#063e28] via-[#085c39] to-[#087443] rounded-3xl p-5 sm:p-7 text-white shadow-lg border border-emerald-700/40">
+      {/* Modern SaaS Header Banner (Slate-950 + Emerald-950 with Glass Export Button) */}
+      <div className="bg-linear-to-br from-slate-950 via-slate-900 to-emerald-950 rounded-3xl p-5 sm:p-7 text-white shadow-lg border border-slate-800/80">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold text-emerald-100">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#ff9b45]" />
-              <span>ADMIN PUSAT / MANAJEMEN TOKEN &amp; NOTIFIKASI EMAIL</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-[11px] font-bold text-emerald-300">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>ADMIN PUSAT • MANAJEMEN TOKEN &amp; NOTIFIKASI EMAIL</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white">
               Pemantauan UMKM &amp; Verifikasi Token
             </h1>
-            <p className="text-xs sm:text-sm text-emerald-100/90 max-w-2xl leading-relaxed">
-              Kelola masa pakai trial 90 hari, kunci akun &amp; kirim link token otomatis via EmailJS, serta verifikasi bukti pembayaran token user.
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              Kelola masa pakai trial 90 hari, kunci akun &amp; kirim link token otomatis via EmailJS, serta verifikasi bukti pembayaran user.
             </p>
           </div>
 
@@ -603,19 +682,20 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
             <button
               type="button"
               onClick={() => setShowTokenSettings((prev) => !prev)}
+              aria-expanded={showTokenSettings}
               className={`min-h-[44px] px-4 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
                 showTokenSettings
-                  ? 'bg-white text-[#087443] border-white'
-                  : 'bg-white/10 hover:bg-white/20 border-white/20 text-white'
+                  ? 'bg-emerald-500 text-white border-emerald-400 shadow-sm'
+                  : 'bg-white/10 hover:bg-white/20 border-white/15 text-white'
               }`}
             >
               <Settings className="w-4 h-4" />
-              <span>{showTokenSettings ? 'Tutup Pengaturan Token' : 'Atur Link Token Global'}</span>
+              <span>Pengaturan Token</span>
             </button>
             <button
               type="button"
               onClick={() => setRefreshKey((k) => k + 1)}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
               <span>Muat Ulang</span>
@@ -624,7 +704,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               type="button"
               onClick={handleExportCSV}
               disabled={filteredList.length === 0}
-              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#f47b20] hover:bg-[#e06912] text-white text-xs font-bold flex items-center gap-2 shadow-md transition-colors cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 backdrop-blur-xs text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
             >
               <Download className="w-4 h-4" />
               <span>Export CSV</span>
@@ -633,17 +713,17 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         </div>
       </div>
 
-      {/* Inline Global Token URL & Settings Card inside Admin Module */}
+      {/* Collapsible Global Token Link Settings Card (Collapsed by default) */}
       {showTokenSettings && (
         <form
           onSubmit={handleSaveGlobalTokenSettings}
-          className="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm space-y-4"
+          className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-amber-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h2 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
-                <Link2 className="w-4 h-4 text-[#f47b20]" />
-                Pengaturan Global Link Pembelian Token Berbayar
+              <h2 className="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+                <Link2 className="w-4 h-4 text-[#059669]" />
+                Pengaturan Global Link Pembelian Token
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 URL ini otomatis disisipkan pada email penguncian akun dan layar Akun Terkunci user.
@@ -653,12 +733,12 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               className={`self-start sm:self-center text-[11px] font-bold px-2.5 py-1 rounded-full border ${
                 emailJSStatusReady
                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-slate-100 text-slate-600 border-slate-200'
               }`}
             >
               {emailJSStatusReady
-                ? 'EmailJS Notifikasi Otomatis: Siap'
-                : 'EmailJS: Tambahkan VITE_EMAILJS_* di Secrets / .env'}
+                ? 'EmailJS Notifikasi: Siap'
+                : 'EmailJS: Atur VITE_EMAILJS_* di .env'}
             </span>
           </div>
 
@@ -677,11 +757,11 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                 onChange={(e) => setTokenForm((p) => ({ ...p, purchaseLink: e.target.value }))}
                 placeholder="https://minsora.id/beli-token"
                 maxLength={500}
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs text-slate-900 focus:border-[#087443] outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-base sm:text-xs text-slate-900 focus:border-[#059669] focus:ring-3 focus:ring-emerald-500/15 outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               <div>
                 <label htmlFor="admin-price-30" className="text-[11px] font-bold text-slate-600 block mb-1.5">
                   +30 Hari (Rp)
@@ -690,14 +770,14 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                   id="admin-price-30"
                   type="text"
                   inputMode="numeric"
-                  value={tokenForm.price30Days ?? 99000}
+                  value={formatThousandID(tokenForm.price30Days ?? 99000)}
                   onChange={(e) =>
                     setTokenForm((p) => ({
                       ...p,
                       price30Days: Number(e.target.value.replace(/\D/g, '')) || 0
                     }))
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-base sm:text-xs font-bold text-slate-900 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-base sm:text-xs font-bold text-slate-900 tabular-nums outline-none focus:border-[#059669]"
                 />
               </div>
               <div>
@@ -708,14 +788,14 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                   id="admin-price-90"
                   type="text"
                   inputMode="numeric"
-                  value={tokenForm.price90Days ?? 249000}
+                  value={formatThousandID(tokenForm.price90Days ?? 249000)}
                   onChange={(e) =>
                     setTokenForm((p) => ({
                       ...p,
                       price90Days: Number(e.target.value.replace(/\D/g, '')) || 0
                     }))
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-base sm:text-xs font-bold text-slate-900 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-base sm:text-xs font-bold text-slate-900 tabular-nums outline-none focus:border-[#059669]"
                 />
               </div>
               <div>
@@ -726,14 +806,14 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                   id="admin-price-365"
                   type="text"
                   inputMode="numeric"
-                  value={tokenForm.price365Days ?? 799000}
+                  value={formatThousandID(tokenForm.price365Days ?? 799000)}
                   onChange={(e) =>
                     setTokenForm((p) => ({
                       ...p,
                       price365Days: Number(e.target.value.replace(/\D/g, '')) || 0
                     }))
                   }
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-base sm:text-xs font-bold text-slate-900 outline-none focus:border-[#087443]"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-base sm:text-xs font-bold text-slate-900 tabular-nums outline-none focus:border-[#059669]"
                 />
               </div>
             </div>
@@ -752,7 +832,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               value={tokenForm.paymentInstructions || ''}
               onChange={(e) => setTokenForm((p) => ({ ...p, paymentInstructions: e.target.value }))}
               maxLength={1900}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs text-slate-900 focus:border-[#087443] outline-none"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-base sm:text-xs text-slate-900 focus:border-[#059669] focus:ring-3 focus:ring-emerald-500/15 outline-none"
             />
           </div>
 
@@ -767,7 +847,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
             <button
               type="submit"
               disabled={isSavingTokenLink}
-              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white text-xs font-extrabold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{isSavingTokenLink ? 'Menyimpan...' : 'Simpan URL Link Token'}</span>
@@ -778,31 +858,31 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
       {/* Email Verification Notice if signed in without verified email */}
       {!emailVerified && (
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-amber-900">
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 flex items-start gap-3 text-slate-700 shadow-sm">
+          <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <AlertTriangle className="w-4 h-4" />
+          </div>
           <div className="text-xs space-y-1">
-            <p className="font-bold">Verifikasi Email Diperlukan untuk Akses Penuh Admin Firestore</p>
-            <p className="leading-relaxed">
-              Email Anda cocok dengan Admin Pusat ({SUPER_ADMIN_EMAIL}), namun status <code className="font-mono bg-amber-100 px-1 rounded">emailVerified</code> belum aktif. Masuk menggunakan tombol <b>Masuk dengan Akun Google</b> agar verifikasi diakui server.
+            <p className="font-bold text-slate-900">Verifikasi Email Diperlukan untuk Akses Penuh Admin Firestore</p>
+            <p className="leading-relaxed text-slate-600">
+              Email Anda cocok dengan Admin Pusat ({SUPER_ADMIN_EMAIL}), namun status <code className="font-mono bg-slate-100 px-1 rounded">emailVerified</code> belum aktif. Masuk menggunakan tombol <b>Masuk dengan Akun Google</b> agar verifikasi diakui server.
             </p>
           </div>
         </div>
       )}
 
-      {/* KPI Summary Cards */}
+      {/* Clean SaaS KPI Summary Cards (White cards, crisp thin border, icon-only accent colors) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={() => setActiveTab('all')}
-          className={`text-left bg-white rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer ${
-            activeTab === 'all' ? 'border-[#087443] ring-2 ring-[#087443]/15' : 'border-slate-200/80'
-          }`}
+          className="text-left bg-white border border-slate-200/70 shadow-sm hover:border-slate-300 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Total UMKM
             </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#087443] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#059669] flex items-center justify-center shrink-0">
               <Building2 className="w-4 h-4" />
             </div>
           </div>
@@ -815,21 +895,17 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('pending_verification')}
-          className={`text-left bg-white rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer ${
-            activeTab === 'pending_verification'
-              ? 'border-amber-500 ring-2 ring-amber-500/20'
-              : 'border-slate-200/80'
-          }`}
+          className="text-left bg-white border border-slate-200/70 shadow-sm hover:border-slate-300 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Menunggu Verifikasi
             </span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#f47b20] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl sm:text-3xl font-black text-amber-600 tabular-nums">
+          <p className="mt-2 text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
             {tabCounts.pending}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">Perlu cek bukti token</p>
@@ -838,21 +914,17 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('active_trial')}
-          className={`text-left bg-white rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer ${
-            activeTab === 'active_trial'
-              ? 'border-[#087443] ring-2 ring-[#087443]/15'
-              : 'border-slate-200/80'
-          }`}
+          className="text-left bg-white border border-slate-200/70 shadow-sm hover:border-slate-300 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Trial / Aktif
             </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl sm:text-3xl font-black text-emerald-700 tabular-nums">
+          <p className="mt-2 text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
             {tabCounts.activeTrial}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">Akses ERP berjalan normal</p>
@@ -861,21 +933,17 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('locked')}
-          className={`text-left bg-white rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer ${
-            activeTab === 'locked'
-              ? 'border-rose-500 ring-2 ring-rose-500/20'
-              : 'border-slate-200/80'
-          }`}
+          className="text-left bg-white border border-slate-200/70 shadow-sm hover:border-slate-300 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer"
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
               Akun Terkunci
             </span>
-            <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
               <Lock className="w-4 h-4" />
             </div>
           </div>
-          <p className="mt-2 text-2xl sm:text-3xl font-black text-rose-600 tabular-nums">
+          <p className="mt-2 text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">
             {tabCounts.locked}
           </p>
           <p className="text-[11px] text-slate-500 mt-1">Expired atau dikunci manual</p>
@@ -883,7 +951,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
       </div>
 
       {/* Filter Tabs + Search Bar */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
+      <div className="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-sm space-y-3">
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -899,14 +967,10 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                 key={t.id}
                 type="button"
                 onClick={() => setActiveTab(t.id)}
-                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-extrabold transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   selected
-                    ? t.id === 'pending_verification'
-                      ? 'bg-[#f47b20] text-white shadow-xs'
-                      : t.id === 'locked'
-                      ? 'bg-rose-600 text-white shadow-xs'
-                      : 'bg-[#087443] text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    ? 'bg-[#059669] text-white shadow-xs'
+                    : 'bg-slate-100 hover:bg-slate-200/80 text-slate-600'
                 }`}
               >
                 {t.label}
@@ -922,7 +986,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama usaha, pemilik, email, atau nomor referensi..."
-              className="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-10 pr-10 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#087443] focus:ring-3 focus:ring-[#087443]/15 outline-none"
+              className="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl py-2.5 pl-10 pr-10 text-base sm:text-xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-[#059669] focus:ring-3 focus:ring-emerald-500/15 outline-none"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
             {searchQuery && (
@@ -945,7 +1009,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               id="umkm-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base sm:text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#087443] outline-none cursor-pointer"
+              className="min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-base sm:text-xs font-semibold text-slate-800 focus:bg-white focus:border-[#059669] outline-none cursor-pointer"
             >
               <option value="newest">Terbaru Terdaftar</option>
               <option value="oldest">Terlama Terdaftar</option>
@@ -970,12 +1034,12 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
       {/* Loading / Empty / Directory */}
       {isLoading && umkmList.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
-          <RefreshCw className="w-7 h-7 text-[#087443] animate-spin mx-auto" />
+        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-10 text-center space-y-3">
+          <RefreshCw className="w-7 h-7 text-[#059669] animate-spin mx-auto" />
           <p className="text-xs font-bold text-slate-600">Memuat daftar UMKM terdaftar dari Cloud Firestore...</p>
         </div>
       ) : filteredList.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <div className="bg-white rounded-2xl border border-slate-200/70 shadow-sm p-10 text-center space-y-2">
           <Building2 className="w-9 h-9 text-slate-300 mx-auto" />
           <p className="text-sm font-extrabold text-slate-700">
             {searchQuery
@@ -989,7 +1053,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         </div>
       ) : (
         <>
-          {/* Mobile Card View (<768px) - Preserves scroll cleanly */}
+          {/* Mobile Card View (<768px) - Crisp vertical cards with min-h-[44px] buttons & zero scroll reset */}
           <div className="md:hidden space-y-3">
             {filteredList.map(({ profile: umkm, effectiveStatus, daysInfo, isTargetAdmin }, idx) => {
               const isLocked = effectiveStatus === 'locked';
@@ -1004,25 +1068,19 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               return (
                 <div
                   key={umkm.uid}
-                  className={`bg-white rounded-2xl border p-4 shadow-2xs space-y-3 ${
-                    isPending
-                      ? 'border-amber-300 bg-amber-50/20'
-                      : isLocked
-                      ? 'border-rose-200'
-                      : 'border-slate-200/90'
-                  }`}
+                  className="bg-white rounded-2xl border border-slate-200/70 p-4 shadow-sm space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-50 text-[#087443] border border-emerald-100">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 tabular-nums">
                           #{idx + 1}
                         </span>
-                        <h3 className="text-sm font-black text-slate-900 truncate">
+                        <h3 className="text-sm font-bold text-slate-900 truncate">
                           {umkm.businessName || 'Usaha Tanpa Nama'}
                         </h3>
                       </div>
-                      <p className="text-xs font-semibold text-slate-600 mt-1">
+                      <p className="text-xs font-medium text-slate-500 mt-1">
                         Pemilik: {umkm.ownerName || '-'}
                       </p>
                     </div>
@@ -1031,7 +1089,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                  <div className="space-y-1.5 text-xs text-slate-600 bg-slate-50/80 rounded-xl p-3 border border-slate-200/60">
                     <div className="flex items-center gap-2">
                       <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span className="truncate font-medium">{umkm.email || '-'}</span>
@@ -1039,16 +1097,18 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                     <div className="flex items-center gap-2">
                       <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                       <span>
-                        Daftar: {formatDateOnlyID(umkm.registeredAt || umkm.createdAt)} • Expired:{' '}
-                        <b>{isTargetAdmin ? 'Unlimited' : formatDateOnlyID(umkm.expiredAt)}</b>
+                        Daftar: {formatDateOnlyID(umkm.registeredAt || umkm.createdAt)} • Exp:{' '}
+                        <b className="text-slate-800">
+                          {isTargetAdmin ? 'Unlimited' : formatDateOnlyID(umkm.expiredAt)}
+                        </b>
                       </span>
                     </div>
                     {!isTargetAdmin && (
                       <div className="flex items-center gap-2">
                         <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span>
-                          Sisa Masa Aktif:{' '}
-                          <b className={daysInfo.isExpired ? 'text-rose-600' : 'text-[#087443]'}>
+                          Sisa Aktif:{' '}
+                          <b className={daysInfo.isExpired ? 'text-rose-600' : 'text-[#059669]'}>
                             {daysInfo.isExpired
                               ? `Habis (${daysInfo.overdueDays} hari lalu)`
                               : `${daysInfo.remainingDays} hari tersisa`}
@@ -1057,105 +1117,54 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                       </div>
                     )}
                     {isPending && (
-                      <div className="pt-1 border-t border-amber-200/70 text-[11px] text-amber-900 font-semibold">
-                        Paket diajukan: +{umkm.tokenPackage || '90'} Hari • Ref:{' '}
-                        {umkm.paymentReference || '(Gambar saja)'}
+                      <div className="pt-1 border-t border-slate-200/80 text-[11px] text-amber-700 font-semibold">
+                        Paket: +{umkm.tokenPackage || '90'} Hari • Ref:{' '}
+                        {umkm.paymentReference || '(Lampiran gambar)'}
                       </div>
                     )}
                   </div>
 
-                  {/* Mobile Card Actions (all min-h-[44px]) */}
-                  <div className="grid grid-cols-1 gap-2">
-                    {!isTargetAdmin && (
+                  {/* Mobile Card Actions (min-h-[44px]) */}
+                  <div className="flex items-center gap-2 pt-0.5">
+                    {!isTargetAdmin ? (
                       <button
                         type="button"
                         onClick={() => handleOpenVerifyModal(umkm)}
-                        className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                        className={`flex-1 min-h-[44px] px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                           isPending
-                            ? 'bg-[#f47b20] hover:bg-[#e06912] text-white shadow-sm'
-                            : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200'
+                            ? 'bg-[#059669] hover:bg-emerald-700 text-white shadow-xs'
+                            : 'bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200/80'
                         }`}
                       >
-                        <FileImage className="w-4 h-4 shrink-0" />
-                        <span>
-                          {isPending
-                            ? 'Cek Bukti & Verifikasi Akun'
-                            : 'Verifikasi / Perpanjang Token'}
-                        </span>
+                        <SlidersHorizontal className="w-4 h-4 shrink-0" />
+                        <span>{isPending ? 'Verifikasi & Kelola' : 'Kelola'}</span>
                       </button>
-                    )}
-
-                    {!isTargetAdmin && !isLocked && (
-                      <button
-                        type="button"
-                        disabled={anyRowBusy}
-                        onClick={() => handleLockAndSendTokenEmail(umkm)}
-                        className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {isLockSendBusy ? (
-                          <>
-                            <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-                            <span>Mengunci &amp; Mengirim Email...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Lock className="w-4 h-4 shrink-0" />
-                            <span>Kunci Akun &amp; Kirim Link Token</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-
-                    {!isTargetAdmin && isLocked && (
-                      <button
-                        type="button"
-                        disabled={anyRowBusy}
-                        onClick={() => handleManualUnlock(umkm)}
-                        className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {isUnlockBusy ? (
-                          <>
-                            <RefreshCw className="w-4 h-4 animate-spin shrink-0" />
-                            <span>Membuka Kunci...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Unlock className="w-4 h-4 shrink-0" />
-                            <span>Buka Kunci Akun</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        disabled={anyRowBusy}
-                        onClick={() => handleResendTokenEmail(umkm)}
-                        className="min-h-[44px] px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        {isResendBusy ? (
-                          <>
-                            <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
-                            <span>Mengirim...</span>
-                          </>
-                        ) : (
-                          <>
-                            <Send className="w-3.5 h-3.5 shrink-0" />
-                            <span>Kirim Ulang Link Token</span>
-                          </>
-                        )}
-                      </button>
-
+                    ) : (
                       <button
                         type="button"
                         onClick={() => handleOpenDetail(umkm)}
-                        className="min-h-[44px] px-3 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d7f1e3] text-[#087443] border border-[#cbeedc] text-xs font-extrabold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                       >
-                        <Eye className="w-3.5 h-3.5 shrink-0" />
+                        <Eye className="w-4 h-4 shrink-0" />
                         <span>Lihat Detail</span>
                       </button>
-                    </div>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={anyRowBusy}
+                      data-dropdown-trigger="true"
+                      onClick={(e) => handleToggleRowMenu(e, umkm.uid)}
+                      aria-label={`Menu aksi untuk ${umkm.businessName}`}
+                      aria-expanded={openMenu?.uid === umkm.uid}
+                      className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-600 flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+                    >
+                      {isLockSendBusy || isResendBusy || isUnlockBusy ? (
+                        <RefreshCw className="w-4 h-4 animate-spin text-[#059669]" />
+                      ) : (
+                        <MoreVertical className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
                 </div>
               );
@@ -1163,22 +1172,21 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
           </div>
 
           {/* Desktop Table View (>=768px) */}
-          <div className="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div className="hidden md:block bg-white rounded-2xl border border-slate-200/70 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                  <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-3.5 px-4 w-12">No</th>
                     <th className="py-3.5 px-4">Nama Usaha &amp; Pemilik</th>
                     <th className="py-3.5 px-4">Email Akun</th>
                     <th className="py-3.5 px-4">Status &amp; Sisa Aktif</th>
                     <th className="py-3.5 px-4">Daftar / Expired</th>
-                    <th className="py-3.5 px-4 text-right">Aksi Manajemen &amp; EmailJS Token</th>
+                    <th className="py-3.5 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
                   {filteredList.map(({ profile: umkm, effectiveStatus, daysInfo, isTargetAdmin }, idx) => {
-                    const isLocked = effectiveStatus === 'locked';
                     const isPending = effectiveStatus === 'pending_verification';
                     const isLockSendBusy =
                       busyAction?.uid === umkm.uid && busyAction?.type === 'lock_and_send';
@@ -1193,33 +1201,33 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                         key={umkm.uid}
                         className={`transition-colors ${
                           isPending
-                            ? 'bg-amber-50/40 hover:bg-amber-50/70'
-                            : 'hover:bg-emerald-50/30'
+                            ? 'bg-amber-50/30 hover:bg-amber-50/50'
+                            : 'hover:bg-slate-50/80'
                         }`}
                       >
-                        <td className="py-3.5 px-4 font-bold text-slate-400 tabular-nums align-top">
+                        <td className="py-3.5 px-4 font-semibold text-slate-400 tabular-nums align-middle">
                           {idx + 1}
                         </td>
-                        <td className="py-3.5 px-4 align-top">
-                          <span className="font-extrabold text-slate-900 block">
+                        <td className="py-3.5 px-4 align-middle">
+                          <span className="font-bold text-slate-900 block">
                             {umkm.businessName || 'Usaha Tanpa Nama'}
                           </span>
-                          <span className="text-[11px] font-semibold text-slate-600 block">
+                          <span className="text-[11px] font-medium text-slate-500 block">
                             {umkm.ownerName || '-'}
                           </span>
                           <span className="block text-[10px] font-mono text-slate-400 mt-0.5">
                             UID: {umkm.uid}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-slate-700 font-medium align-top">
+                        <td className="py-3.5 px-4 text-slate-700 font-medium align-middle">
                           <span className="break-all block">{umkm.email || '-'}</span>
                           {isPending && umkm.paymentReference && (
-                            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-mono font-bold">
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/70 text-[10px] font-mono font-semibold">
                               Ref: {umkm.paymentReference}
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 align-top space-y-1">
+                        <td className="py-3.5 px-4 align-middle space-y-1">
                           <div>
                             {renderStatusBadge(
                               effectiveStatus,
@@ -1229,8 +1237,8 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                           </div>
                           {!isTargetAdmin && (
                             <span
-                              className={`block text-[11px] font-bold ${
-                                daysInfo.isExpired ? 'text-rose-600' : 'text-slate-600'
+                              className={`block text-[11px] font-semibold tabular-nums ${
+                                daysInfo.isExpired ? 'text-rose-600' : 'text-slate-500'
                               }`}
                             >
                               {daysInfo.isExpired
@@ -1239,7 +1247,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap align-top">
+                        <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap align-middle">
                           <span className="block text-[11px]">
                             Daftar: {formatDateOnlyID(umkm.registeredAt || umkm.createdAt)}
                           </span>
@@ -1247,91 +1255,46 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                             Exp: {isTargetAdmin ? 'Unlimited' : formatDateOnlyID(umkm.expiredAt)}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right align-top">
-                          <div className="flex flex-wrap items-center justify-end gap-1.5">
-                            {!isTargetAdmin && (
+                        <td className="py-3.5 px-4 text-right align-middle">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {!isTargetAdmin ? (
                               <button
                                 type="button"
                                 onClick={() => handleOpenVerifyModal(umkm)}
-                                className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
+                                className={`min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                                   isPending
-                                    ? 'bg-[#f47b20] hover:bg-[#e06912] text-white shadow-xs'
-                                    : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200'
+                                    ? 'bg-[#059669] hover:bg-emerald-700 text-white shadow-xs'
+                                    : 'bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200/80'
                                 }`}
                               >
-                                <FileImage className="w-3.5 h-3.5" />
-                                <span>{isPending ? 'Verifikasi & Aktifkan' : 'Token'}</span>
+                                <SlidersHorizontal className="w-3.5 h-3.5" />
+                                <span>Kelola</span>
                               </button>
-                            )}
-
-                            {!isTargetAdmin && !isLocked && (
+                            ) : (
                               <button
                                 type="button"
-                                disabled={anyRowBusy}
-                                onClick={() => handleLockAndSendTokenEmail(umkm)}
-                                className="min-h-[44px] px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                                onClick={() => handleOpenDetail(umkm)}
+                                className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                               >
-                                {isLockSendBusy ? (
-                                  <>
-                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                    <span>Mengunci...</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Lock className="w-3.5 h-3.5" />
-                                    <span>Kunci Akun &amp; Kirim Link Token</span>
-                                  </>
-                                )}
-                              </button>
-                            )}
-
-                            {!isTargetAdmin && isLocked && (
-                              <button
-                                type="button"
-                                disabled={anyRowBusy}
-                                onClick={() => handleManualUnlock(umkm)}
-                                className="min-h-[44px] px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#087443] border border-emerald-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
-                              >
-                                {isUnlockBusy ? (
-                                  <>
-                                    <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                    <span>Membuka...</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Unlock className="w-3.5 h-3.5" />
-                                    <span>Buka Kunci</span>
-                                  </>
-                                )}
+                                <Eye className="w-3.5 h-3.5" />
+                                <span>Kelola</span>
                               </button>
                             )}
 
                             <button
                               type="button"
                               disabled={anyRowBusy}
-                              onClick={() => handleResendTokenEmail(umkm)}
-                              className="min-h-[44px] px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50"
+                              data-dropdown-trigger="true"
+                              onClick={(e) => handleToggleRowMenu(e, umkm.uid)}
+                              aria-label={`Menu aksi untuk ${umkm.businessName}`}
+                              aria-expanded={openMenu?.uid === umkm.uid}
+                              className="min-h-[44px] min-w-[44px] rounded-xl bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-600 inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
                             >
-                              {isResendBusy ? (
-                                <>
-                                  <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                                  <span>Mengirim...</span>
-                                </>
+                              {isLockSendBusy || isResendBusy || isUnlockBusy ? (
+                                <RefreshCw className="w-4 h-4 animate-spin text-[#059669]" />
                               ) : (
-                                <>
-                                  <Send className="w-3.5 h-3.5" />
-                                  <span>Kirim Ulang Link Token</span>
-                                </>
+                                <MoreVertical className="w-4 h-4" />
                               )}
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleOpenDetail(umkm)}
-                              className="min-h-[44px] px-3 py-2 rounded-xl bg-[#e9f8f0] hover:bg-[#d6f0e2] text-[#087443] border border-[#cbeedc] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                              <span>Detail</span>
                             </button>
                           </div>
                         </td>
@@ -1345,7 +1308,89 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         </>
       )}
 
-      {/* Payment Verification & Extension Modal */}
+      {/* Floating Three-Dots Action Dropdown (Rendered in viewport coordinates to prevent clipping) */}
+      {openMenu && activeMenuEntry && (
+        <div
+          ref={menuRef}
+          role="menu"
+          style={{
+            position: 'fixed',
+            right: `${openMenu.right}px`,
+            ...(openMenu.openUp
+              ? { bottom: `${window.innerHeight - openMenu.top}px` }
+              : { top: `${openMenu.top}px` })
+          }}
+          className="z-50 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-1.5 text-xs text-slate-700"
+        >
+          <div className="px-3.5 py-2 border-b border-slate-100">
+            <p className="font-bold text-slate-900 truncate">
+              {activeMenuEntry.profile.businessName || 'Akun UMKM'}
+            </p>
+            <p className="text-[11px] text-slate-400 truncate">{activeMenuEntry.profile.email}</p>
+          </div>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => handleOpenDetail(activeMenuEntry.profile)}
+            className="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer transition-colors"
+          >
+            <Eye className="w-4 h-4 text-slate-500 shrink-0" />
+            <span>Lihat Detail &amp; Statistik</span>
+          </button>
+
+          {!activeMenuEntry.isTargetAdmin && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => handleOpenVerifyModal(activeMenuEntry.profile)}
+              className="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-emerald-50/70 flex items-center gap-2.5 font-semibold text-[#059669] cursor-pointer transition-colors"
+            >
+              <FileImage className="w-4 h-4 shrink-0" />
+              <span>
+                {activeMenuEntry.effectiveStatus === 'pending_verification'
+                  ? 'Verifikasi Bukti & Aktifkan'
+                  : 'Perpanjang / Kelola Token'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => handleResendTokenEmail(activeMenuEntry.profile)}
+            className="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-slate-50 flex items-center gap-2.5 font-semibold text-slate-700 cursor-pointer transition-colors"
+          >
+            <Send className="w-4 h-4 text-blue-600 shrink-0" />
+            <span>Kirim Ulang Link Token</span>
+          </button>
+
+          {!activeMenuEntry.isTargetAdmin &&
+            (activeMenuEntry.effectiveStatus === 'locked' ? (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => handleManualUnlock(activeMenuEntry.profile)}
+                className="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-emerald-50/70 flex items-center gap-2.5 font-semibold text-[#059669] cursor-pointer transition-colors"
+              >
+                <Unlock className="w-4 h-4 shrink-0" />
+                <span>Buka Kunci Akun</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => handleLockAndSendTokenEmail(activeMenuEntry.profile)}
+                className="w-full min-h-[44px] px-3.5 py-2.5 text-left hover:bg-rose-50/70 flex items-center gap-2.5 font-semibold text-rose-600 cursor-pointer transition-colors"
+              >
+                <Lock className="w-4 h-4 shrink-0" />
+                <span>Kunci Akun &amp; Kirim Link Token</span>
+              </button>
+            ))}
+        </div>
+      )}
+
+      {/* Kelola / Payment Verification & Extension Modal */}
       {verifyTarget && (
         <div
           className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
@@ -1354,10 +1399,10 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
           aria-labelledby="verify-token-title"
         >
           <div className="bg-white w-full max-w-xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
-            <div className="px-5 py-4 sm:px-6 border-b border-slate-200 flex items-center justify-between gap-3 bg-[#f7faf8]">
+            <div className="px-5 py-4 sm:px-6 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
               <div className="min-w-0">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#f47b20] block">
-                  Verifikasi Pembayaran &amp; Aktivasi Token
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#059669] block">
+                  Kelola Akun &amp; Verifikasi Token
                 </span>
                 <h2 id="verify-token-title" className="text-base sm:text-lg font-black text-slate-900 truncate">
                   {verifyTarget.businessName || 'Akun UMKM'}
@@ -1366,7 +1411,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               <button
                 type="button"
                 onClick={() => setVerifyTarget(null)}
-                aria-label="Tutup modal verifikasi"
+                aria-label="Tutup modal kelola"
                 className="min-h-[44px] min-w-[44px] rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
@@ -1374,7 +1419,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-200/80">
                 <div>
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">Pemilik &amp; Email</span>
                   <span className="font-bold text-slate-800 block">{verifyTarget.ownerName || '-'}</span>
@@ -1391,17 +1436,52 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                 </div>
               </div>
 
+              {/* Quick Lock / Unlock / Resend Actions */}
+              <div className="flex flex-wrap gap-2">
+                {verifyTarget.subscriptionStatus === 'locked' ? (
+                  <button
+                    type="button"
+                    disabled={busyAction?.uid === verifyTarget.uid}
+                    onClick={() => handleManualUnlock(verifyTarget)}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#059669] border border-emerald-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Unlock className="w-4 h-4" />
+                    <span>Buka Kunci Akun</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={busyAction?.uid === verifyTarget.uid}
+                    onClick={() => handleLockAndSendTokenEmail(verifyTarget)}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Lock className="w-4 h-4" />
+                    <span>Kunci Akun &amp; Kirim Link Token</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  disabled={busyAction?.uid === verifyTarget.uid}
+                  onClick={() => handleResendTokenEmail(verifyTarget)}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Send className="w-4 h-4 text-blue-600" />
+                  <span>Kirim Ulang Link Token</span>
+                </button>
+              </div>
+
               {/* Submitted Proof Preview */}
-              <div className="bg-amber-50/60 border border-amber-200 rounded-2xl p-4 space-y-3">
-                <h3 className="font-extrabold text-slate-900 flex items-center gap-2">
-                  <FileImage className="w-4 h-4 text-[#f47b20]" />
+              <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3">
+                <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                  <FileImage className="w-4 h-4 text-[#059669]" />
                   Bukti Pembayaran dari User
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
                     <span className="text-slate-500 block">Paket Dipilih User:</span>
-                    <span className="font-extrabold text-slate-900">
+                    <span className="font-bold text-slate-900">
                       {verifyTarget.tokenPackage ? `+${verifyTarget.tokenPackage} Hari` : 'Belum dipilih'}
                     </span>
                   </div>
@@ -1432,11 +1512,11 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                     <img
                       src={verifyTarget.paymentProofImage}
                       alt="Bukti pembayaran user"
-                      className="w-full max-h-72 object-contain rounded-xl border border-amber-200 bg-white p-1"
+                      className="w-full max-h-72 object-contain rounded-xl border border-slate-200 bg-white p-1"
                     />
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-white border border-amber-200 text-slate-500 italic">
+                  <div className="p-3 rounded-xl bg-white border border-slate-200 text-slate-500 italic">
                     Tidak ada lampiran gambar bukti pembayaran (user hanya mengirim referensi atau diperpanjang langsung oleh Admin).
                   </div>
                 )}
@@ -1444,7 +1524,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
               {/* Select Additional Active Duration */}
               <div className="space-y-2.5">
-                <label className="font-extrabold text-slate-900 block">
+                <label className="font-bold text-slate-900 block">
                   Pilih Tambahan Masa Aktif (Dihitung dari Hari Ini):
                 </label>
                 <div className="grid grid-cols-3 gap-2.5">
@@ -1455,13 +1535,13 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                         key={days}
                         type="button"
                         onClick={() => setVerifyDays(days)}
-                        className={`min-h-[44px] px-3 py-3 rounded-2xl border-2 text-center font-extrabold transition-all cursor-pointer ${
+                        className={`min-h-[44px] px-3 py-3 rounded-2xl border-2 text-center font-bold transition-all cursor-pointer ${
                           selected
-                            ? 'border-[#087443] bg-[#e9f8f0] text-[#087443]'
+                            ? 'border-[#059669] bg-emerald-50 text-[#059669]'
                             : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
                         }`}
                       >
-                        <span className="block text-sm font-black">+{days} Hari</span>
+                        <span className="block text-sm font-black tabular-nums">+{days} Hari</span>
                         <span className="block text-[10px] font-semibold opacity-80">
                           {days === 30 ? '1 Bulan' : days === 90 ? '3 Bulan' : '1 Tahun'}
                         </span>
@@ -1469,9 +1549,9 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-slate-600 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+                <p className="text-[11px] text-slate-600 bg-emerald-50/70 border border-emerald-100 rounded-xl px-3 py-2">
                   Masa aktif baru akan berlaku hingga:{' '}
-                  <b className="text-[#087443]">
+                  <b className="text-[#059669]">
                     {formatDateOnlyID(addDaysToIso(new Date(), verifyDays))}
                   </b>{' '}
                   dan email konfirmasi aktivasi akan dikirim otomatis ke <b>{verifyTarget.email}</b>.
@@ -1497,7 +1577,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                 type="button"
                 disabled={isVerifying}
                 onClick={handleConfirmVerifyAndActivate}
-                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {isVerifying ? (
                   <>
@@ -1526,9 +1606,9 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
         >
           <div className="bg-white w-full max-w-3xl max-h-[90vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="px-5 py-4 sm:px-6 border-b border-slate-200 flex items-center justify-between gap-3 bg-[#f7faf8]">
+            <div className="px-5 py-4 sm:px-6 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
               <div className="min-w-0">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#087443] block">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#059669] block">
                   Detail Tenant UMKM (Mode Read-Only)
                 </span>
                 <h2 id="umkm-detail-title" className="text-base sm:text-lg font-black text-slate-900 truncate">
@@ -1562,7 +1642,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                   <span className="font-bold text-slate-800 block">
                     {formatDateOnlyID(selectedUMKM.registeredAt || selectedUMKM.createdAt)}
                   </span>
-                  <span className="text-[11px] text-[#087443] font-bold">
+                  <span className="text-[11px] text-[#059669] font-bold">
                     Exp: {formatDateOnlyID(selectedUMKM.expiredAt)}
                   </span>
                 </div>
@@ -1570,7 +1650,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
               {isLoadingDetail ? (
                 <div className="py-10 text-center space-y-2">
-                  <RefreshCw className="w-6 h-6 text-[#087443] animate-spin mx-auto" />
+                  <RefreshCw className="w-6 h-6 text-[#059669] animate-spin mx-auto" />
                   <p className="text-xs font-semibold text-slate-500">
                     Mengambil profil usaha &amp; statistik operasional...
                   </p>
@@ -1583,12 +1663,12 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                 <>
                   {/* Operational Stats */}
                   <div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                       Ringkasan Aktivitas Operasional
                     </h3>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#087443]">
+                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#059669]">
                           <Package className="w-3.5 h-3.5" /> Produk
                         </div>
                         <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
@@ -1596,8 +1676,8 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                         </p>
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-100">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-800">
+                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600">
                           <Wheat className="w-3.5 h-3.5" /> Bahan Baku
                         </div>
                         <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
@@ -1610,8 +1690,8 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                         )}
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-blue-50/60 border border-blue-100">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-800">
+                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-600">
                           <Factory className="w-3.5 h-3.5" /> Batch Produksi
                         </div>
                         <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
@@ -1624,21 +1704,21 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
                         )}
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 col-span-2 sm:col-span-2">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#087443]">
+                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs col-span-2 sm:col-span-2">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#059669]">
                           <BadgePercent className="w-3.5 h-3.5" /> Penjualan &amp; Omzet ({detailSummary.salesCount} transaksi)
                         </div>
                         <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
-                          {rupiah(detailSummary.totalRevenue)}
+                          Rp {formatThousandID(detailSummary.totalRevenue)}
                         </p>
                         <span className="text-[10px] text-slate-500">
-                          Lunas: {rupiah(detailSummary.paidRevenue)}
+                          Lunas: Rp {formatThousandID(detailSummary.paidRevenue)}
                           {detailSummary.lastSaleDate ? ` • Terakhir: ${detailSummary.lastSaleDate}` : ''}
                         </span>
                       </div>
 
-                      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+                      <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
                           <FileSpreadsheet className="w-3.5 h-3.5" /> Audit SJPH
                         </div>
                         <p className="text-xl font-black text-slate-900 mt-1 tabular-nums">
@@ -1650,7 +1730,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
                   {/* Legal & Company Profile */}
                   <div>
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                       Profil Legalitas &amp; Sertifikasi Halal UMKM
                     </h3>
                     {detailSummary.companyProfile ? (
@@ -1677,7 +1757,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
 
                         <div className="p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="flex items-start gap-2">
-                            <FileCheck2 className="w-4 h-4 text-[#087443] shrink-0 mt-0.5" />
+                            <FileCheck2 className="w-4 h-4 text-[#059669] shrink-0 mt-0.5" />
                             <div>
                               <span className="text-[10px] font-bold uppercase text-slate-400 block">
                                 Sertifikat Halal BPJPH
@@ -1751,7 +1831,7 @@ export const SuperAdminView: React.FC<SuperAdminViewProps> = ({
               <button
                 type="button"
                 onClick={handleCloseDetail}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white text-xs font-bold cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-xl bg-[#059669] hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
               >
                 Tutup
               </button>

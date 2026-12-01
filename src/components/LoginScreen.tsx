@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -19,7 +19,9 @@ import {
   KeyRound,
   CheckCircle2,
   ArrowLeft,
-  ArrowDown
+  ArrowDown,
+  Menu,
+  X
 } from 'lucide-react';
 import {
   loginWithEmail,
@@ -79,6 +81,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
   const [error, setError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   const shouldReduceMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll();
@@ -96,12 +112,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
   const heroCopyY = useTransform(
     heroScrollProgress,
     [0, 1],
-    shouldReduceMotion ? [0, 0] : [0, 36]
+    shouldReduceMotion || !isDesktop ? [0, 0] : [0, 36]
   );
   const heroCopyOpacity = useTransform(
     heroScrollProgress,
     [0, 0.85],
-    shouldReduceMotion ? [1, 1] : [1, 0.35]
+    shouldReduceMotion || !isDesktop ? [1, 1] : [1, 0.35]
   );
 
   const switchMode = (nextMode: 'login' | 'register' | 'reset') => {
@@ -114,6 +130,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
   };
 
   const handleJumpToAuth = (targetMode: 'login' | 'register') => {
+    setIsMobileMenuOpen(false);
     switchMode(targetMode);
     const portal = document.getElementById('auth-portal');
     if (portal) {
@@ -218,19 +235,19 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#053522] selection:bg-[#087443] selection:text-white">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#053522] selection:bg-[#087443] selection:text-white">
       {/* STICKY 3-ZONE TOP BAR WITH SCROLL PROGRESS */}
-      <header className="sticky top-0 z-50 bg-[#053522]/90 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <header className="sticky top-0 z-50 bg-[#053522]/92 backdrop-blur-md border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Clean Brand Lockup */}
           <a
             href="#top"
-            className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0"
+            className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 min-h-[44px] inline-flex items-center"
           >
             MinSora
           </a>
 
-          {/* Zone 2: Single-line Anchor Navigation */}
+          {/* Zone 2: Single-line Anchor Navigation (Desktop) */}
           <nav
             aria-label="Navigasi Pengenalan MinSora"
             className="hidden md:flex items-center gap-7 text-xs font-semibold text-emerald-100/80"
@@ -261,17 +278,50 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
             </a>
           </nav>
 
-          {/* Zone 3: Single Primary Action */}
-          <div className="shrink-0">
+          {/* Zone 3: Single Primary Action + Mobile Menu Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => handleJumpToAuth(mode === 'register' ? 'login' : 'register')}
-              className="min-h-[44px] px-4 py-2 rounded-lg bg-[#f47b20] hover:bg-[#df6b13] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[44px] px-3.5 sm:px-4 py-2 rounded-lg bg-[#f47b20] hover:bg-[#df6b13] text-white text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {mode === 'register' ? 'Masuk Akun' : 'Mulai Usaha'}
             </button>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+              className="md:hidden min-h-[44px] min-w-[44px] rounded-lg border border-white/15 bg-white/10 text-white flex items-center justify-center cursor-pointer hover:bg-white/15 transition-colors"
+            >
+              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Section Drawer */}
+        {isMobileMenuOpen && (
+          <nav
+            aria-label="Menu Navigasi Mobile"
+            className="md:hidden border-t border-white/10 bg-[#042b1b]/98 px-4 py-2.5 grid grid-cols-2 gap-1.5"
+          >
+            {[
+              { href: '#alur-kerja', label: 'Alur Kerja' },
+              { href: '#fitur', label: 'Modul ERP' },
+              { href: '#keamanan', label: 'Keamanan Data' },
+              { href: '#pajak', label: 'Pajak UMKM' }
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="min-h-[44px] px-3 rounded-lg text-sm font-semibold text-emerald-100 hover:text-white hover:bg-white/10 flex items-center transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        )}
 
         {/* Continuous Scroll Progress Hairline */}
         <motion.div
@@ -285,7 +335,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
       <section
         id="top"
         ref={heroRef}
-        className="relative overflow-hidden bg-[#053522]"
+        className="relative overflow-hidden bg-[#053522] scroll-mt-16"
       >
         {/* Vanta.js NET WebGL Background (Emerald/Teal, reduced density on mobile) */}
         <VantaHeroBackground className="absolute inset-0 z-0" />
@@ -295,21 +345,21 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
           className="absolute inset-0 z-0 pointer-events-none bg-linear-to-tr from-[#032618]/80 via-[#053522]/45 to-[#c96416]/15"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 lg:py-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Column: Editorial Value Proposition */}
             <motion.div
               style={{ y: heroCopyY, opacity: heroCopyOpacity }}
-              className="lg:col-span-6 text-white space-y-6 order-2 lg:order-1"
+              className="lg:col-span-6 text-white space-y-5 sm:space-y-6 order-2 lg:order-1"
             >
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f9a664]">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#f9a664]">
                 SISTEM MANAJEMEN UMKM · MULTI-TENANT CLOUD
               </p>
 
               <h1
-                className="font-extrabold tracking-tight leading-[1.08] text-white"
+                className="font-extrabold tracking-tight leading-[1.1] text-white"
                 style={{
-                  fontSize: 'clamp(2.25rem, 4vw, 3.6rem)',
+                  fontSize: 'clamp(1.85rem, 4vw, 3.6rem)',
                   textWrap: 'balance'
                 }}
               >
@@ -320,42 +370,42 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                 usaha Anda.
               </h1>
 
-              <p className="text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-xl">
+              <p className="text-sm sm:text-lg text-emerald-100/90 leading-relaxed max-w-xl">
                 Catat stok bahan baku, jalankan batch produksi beserta cetak label 10×15 cm, hitung HPP akurat, buat invoice penjualan, hingga rekap pajak PP 20/2026 dalam satu ruang kerja cloud terisolasi.
               </p>
 
               {/* Hairline Operational Highlights */}
-              <div className="pt-4 border-t border-white/15 grid grid-cols-3 gap-4 sm:gap-6 max-w-xl">
-                <div>
-                  <p className="font-mono-erp text-lg sm:text-xl font-extrabold text-white">
+              <div className="pt-4 border-t border-white/15 grid grid-cols-3 gap-3 sm:gap-6 max-w-xl">
+                <div className="min-w-0">
+                  <p className="font-mono-erp text-sm sm:text-xl font-extrabold text-white truncate">
                     10×15 cm
                   </p>
-                  <p className="text-xs text-emerald-100/75 mt-1">
+                  <p className="text-[11px] sm:text-xs text-emerald-100/75 mt-1 leading-snug">
                     Label produksi siap cetak
                   </p>
                 </div>
-                <div>
-                  <p className="font-mono-erp text-lg sm:text-xl font-extrabold text-white">
+                <div className="min-w-0">
+                  <p className="font-mono-erp text-sm sm:text-xl font-extrabold text-white truncate">
                     PP 20/2026
                   </p>
-                  <p className="text-xs text-emerald-100/75 mt-1">
+                  <p className="text-[11px] sm:text-xs text-emerald-100/75 mt-1 leading-snug">
                     Rekap PPh Final 0,5%
                   </p>
                 </div>
-                <div>
-                  <p className="font-mono-erp text-lg sm:text-xl font-extrabold text-white">
+                <div className="min-w-0">
+                  <p className="font-mono-erp text-sm sm:text-xl font-extrabold text-white truncate">
                     Terisolasi
                   </p>
-                  <p className="text-xs text-emerald-100/75 mt-1">
+                  <p className="text-[11px] sm:text-xs text-emerald-100/75 mt-1 leading-snug">
                     Data terpisah per usaha
                   </p>
                 </div>
               </div>
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <a
                   href="#alur-kerja"
-                  className="inline-flex items-center gap-2 text-xs font-bold text-emerald-100 hover:text-white transition-colors"
+                  className="min-h-[44px] inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-100 hover:text-white transition-colors"
                 >
                   <span>Gulir untuk jelajahi alur kerja MinSora</span>
                   <ArrowDown className="w-4 h-4 text-[#f47b20]" />
@@ -366,13 +416,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
             {/* Right Column: Zero-Latency Auth Portal */}
             <div
               id="auth-portal"
-              className="lg:col-span-6 flex justify-center lg:justify-end order-1 lg:order-2"
+              className="lg:col-span-6 flex flex-col items-center lg:items-end order-1 lg:order-2 scroll-mt-20"
             >
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="w-full max-w-[440px] bg-white rounded-2xl sm:rounded-[26px] p-6 sm:p-8 shadow-[0_28px_70px_rgba(0,0,0,0.38)] text-center relative border border-white/25"
+                className="w-full max-w-[440px] bg-white rounded-2xl sm:rounded-[26px] p-5 sm:p-8 shadow-[0_28px_70px_rgba(0,0,0,0.38)] text-center relative border border-white/25"
               >
                 {/* Logo / Badge */}
                 <div className="flex justify-center mb-3.5">
