@@ -238,7 +238,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
     <div className="min-h-screen w-full overflow-x-clip bg-[#053522] selection:bg-[#087443] selection:text-white">
       {/* STICKY 3-ZONE TOP BAR WITH SCROLL PROGRESS */}
       <header className="sticky top-0 z-50 bg-[#053522]/92 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-[72px] flex items-center justify-between gap-4 sm:gap-8">
+        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 h-14 sm:h-[72px] flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Clean Brand Lockup */}
           <a
             href="#top"
@@ -250,7 +250,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
           {/* Zone 2: Single-line Anchor Navigation (Desktop) */}
           <nav
             aria-label="Navigasi Pengenalan MinSora"
-            className="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-semibold text-emerald-100/85"
+            className="hidden md:flex items-center gap-7 lg:gap-10 text-sm lg:text-[15px] font-semibold text-emerald-100/85"
           >
             <a
               href="#alur-kerja"
@@ -335,7 +335,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
       <section
         id="top"
         ref={heroRef}
-        className="relative overflow-hidden bg-[#053522] scroll-mt-16"
+        className="relative overflow-hidden bg-[#053522] scroll-mt-16 lg:min-h-[calc(100vh-72px)] lg:flex lg:items-center"
       >
         {/* Vanta.js NET WebGL Background (Emerald/Teal, reduced density on mobile) */}
         <VantaHeroBackground className="absolute inset-0 z-0" />
@@ -345,12 +345,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
           className="absolute inset-0 z-0 pointer-events-none bg-linear-to-tr from-[#032618]/80 via-[#053522]/45 to-[#c96416]/15"
         />
 
-        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-14 lg:py-20">
+        <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-6 sm:py-12 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Column: Editorial Value Proposition */}
             <motion.div
               style={{ y: heroCopyY, opacity: heroCopyOpacity }}
-              className="lg:col-span-6 text-white space-y-5 sm:space-y-6 order-2 lg:order-1"
+              className="lg:col-span-7 text-white space-y-5 sm:space-y-6 order-2 lg:order-1"
             >
               <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em] text-[#f9a664]">
                 SISTEM MANAJEMEN UMKM · MULTI-TENANT CLOUD
@@ -416,13 +416,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
             {/* Right Column: Zero-Latency Auth Portal */}
             <div
               id="auth-portal"
-              className="lg:col-span-6 flex flex-col items-center lg:items-end order-1 lg:order-2 scroll-mt-20"
+              className="lg:col-span-5 flex flex-col items-center lg:items-end order-1 lg:order-2 scroll-mt-20"
             >
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="w-full max-w-[460px] lg:max-w-[490px] bg-white rounded-2xl sm:rounded-[26px] p-5 sm:p-8 shadow-[0_28px_70px_rgba(0,0,0,0.38)] text-center relative border border-white/25"
+                className="w-full max-w-[460px] lg:max-w-[500px] bg-white rounded-2xl sm:rounded-[26px] p-5 sm:p-8 shadow-[0_28px_70px_rgba(0,0,0,0.38)] text-center relative border border-white/25"
               >
                 {/* Logo / Badge */}
                 <div className="flex justify-center mb-3.5">

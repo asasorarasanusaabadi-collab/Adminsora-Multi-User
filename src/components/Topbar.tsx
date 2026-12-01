@@ -146,7 +146,7 @@ export const Topbar: React.FC<TopbarProps> = ({
       </div>
 
       {/* Middle: Desktop Global Search */}
-      <div ref={searchContainerRef} className="flex-1 max-w-md mx-4 hidden md:block relative">
+      <div ref={searchContainerRef} className="flex-1 max-w-lg mx-4 hidden md:block relative">
         <div className="relative">
           <input
             type="text"

@@ -1600,7 +1600,7 @@ function AppContent() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-6 xl:p-8 w-full">
           {currentPage === 'dashboard' && (
             <DashboardView
               products={products}

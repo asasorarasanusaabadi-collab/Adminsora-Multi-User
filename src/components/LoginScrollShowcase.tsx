@@ -494,7 +494,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       {/* SECTION 1: GSAP PINNED HORIZONTAL SCROLL (DESKTOP) + SWIPE CAROUSEL (MOBILE) */}
       <section
         id="alur-kerja"
-        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-20 lg:pt-24 pb-6 sm:pb-10 scroll-mt-16"
+        className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 pt-12 sm:pt-20 lg:pt-24 pb-6 sm:pb-10 scroll-mt-16"
       >
         <motion.div {...revealProps} className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087443]">
@@ -526,7 +526,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
         ref={pinWrapperRef}
         className="w-full overflow-x-clip pb-12 sm:pb-20"
       >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14">
           {/* Interactive Stage Switcher & Progress Bar */}
           <div className="mb-4 sm:mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div
@@ -591,7 +591,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
                 <article
                   key={step.id}
                   id={`workflow-step-${index}`}
-                  className={`w-[85vw] sm:w-[78vw] md:w-[760px] lg:w-[880px] shrink-0 snap-start md:snap-center rounded-2xl sm:rounded-3xl border transition-colors duration-300 overflow-hidden grid grid-cols-1 md:grid-cols-12 ${
+                  className={`w-[85vw] sm:w-[78vw] md:w-[760px] lg:w-[920px] xl:w-[1000px] shrink-0 snap-start md:snap-center rounded-2xl sm:rounded-3xl border transition-colors duration-300 overflow-hidden grid grid-cols-1 md:grid-cols-12 ${
                     isActive
                       ? 'bg-white border-[#087443]/35 shadow-[0_14px_34px_rgba(6,62,40,0.10)]'
                       : 'bg-white border-slate-200/90 shadow-xs'
@@ -664,7 +664,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       <section
         id="fitur"
         ref={bentoRef}
-        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
+        className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
           <motion.div {...revealProps} className="lg:col-span-7 max-w-2xl">
@@ -815,7 +815,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       {/* SECTION 3: KEAMANAN & ISOLASI DATA */}
       <section
         id="keamanan"
-        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
+        className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
       >
         <motion.div {...revealProps} className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-start">
           <div className="lg:col-span-4">
@@ -885,7 +885,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
 
       {/* SECTION 4: CLOSING CONVERSION & FOOTER */}
       <section id="pajak" className="bg-[#063E28] text-white scroll-mt-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-20">
+        <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-14 py-12 sm:py-16 lg:py-20">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-7 sm:gap-8 pb-10 sm:pb-12 border-b border-white/15">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f47b20]">
