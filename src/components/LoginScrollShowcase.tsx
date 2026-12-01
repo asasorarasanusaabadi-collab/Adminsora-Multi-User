@@ -494,7 +494,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       {/* SECTION 1: GSAP PINNED HORIZONTAL SCROLL (DESKTOP) + SWIPE CAROUSEL (MOBILE) */}
       <section
         id="alur-kerja"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-20 lg:pt-24 pb-6 sm:pb-10 scroll-mt-16"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-20 lg:pt-24 pb-6 sm:pb-10 scroll-mt-16"
       >
         <motion.div {...revealProps} className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087443]">
@@ -526,7 +526,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
         ref={pinWrapperRef}
         className="w-full overflow-x-clip pb-12 sm:pb-20"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           {/* Interactive Stage Switcher & Progress Bar */}
           <div className="mb-4 sm:mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div
@@ -664,7 +664,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       <section
         id="fitur"
         ref={bentoRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
           <motion.div {...revealProps} className="lg:col-span-7 max-w-2xl">
@@ -815,7 +815,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
       {/* SECTION 3: KEAMANAN & ISOLASI DATA */}
       <section
         id="keamanan"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
+        className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24 border-t border-slate-200/80 scroll-mt-16"
       >
         <motion.div {...revealProps} className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-start">
           <div className="lg:col-span-4">
@@ -885,7 +885,7 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
 
       {/* SECTION 4: CLOSING CONVERSION & FOOTER */}
       <section id="pajak" className="bg-[#063E28] text-white scroll-mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-20">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-7 sm:gap-8 pb-10 sm:pb-12 border-b border-white/15">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f47b20]">

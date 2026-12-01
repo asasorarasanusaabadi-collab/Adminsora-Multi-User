@@ -152,7 +152,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('dashboard')}
                 title="Dashboard Utama"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'dashboard'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -176,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('products')}
                 title="Daftar Produk"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'products' || currentPage === 'productImport'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -189,7 +189,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('ingredients')}
                 title="Daftar Bahan (Halal)"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer relative ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer relative ${
                   currentPage === 'ingredients' || currentPage === 'ingredientImport'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -224,7 +224,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('production')}
                 title="Produksi & Batch"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'production'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -237,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('purchases')}
                 title="Pembelian Bahan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'purchases'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -250,7 +250,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('hpp')}
                 title="Kalkulator HPP"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'hpp'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -273,7 +273,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('sales')}
                 title="Penjualan & Invoice"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'sales'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -286,7 +286,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('finance')}
                 title="Keuangan & Laba Rugi"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'finance'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -299,7 +299,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('tax')}
                 title="Pajak UMKM (PP 20/2026: PPh Final 0.5% Berlaku Selamanya)"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'tax'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -329,7 +329,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('reports')}
                 title="Audit Internal & Laporan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'reports'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -342,7 +342,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('alerts')}
                 title="Notifikasi Kepatuhan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'alerts'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -374,7 +374,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <button
                 onClick={() => handleNav('settings')}
                 title="Profil & Pengaturan"
-                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                   currentPage === 'settings'
                     ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
                     : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'
@@ -409,7 +409,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <button
                   onClick={() => handleNav('superAdmin')}
                   title="Admin Pusat — Pantau UMKM Terdaftar"
-                  className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-[13px] font-bold transition-all cursor-pointer ${
                     currentPage === 'superAdmin'
                       ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shadow-2xs'
                       : 'text-slate-300 hover:bg-slate-900 hover:text-white border border-transparent'

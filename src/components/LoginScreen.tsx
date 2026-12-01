@@ -238,11 +238,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
     <div className="min-h-screen w-full overflow-x-clip bg-[#053522] selection:bg-[#087443] selection:text-white">
       {/* STICKY 3-ZONE TOP BAR WITH SCROLL PROGRESS */}
       <header className="sticky top-0 z-50 bg-[#053522]/92 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-14 sm:h-[72px] flex items-center justify-between gap-4 sm:gap-8">
           {/* Zone 1: Clean Brand Lockup */}
           <a
             href="#top"
-            className="text-lg font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 min-h-[44px] inline-flex items-center"
+            className="text-lg sm:text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0 min-h-[44px] inline-flex items-center"
           >
             MinSora
           </a>
@@ -250,7 +250,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
           {/* Zone 2: Single-line Anchor Navigation (Desktop) */}
           <nav
             aria-label="Navigasi Pengenalan MinSora"
-            className="hidden md:flex items-center gap-7 text-xs font-semibold text-emerald-100/80"
+            className="hidden md:flex items-center gap-7 lg:gap-8 text-sm font-semibold text-emerald-100/85"
           >
             <a
               href="#alur-kerja"
@@ -345,7 +345,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
           className="absolute inset-0 z-0 pointer-events-none bg-linear-to-tr from-[#032618]/80 via-[#053522]/45 to-[#c96416]/15"
         />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 lg:py-20">
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 sm:py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Column: Editorial Value Proposition */}
             <motion.div
@@ -359,7 +359,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
               <h1
                 className="font-extrabold tracking-tight leading-[1.1] text-white"
                 style={{
-                  fontSize: 'clamp(1.85rem, 4vw, 3.6rem)',
+                  fontSize: 'clamp(1.9rem, 3.8vw, 3.75rem)',
                   textWrap: 'balance'
                 }}
               >
@@ -370,7 +370,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                 usaha Anda.
               </h1>
 
-              <p className="text-sm sm:text-lg text-emerald-100/90 leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-xl">
                 Catat stok bahan baku, jalankan batch produksi beserta cetak label 10×15 cm, hitung HPP akurat, buat invoice penjualan, hingga rekap pajak PP 20/2026 dalam satu ruang kerja cloud terisolasi.
               </p>
 
@@ -422,7 +422,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="w-full max-w-[440px] bg-white rounded-2xl sm:rounded-[26px] p-5 sm:p-8 shadow-[0_28px_70px_rgba(0,0,0,0.38)] text-center relative border border-white/25"
+                className="w-full max-w-[460px] lg:max-w-[490px] bg-white rounded-2xl sm:rounded-[26px] p-5 sm:p-8 shadow-[0_28px_70px_rgba(0,0,0,0.38)] text-center relative border border-white/25"
               >
                 {/* Logo / Badge */}
                 <div className="flex justify-center mb-3.5">
@@ -445,10 +445,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                 </div>
 
                 {/* Title & Subtitles */}
-                <h2 className="text-2xl font-extrabold text-[#087443] tracking-tight m-0">
+                <h2 className="text-2xl sm:text-[26px] font-extrabold text-[#087443] tracking-tight m-0">
                   Portal Akun Usaha
                 </h2>
-                <p className="text-xs text-slate-500 mt-1.5 px-2 leading-relaxed font-normal">
+                <p className="text-xs sm:text-sm text-slate-500 mt-1.5 px-2 leading-relaxed font-normal">
                   {mode === 'login'
                     ? 'Masuk ke akun usaha Anda untuk mengelola produk, produksi, keuangan & pajak.'
                     : mode === 'register'
@@ -463,25 +463,25 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                       type="button"
                       id="tab-login-mode"
                       onClick={() => switchMode('login')}
-                      className={`min-h-[44px] py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[44px] py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                         mode === 'login'
                           ? 'bg-white text-[#087443] shadow-xs border border-emerald-100'
                           : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
-                      <LogIn className="w-3.5 h-3.5 shrink-0" /> Masuk
+                      <LogIn className="w-4 h-4 shrink-0" /> Masuk
                     </button>
                     <button
                       type="button"
                       id="tab-register-mode"
                       onClick={() => switchMode('register')}
-                      className={`min-h-[44px] py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[44px] py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                         mode === 'register'
                           ? 'bg-white text-[#087443] shadow-xs border border-emerald-100'
                           : 'text-slate-500 hover:text-slate-800'
                       }`}
                     >
-                      <UserPlus className="w-3.5 h-3.5 shrink-0" /> Daftar Akun Baru
+                      <UserPlus className="w-4 h-4 shrink-0" /> Daftar Akun Baru
                     </button>
                   </div>
                 ) : (
@@ -515,7 +515,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                   {mode === 'register' && (
                     <>
                       <div>
-                        <label className="block text-xs font-bold text-slate-800 mb-1">
+                        <label className="block text-xs sm:text-[13px] font-bold text-slate-800 mb-1">
                           Nama Pemilik <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
@@ -528,14 +528,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                               if (error) setError('');
                             }}
                             placeholder="Contoh: Budi Santoso"
-                            className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-10 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
+                            className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-10 text-base sm:text-[15px] text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
                           />
                           <User className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-800 mb-1">
+                        <label className="block text-xs sm:text-[13px] font-bold text-slate-800 mb-1">
                           Nama Usaha <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
@@ -548,7 +548,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                               if (error) setError('');
                             }}
                             placeholder="Contoh: Kuliner Berkah Nusantara"
-                            className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-10 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
+                            className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-10 text-base sm:text-[15px] text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
                           />
                           <Building2 className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
                         </div>
@@ -557,7 +557,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                   )}
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 mb-1">
+                    <label className="block text-xs sm:text-[13px] font-bold text-slate-800 mb-1">
                       Email <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
@@ -571,7 +571,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                           if (error) setError('');
                         }}
                         placeholder="nama@usahaanda.com"
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-10 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
+                        className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-10 text-base sm:text-[15px] text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
                       />
                       <Mail className="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none" />
                     </div>
@@ -580,14 +580,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                   {mode !== 'reset' && (
                     <div>
                       <div className="flex items-center justify-between mb-1">
-                        <label className="block text-xs font-bold text-slate-800">
+                        <label className="block text-xs sm:text-[13px] font-bold text-slate-800">
                           Password <span className="text-rose-500">*</span>
                         </label>
                         {mode === 'login' && (
                           <button
                             type="button"
                             onClick={() => switchMode('reset')}
-                            className="min-h-[44px] px-1 text-[11px] font-bold text-[#087443] hover:underline cursor-pointer flex items-center"
+                            className="min-h-[44px] px-1 text-xs font-bold text-[#087443] hover:underline cursor-pointer flex items-center"
                           >
                             Lupa Password?
                           </button>
@@ -608,7 +608,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                               ? 'Min. 8 karakter (huruf & angka)'
                               : 'Masukkan password'
                           }
-                          className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-12 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
+                          className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 pr-12 text-base sm:text-[15px] text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
                         />
                         <button
                           type="button"
@@ -628,7 +628,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
 
                   {mode === 'register' && (
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 mb-1">
+                      <label className="block text-xs sm:text-[13px] font-bold text-slate-800 mb-1">
                         Konfirmasi Password <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -641,7 +641,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                           if (error) setError('');
                         }}
                         placeholder="Ulangi password Anda"
-                        className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-base sm:text-sm text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
+                        className="w-full min-h-[46px] rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-base sm:text-[15px] text-slate-900 focus:bg-white focus:border-[#087443] focus:ring-4 focus:ring-[#087443]/15 transition-all outline-none"
                       />
                     </div>
                   )}
@@ -650,7 +650,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                     id="login-submit-btn"
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full min-h-[44px] mt-2 py-3 px-4 rounded-xl bg-[#087443] hover:bg-[#065e36] active:scale-[0.99] text-white font-bold text-sm tracking-wide shadow-[0_8px_20px_rgba(8,116,67,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 whitespace-nowrap"
+                    className="w-full min-h-[46px] mt-2 py-3 px-4 rounded-xl bg-[#087443] hover:bg-[#065e36] active:scale-[0.99] text-white font-bold text-sm sm:text-[15px] tracking-wide shadow-[0_8px_20px_rgba(8,116,67,0.3)] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 whitespace-nowrap"
                   >
                     {isSubmitting ? (
                       <>
@@ -680,7 +680,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                       id="google-login-btn"
                       disabled={isSubmitting}
                       onClick={handleGoogleLogin}
-                      className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap"
+                      className="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-60 whitespace-nowrap"
                     >
                       <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                         <path
