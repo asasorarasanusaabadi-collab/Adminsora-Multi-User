@@ -13,7 +13,8 @@ import {
   CompanyProfile,
   CashTransaction,
   CashSettings,
-  UserProfile
+  UserProfile,
+  TokenConfig
 } from './types';
 import {
   INITIAL_PRODUCTS,
@@ -34,6 +35,7 @@ import { downloadCSV, rupiah } from './utils/formatters';
 import { downloadBlobSafely } from './utils/pdfHelper';
 
 import { LoginScreen } from './components/LoginScreen';
+import { LockedAccountView } from './components/LockedAccountView';
 import { Sidebar, NavPage } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { DashboardView } from './components/DashboardView';
@@ -50,6 +52,7 @@ import { TaxReportView } from './components/TaxReportView';
 import { AuditView } from './components/AuditView';
 import { AlertsView } from './components/AlertsView';
 import { SettingsView } from './components/SettingsView';
+import { SuperAdminView } from './components/SuperAdminView';
 import {
   onAuthChange,
   logoutFromFirebase,
@@ -66,8 +69,19 @@ import {
   clearEntireCollection,
   replaceEntireCollection,
   testConnection,
+  isSuperAdminUser,
+  DEFAULT_TOKEN_CONFIG,
+  ensureUserTrialMetadata,
+  lockExpiredUserAccount,
+  resolveEffectiveSubscriptionStatus,
+  subscribeTokenConfig,
+  saveTokenConfig,
+  SUPER_ADMIN_EMAIL,
+  WELCOME_TOAST_STORAGE_KEY,
+  WelcomeToastPayload,
   SyncStatus
 } from './firebase';
+import { CheckCircle2, Mail, X } from 'lucide-react';
 
 // Clean up any legacy unauthenticated localStorage flags
 if (typeof window !== 'undefined') {
@@ -222,12 +236,20 @@ function AppContent() {
   const [cashTransactions, setCashTransactions] = useState<CashTransaction[]>(INITIAL_CASH_TRANSACTIONS);
   const [cashSettings, setCashSettings] = useState<CashSettings>(INITIAL_CASH_SETTINGS);
 
-  // Firebase Realtime Sync Status
+  // Firebase Realtime Sync Status & Token Subscription Config
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('connected');
+  const [tokenConfig, setTokenConfig] = useState<TokenConfig>(DEFAULT_TOKEN_CONFIG);
+  const [welcomeToast, setWelcomeToast] = useState<WelcomeToastPayload | null>(null);
+  const backfilledUidsRef = useRef<Set<string>>(new Set());
+  const autoLockedKeysRef = useRef<Set<string>>(new Set());
 
   const resetAllLocalState = () => {
     setUserProfile(null);
     latestUserProfileRef.current = null;
+    backfilledUidsRef.current.clear();
+    autoLockedKeysRef.current.clear();
+    setTokenConfig(DEFAULT_TOKEN_CONFIG);
+    setWelcomeToast(null);
     setProducts(INITIAL_PRODUCTS);
     setIngredients(INITIAL_INGREDIENTS);
     setProductions(INITIAL_PRODUCTIONS);
@@ -291,6 +313,49 @@ function AppContent() {
     return () => unsubscribe();
   }, []);
 
+  // Listen for new-registration 90-day trial welcome email toast
+  useEffect(() => {
+    if (!firebaseUser) return;
+
+    const consumeStoredToast = () => {
+      try {
+        const raw = sessionStorage.getItem(WELCOME_TOAST_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as WelcomeToastPayload;
+          sessionStorage.removeItem(WELCOME_TOAST_STORAGE_KEY);
+          setWelcomeToast(parsed);
+        }
+      } catch {
+        // ignore parse errors
+      }
+    };
+
+    consumeStoredToast();
+
+    const handleCustomToast = (e: Event) => {
+      const detail = (e as CustomEvent<WelcomeToastPayload>).detail;
+      if (detail) {
+        try {
+          sessionStorage.removeItem(WELCOME_TOAST_STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+        setWelcomeToast(detail);
+      } else {
+        consumeStoredToast();
+      }
+    };
+
+    window.addEventListener('minsora:welcome-toast', handleCustomToast);
+    return () => window.removeEventListener('minsora:welcome-toast', handleCustomToast);
+  }, [firebaseUser?.uid]);
+
+  useEffect(() => {
+    if (!welcomeToast) return;
+    const timer = window.setTimeout(() => setWelcomeToast(null), 9000);
+    return () => window.clearTimeout(timer);
+  }, [welcomeToast]);
+
   // Multi-tenant Realtime Synchronization with Firebase Firestore (gated on authenticated firebaseUser)
   useEffect(() => {
     if (!firebaseUser) return;
@@ -338,6 +403,25 @@ function AppContent() {
         if (profile) {
           latestUserProfileRef.current = profile;
           setUserProfile(profile);
+
+          // Backfill 90-day trial metadata for legacy accounts missing registeredAt/expiredAt
+          if (!profile.registeredAt && !profile.expiredAt && !backfilledUidsRef.current.has(uid)) {
+            backfilledUidsRef.current.add(uid);
+            ensureUserTrialMetadata(profile).catch(() => {});
+          } else if (
+            !isSuperAdminUser(firebaseUser) &&
+            profile.expiredAt &&
+            profile.subscriptionStatus !== 'locked' &&
+            profile.subscriptionStatus !== 'pending_verification'
+          ) {
+            const expMs = new Date(profile.expiredAt).getTime();
+            const lockKey = `${uid}_${profile.expiredAt}`;
+            if (!Number.isNaN(expMs) && Date.now() > expMs && !autoLockedKeysRef.current.has(lockKey)) {
+              autoLockedKeysRef.current.add(lockKey);
+              lockExpiredUserAccount(uid).catch(() => {});
+            }
+          }
+
           setCompanyProfile((prev) => {
             if (!prev.name || prev.name === 'Usaha Saya') {
               return {
@@ -353,6 +437,12 @@ function AppContent() {
       },
       onErrorReceived
     );
+
+    // 0b. Global Token Purchase Config Listener (/system_settings/tokenConfig)
+    const unsubTokenConfig = subscribeTokenConfig((cfg) => {
+      if (!active) return;
+      setTokenConfig(cfg);
+    });
 
     // 1. Products Listener (filtered by userId == uid)
     const unsubProducts = subscribeCollection<Product>(
@@ -519,6 +609,7 @@ function AppContent() {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       unsubUserProfile();
+      unsubTokenConfig();
       unsubProducts();
       unsubIngredients();
       unsubProductions();
@@ -1381,6 +1472,8 @@ function AppContent() {
     (i) => i.status !== 'Aman' || i.stock <= 5
   ).length;
 
+  const isSuperAdmin = isSuperAdminUser(firebaseUser);
+
   // Loading state while Firebase Auth resolves current session
   if (!authReady) {
     return (
@@ -1398,12 +1491,63 @@ function AppContent() {
     return <LoginScreen logoUrl={companyProfile.logoUrl} />;
   }
 
+  // Subscription Gate: Lock / Pending Verification screen for non-Admin users
+  const effectiveSubscriptionStatus = resolveEffectiveSubscriptionStatus(userProfile, isSuperAdmin);
+  if (
+    !isSuperAdmin &&
+    userProfile &&
+    (effectiveSubscriptionStatus === 'locked' ||
+      effectiveSubscriptionStatus === 'pending_verification')
+  ) {
+    return (
+      <LockedAccountView
+        userProfile={userProfile}
+        userEmail={firebaseUser.email || ''}
+        effectiveStatus={effectiveSubscriptionStatus}
+        tokenConfig={tokenConfig}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  const activePage: NavPage =
+    currentPage === 'superAdmin' && !isSuperAdmin ? 'dashboard' : currentPage;
+
   return (
     <div className="min-h-screen bg-[#f7faf8] text-slate-800 flex font-sans antialiased selection:bg-[#087443] selection:text-white">
+      {/* Welcome 90-Day Trial Email Toast (Fixed & non-layout-shifting) */}
+      {welcomeToast && (
+        <div
+          role="status"
+          className="fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-md z-50 bg-[#087443] text-white rounded-2xl p-4 shadow-2xl border border-emerald-400/40 flex items-start gap-3"
+        >
+          <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0 mt-0.5">
+            {welcomeToast.sent ? (
+              <Mail className="w-4 h-4 text-emerald-100" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 text-emerald-100" />
+            )}
+          </div>
+          <div className="flex-1 text-xs space-y-1">
+            <p className="font-extrabold">Masa Aktif Gratis 3 Bulan (90 Hari) Aktif!</p>
+            <p className="text-emerald-50 leading-relaxed">{welcomeToast.message}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setWelcomeToast(null)}
+            aria-label="Tutup notifikasi selamat datang"
+            className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-white/15 flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Sidebar Navigation */}
       <Sidebar
-        currentPage={currentPage}
+        currentPage={activePage}
         onNavigate={(page) => {
+          if (page === 'superAdmin' && !isSuperAdmin) return;
           setCurrentPage(page);
           setIsMobileMenuOpen(false);
         }}
@@ -1417,6 +1561,7 @@ function AppContent() {
         alertsCount={criticalCount}
         logoUrl={resolvedCompanyProfile.logoUrl}
         businessName={businessName}
+        isSuperAdmin={isSuperAdmin}
       />
 
       {/* Main Content Area */}
@@ -1446,8 +1591,12 @@ function AppContent() {
           products={products}
           ingredients={ingredients}
           productions={productions}
-          onNavigate={setCurrentPage}
+          onNavigate={(page) => {
+            if (page === 'superAdmin' && !isSuperAdmin) return;
+            setCurrentPage(page);
+          }}
           syncStatus={syncStatus}
+          isSuperAdmin={isSuperAdmin}
         />
 
         {/* Dynamic Page Views */}
@@ -1639,6 +1788,26 @@ function AppContent() {
               userEmail={firebaseUser.email || ''}
               onUpdateUserProfile={handleUpdateUserProfile}
               onLogout={handleLogout}
+              isSuperAdmin={isSuperAdmin}
+              tokenConfig={tokenConfig}
+              onSaveTokenConfig={async (cfg) => {
+                await saveTokenConfig(cfg, firebaseUser.email || SUPER_ADMIN_EMAIL);
+                setTokenConfig(cfg);
+              }}
+            />
+          )}
+
+          {activePage === 'superAdmin' && isSuperAdmin && (
+            <SuperAdminView
+              currentUserEmail={firebaseUser.email}
+              emailVerified={firebaseUser.emailVerified}
+              isSuperAdmin={isSuperAdmin}
+              tokenConfig={tokenConfig}
+              onSaveTokenConfig={async (cfg) => {
+                await saveTokenConfig(cfg, firebaseUser.email || SUPER_ADMIN_EMAIL);
+                setTokenConfig(cfg);
+              }}
+              onNavigateSettings={() => setCurrentPage('settings')}
             />
           )}
         </main>

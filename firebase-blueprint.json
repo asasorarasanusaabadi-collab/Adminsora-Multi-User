@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Registered business owner profile stored by Firebase Auth UID",
+      "description": "Registered business owner profile stored by Firebase Auth UID with trial/subscription lifecycle",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "description": "Firebase Auth UID", "maxLength": 128 },
@@ -11,9 +11,34 @@
         "businessName": { "type": "string", "description": "Business / company name", "maxLength": 200 },
         "role": { "type": "string", "description": "User role", "maxLength": 100 },
         "createdAt": { "type": "string", "description": "Account creation timestamp", "maxLength": 50 },
-        "updatedAt": { "type": "string", "description": "Last profile update timestamp", "maxLength": 50 }
+        "updatedAt": { "type": "string", "description": "Last profile update timestamp", "maxLength": 50 },
+        "registeredAt": { "type": "string", "description": "Immutable registration ISO timestamp", "maxLength": 50 },
+        "expiredAt": { "type": "string", "description": "Subscription/trial expiration ISO timestamp", "maxLength": 50 },
+        "subscriptionStatus": { "type": "string", "description": "Subscription status", "enum": ["trial", "active", "pending_verification", "locked"], "maxLength": 30 },
+        "tokenPackage": { "type": "string", "description": "Requested paid token package duration in days", "enum": ["30", "90", "365"], "maxLength": 20 },
+        "paymentProofImage": { "type": "string", "description": "Compressed base64 DataURL of payment proof image", "maxLength": 800000 },
+        "paymentReference": { "type": "string", "description": "Transfer or payment reference code", "maxLength": 150 },
+        "paymentNotes": { "type": "string", "description": "User notes when submitting payment proof", "maxLength": 500 },
+        "paymentSubmittedAt": { "type": "string", "description": "Payment proof submission timestamp", "maxLength": 50 },
+        "verifiedAt": { "type": "string", "description": "Super Admin verification timestamp", "maxLength": 50 },
+        "verifiedBy": { "type": "string", "description": "Super Admin email who verified payment", "maxLength": 150 }
       },
       "required": ["uid", "email", "ownerName", "businessName"]
+    },
+    "TokenConfig": {
+      "title": "TokenConfig",
+      "description": "Global Super Admin configuration for paid token purchase link, payment instructions, and package pricing",
+      "type": "object",
+      "properties": {
+        "purchaseLink": { "type": "string", "description": "HTTPS URL for token purchase", "maxLength": 500 },
+        "paymentInstructions": { "type": "string", "description": "Bank transfer / QRIS / confirmation instructions", "maxLength": 2000 },
+        "price30Days": { "type": "number", "description": "Price in IDR for +30 days package" },
+        "price90Days": { "type": "number", "description": "Price in IDR for +90 days package" },
+        "price365Days": { "type": "number", "description": "Price in IDR for +365 days package" },
+        "updatedAt": { "type": "string", "description": "Last updated timestamp", "maxLength": 50 },
+        "updatedBy": { "type": "string", "description": "Super Admin email", "maxLength": 150 }
+      },
+      "required": ["purchaseLink"]
     },
     "Product": {
       "title": "Product",
@@ -268,6 +293,10 @@
     "/audits/{auditId}": {
       "schema": "AuditRecord",
       "description": "Multi-tenant internal halal audit assessments filtered by userId"
+    },
+    "/system_settings/{configId}": {
+      "schema": "TokenConfig",
+      "description": "Global platform configuration managed by verified Super Admin (e.g., tokenConfig)"
     }
   }
 }

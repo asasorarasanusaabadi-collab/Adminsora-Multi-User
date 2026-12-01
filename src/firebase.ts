@@ -32,8 +32,19 @@ import {
   where
 } from 'firebase/firestore';
 import firebaseConfigData from '../firebase-applet-config.json';
-import { UserProfile } from './types';
+import {
+  UserProfile,
+  CompanyProfile,
+  Ingredient,
+  ProductionBatch,
+  Sale,
+  UMKMDetailSummary,
+  SubscriptionStatus,
+  TokenPackageId,
+  TokenConfig
+} from './types';
 import { createInitialCompanyProfile, INITIAL_CASH_SETTINGS } from './data/initialData';
+import { sendWelcomeTrialEmail } from './services/emailService';
 
 const firebaseConfig = {
   apiKey: firebaseConfigData.apiKey,
@@ -184,13 +195,17 @@ export async function registerWithEmail(params: {
     console.warn('[Firebase] Profile displayName update notice:', e);
   }
 
+  const nowIso = new Date().toISOString();
   const profile: UserProfile = {
     uid: user.uid,
     email,
     ownerName,
     businessName,
     role: 'Pemilik Usaha / Admin',
-    createdAt: new Date().toISOString()
+    createdAt: nowIso,
+    registeredAt: nowIso,
+    expiredAt: addDaysToIso(nowIso, TRIAL_DAYS),
+    subscriptionStatus: 'trial'
   };
 
   try {
@@ -217,6 +232,9 @@ export async function registerWithEmail(params: {
     handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}/settings`);
   }
 
+  // Flow 1: Send 90-day Welcome Trial Email safely without blocking registration
+  triggerWelcomeTrialNotification(profile).catch(() => {});
+
   return { user, profile };
 }
 
@@ -237,13 +255,17 @@ export async function loginWithGoogle(): Promise<User> {
     if (!snap.exists()) {
       const ownerName = user.displayName || user.email?.split('@')[0] || 'Pemilik Usaha';
       const businessName = `Usaha ${ownerName}`;
+      const nowIso = new Date().toISOString();
       const profile: UserProfile = {
         uid: user.uid,
         email: user.email || '',
         ownerName,
         businessName,
         role: 'Pemilik Usaha / Admin',
-        createdAt: new Date().toISOString()
+        createdAt: nowIso,
+        registeredAt: nowIso,
+        expiredAt: addDaysToIso(nowIso, TRIAL_DAYS),
+        subscriptionStatus: 'trial'
       };
       await setDoc(userRef, cleanForFirestore(profile));
       await Promise.all([
@@ -262,6 +284,9 @@ export async function loginWithGoogle(): Promise<User> {
           })
         )
       ]);
+
+      // Flow 1: Send 90-day Welcome Trial Email for first-time Google sign-in
+      triggerWelcomeTrialNotification(profile).catch(() => {});
     }
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}`);
@@ -701,3 +726,493 @@ export async function replaceEntireCollection<T extends { id: number | string; _
     throw err;
   }
 }
+
+// ==================== SUPER ADMIN / ADMIN PUSAT ====================
+
+export const SUPER_ADMIN_EMAIL = 'asasorarasanusaabadi@gmail.com';
+
+export function isSuperAdminUser(user?: Pick<User, 'email'> | null): boolean {
+  if (!user || !user.email) return false;
+  return user.email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+}
+
+export function isSuperAdminVerified(
+  user?: Pick<User, 'email' | 'emailVerified'> | null
+): boolean {
+  return isSuperAdminUser(user) && Boolean(user?.emailVerified);
+}
+
+/**
+ * Subscribe to all registered UMKM profiles in `/users` (Super Admin only).
+ */
+export function subscribeAllUMKMProfiles(
+  onData: (profiles: UserProfile[]) => void,
+  onError?: (err: Error) => void
+): () => void {
+  const path = 'users';
+  try {
+    return onSnapshot(
+      collection(db, 'users'),
+      (snapshot) => {
+        const list: UserProfile[] = [];
+        snapshot.forEach((d) => {
+          const data = d.data() as UserProfile;
+          list.push({
+            ...data,
+            uid: data.uid || d.id
+          });
+        });
+        list.sort((a, b) => {
+          const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return timeB - timeA;
+        });
+        onData(list);
+      },
+      (err) => {
+        if (err.code === 'permission-denied') {
+          logFirestoreError(err, OperationType.LIST, path);
+        } else {
+          console.warn('[Firebase] Super Admin users listener notice:', err.message);
+        }
+        if (onError) onError(err);
+      }
+    );
+  } catch (err) {
+    if (onError && err instanceof Error) onError(err);
+    return () => {};
+  }
+}
+
+/**
+ * Fetch detailed company profile & read-only operational summary for one registered UMKM (Super Admin only).
+ */
+export async function fetchUMKMDetailSummary(uid: string): Promise<UMKMDetailSummary> {
+  if (!uid) {
+    throw new Error('UID UMKM tidak valid.');
+  }
+  try {
+    const [profileSnap, productsSnap, ingredientsSnap, productionsSnap, salesSnap, auditsSnap] =
+      await Promise.all([
+        getDoc(doc(db, 'users', uid, 'settings', 'companyProfile')),
+        getDocs(query(collection(db, 'products'), where('userId', '==', uid))),
+        getDocs(query(collection(db, 'ingredients'), where('userId', '==', uid))),
+        getDocs(query(collection(db, 'productions'), where('userId', '==', uid))),
+        getDocs(query(collection(db, 'sales'), where('userId', '==', uid))),
+        getDocs(query(collection(db, 'audits'), where('userId', '==', uid)))
+      ]);
+
+    const companyProfile = profileSnap.exists()
+      ? (profileSnap.data() as CompanyProfile)
+      : null;
+
+    let ingredientsIssueCount = 0;
+    ingredientsSnap.forEach((d) => {
+      const ing = d.data() as Ingredient;
+      if (ing.status !== 'Aman' || Number(ing.stock || 0) <= 3) {
+        ingredientsIssueCount += 1;
+      }
+    });
+
+    let lastProductionDate: string | undefined;
+    productionsSnap.forEach((d) => {
+      const pr = d.data() as ProductionBatch;
+      if (pr.date && (!lastProductionDate || pr.date > lastProductionDate)) {
+        lastProductionDate = pr.date;
+      }
+    });
+
+    let totalRevenue = 0;
+    let paidRevenue = 0;
+    let lastSaleDate: string | undefined;
+    salesSnap.forEach((d) => {
+      const s = d.data() as Sale;
+      const amt = Number(s.total || 0);
+      totalRevenue += amt;
+      if (!s.paymentStatus || s.paymentStatus === 'Lunas') {
+        paidRevenue += amt;
+      }
+      if (s.date && (!lastSaleDate || s.date > lastSaleDate)) {
+        lastSaleDate = s.date;
+      }
+    });
+
+    return {
+      uid,
+      companyProfile,
+      productsCount: productsSnap.size,
+      ingredientsCount: ingredientsSnap.size,
+      ingredientsIssueCount,
+      productionsCount: productionsSnap.size,
+      salesCount: salesSnap.size,
+      totalRevenue,
+      paidRevenue,
+      auditsCount: auditsSnap.size,
+      lastSaleDate,
+      lastProductionDate
+    };
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      handleFirestoreError(err, OperationType.GET, `users/${uid}/summary`);
+    }
+    throw err;
+  }
+}
+
+// ==================== SUBSCRIPTION, TRIAL & TOKEN VERIFICATION ====================
+
+export const TRIAL_DAYS = 90;
+
+export const DEFAULT_TOKEN_CONFIG: TokenConfig = {
+  purchaseLink: 'https://minsora.id/token-aktivasi',
+  paymentInstructions:
+    'Silakan transfer sesuai paket pilihan ke rekening resmi Admin Pusat MinSora atau buka tautan pembelian token di atas, lalu unggah bukti pembayaran atau nomor referensi Anda pada formulir di bawah ini.',
+  price30Days: 99000,
+  price90Days: 249000,
+  price365Days: 799000
+};
+
+export function addDaysToIso(baseDate: string | Date, days: number): string {
+  const date = baseDate instanceof Date ? new Date(baseDate.getTime()) : new Date(baseDate);
+  if (Number.isNaN(date.getTime())) {
+    const fallback = new Date();
+    fallback.setDate(fallback.getDate() + days);
+    return fallback.toISOString();
+  }
+  date.setDate(date.getDate() + days);
+  return date.toISOString();
+}
+
+export function getRemainingDaysInfo(expiredAt?: string): {
+  remainingDays: number;
+  overdueDays: number;
+  isExpired: boolean;
+} {
+  if (!expiredAt) {
+    return { remainingDays: TRIAL_DAYS, overdueDays: 0, isExpired: false };
+  }
+  const expMs = new Date(expiredAt).getTime();
+  if (Number.isNaN(expMs)) {
+    return { remainingDays: TRIAL_DAYS, overdueDays: 0, isExpired: false };
+  }
+  const diffMs = expMs - Date.now();
+  if (diffMs <= 0) {
+    const overdueDays = Math.max(0, Math.floor(Math.abs(diffMs) / (1000 * 60 * 60 * 24)));
+    return { remainingDays: 0, overdueDays, isExpired: true };
+  }
+  const remainingDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+  return { remainingDays, overdueDays: 0, isExpired: false };
+}
+
+export function isValidHttpUrl(rawUrl?: string): boolean {
+  if (!rawUrl || typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function resolveEffectiveSubscriptionStatus(
+  profile: UserProfile | null,
+  isAdmin: boolean
+): SubscriptionStatus {
+  if (isAdmin) return 'active';
+  if (!profile) return 'trial';
+  if (profile.subscriptionStatus === 'locked') return 'locked';
+  if (profile.subscriptionStatus === 'pending_verification') return 'pending_verification';
+  if (profile.expiredAt) {
+    const expMs = new Date(profile.expiredAt).getTime();
+    if (!Number.isNaN(expMs) && Date.now() > expMs) {
+      return 'locked';
+    }
+  }
+  return profile.subscriptionStatus || 'trial';
+}
+
+/**
+ * Backfills registeredAt / expiredAt (+90 days trial) for legacy user profiles missing them.
+ */
+export async function ensureUserTrialMetadata(profile: UserProfile): Promise<void> {
+  if (!profile?.uid || (profile.registeredAt && profile.expiredAt)) return;
+  const baseDate = profile.createdAt || new Date().toISOString();
+  const payload = cleanForFirestore({
+    registeredAt: baseDate,
+    expiredAt: addDaysToIso(baseDate, TRIAL_DAYS),
+    subscriptionStatus: 'trial' as SubscriptionStatus,
+    updatedAt: new Date().toISOString()
+  });
+  try {
+    await setDoc(doc(db, 'users', profile.uid), payload, { merge: true });
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      logFirestoreError(err, OperationType.UPDATE, `users/${profile.uid}`);
+    } else {
+      console.warn('[Firebase] Trial metadata backfill notice:', err?.message || err);
+    }
+  }
+}
+
+/**
+ * Automatically locks a user account when current date passes expiredAt.
+ */
+export async function lockExpiredUserAccount(uid: string): Promise<void> {
+  if (!uid) return;
+  const path = `users/${uid}`;
+  try {
+    await setDoc(
+      doc(db, 'users', uid),
+      cleanForFirestore({
+        subscriptionStatus: 'locked' as SubscriptionStatus,
+        updatedAt: new Date().toISOString()
+      }),
+      { merge: true }
+    );
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      logFirestoreError(err, OperationType.UPDATE, path);
+    } else {
+      console.warn('[Firebase] Auto-lock notice:', err?.message || err);
+    }
+  }
+}
+
+/**
+ * Submits user payment proof and switches status to pending_verification.
+ */
+export async function submitTokenPaymentProof(
+  uid: string,
+  params: {
+    tokenPackage: TokenPackageId;
+    paymentProofImage?: string;
+    paymentReference?: string;
+    paymentNotes?: string;
+  }
+): Promise<void> {
+  if (!uid) throw new Error('UID pengguna tidak valid.');
+  const path = `users/${uid}`;
+  const nowIso = new Date().toISOString();
+  try {
+    await setDoc(
+      doc(db, 'users', uid),
+      cleanForFirestore({
+        subscriptionStatus: 'pending_verification' as SubscriptionStatus,
+        tokenPackage: params.tokenPackage,
+        paymentProofImage: params.paymentProofImage || null,
+        paymentReference: (params.paymentReference || '').trim(),
+        paymentNotes: (params.paymentNotes || '').trim(),
+        paymentSubmittedAt: nowIso,
+        updatedAt: nowIso
+      }),
+      { merge: true }
+    );
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      handleFirestoreError(err, OperationType.UPDATE, path);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Super Admin manually locks or unlocks a user account.
+ * When unlocking an already-expired account, grants +30 days from today so it is not immediately auto-locked again.
+ */
+export async function adminSetUserLockStatus(
+  uid: string,
+  lock: boolean,
+  profile?: Pick<UserProfile, 'expiredAt' | 'verifiedAt'>,
+  adminEmail?: string
+): Promise<void> {
+  if (!uid) throw new Error('UID pengguna tidak valid.');
+  const path = `users/${uid}`;
+  const nowIso = new Date().toISOString();
+  let updatePayload: Record<string, any>;
+
+  if (lock) {
+    updatePayload = {
+      subscriptionStatus: 'locked' as SubscriptionStatus,
+      updatedAt: nowIso
+    };
+  } else {
+    const expMs = profile?.expiredAt ? new Date(profile.expiredAt).getTime() : 0;
+    const needsExtension = !profile?.expiredAt || Number.isNaN(expMs) || expMs <= Date.now();
+    updatePayload = {
+      subscriptionStatus: (profile?.verifiedAt ? 'active' : 'trial') as SubscriptionStatus,
+      updatedAt: nowIso
+    };
+    if (needsExtension) {
+      updatePayload.subscriptionStatus = 'active';
+      updatePayload.expiredAt = addDaysToIso(nowIso, 30);
+      updatePayload.verifiedAt = nowIso;
+      if (adminEmail) {
+        updatePayload.verifiedBy = adminEmail;
+      }
+    }
+  }
+
+  try {
+    await setDoc(doc(db, 'users', uid), cleanForFirestore(updatePayload), { merge: true });
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      handleFirestoreError(err, OperationType.UPDATE, path);
+    }
+    throw err;
+  }
+}
+
+/**
+ * Super Admin verifies payment proof and extends expiredAt from TODAY by +30, +90, or +365 days.
+ * Returns the computed ISO expiration date string.
+ */
+export async function adminVerifyAndExtendUser(
+  uid: string,
+  extraDays: 30 | 90 | 365,
+  adminEmail: string
+): Promise<string> {
+  if (!uid) throw new Error('UID pengguna tidak valid.');
+  const path = `users/${uid}`;
+  const nowIso = new Date().toISOString();
+  const newExpiredAt = addDaysToIso(nowIso, extraDays);
+
+  try {
+    await setDoc(
+      doc(db, 'users', uid),
+      cleanForFirestore({
+        subscriptionStatus: 'active' as SubscriptionStatus,
+        expiredAt: newExpiredAt,
+        tokenPackage: String(extraDays) as TokenPackageId,
+        verifiedAt: nowIso,
+        verifiedBy: adminEmail,
+        updatedAt: nowIso
+      }),
+      { merge: true }
+    );
+    return newExpiredAt;
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      handleFirestoreError(err, OperationType.UPDATE, path);
+    }
+    throw err;
+  }
+}
+
+export interface WelcomeToastPayload {
+  email: string;
+  expiredAt?: string;
+  sent: boolean;
+  skipped?: boolean;
+  message: string;
+}
+
+export const WELCOME_TOAST_STORAGE_KEY = 'minsora_welcome_toast';
+
+async function triggerWelcomeTrialNotification(profile: UserProfile): Promise<void> {
+  let purchaseLink = DEFAULT_TOKEN_CONFIG.purchaseLink;
+  try {
+    const cfgSnap = await getDoc(doc(db, 'system_settings', 'tokenConfig'));
+    if (cfgSnap.exists()) {
+      const data = cfgSnap.data() as TokenConfig;
+      if (data?.purchaseLink && isValidHttpUrl(data.purchaseLink)) {
+        purchaseLink = data.purchaseLink.trim();
+      }
+    }
+  } catch {
+    // fallback to default purchase link
+  }
+
+  const res = await sendWelcomeTrialEmail(profile, purchaseLink);
+  const payload: WelcomeToastPayload = {
+    email: profile.email,
+    expiredAt: profile.expiredAt,
+    sent: res.sent,
+    skipped: res.skipped,
+    message: res.sent
+      ? `Selamat datang! Detail masa aktif gratis 3 bulan (90 hari) telah dikirim ke ${profile.email}.`
+      : `Akun aktif dengan masa gratis 3 bulan (90 hari). (${res.message})`
+  };
+
+  if (typeof window !== 'undefined') {
+    try {
+      sessionStorage.setItem(WELCOME_TOAST_STORAGE_KEY, JSON.stringify(payload));
+      window.dispatchEvent(new CustomEvent('minsora:welcome-toast', { detail: payload }));
+    } catch {
+      // ignore storage failure
+    }
+  }
+}
+
+/**
+ * Realtime listener for global token purchase link & payment instructions (`/system_settings/tokenConfig`).
+ */
+export function subscribeTokenConfig(
+  onData: (config: TokenConfig) => void,
+  onError?: (err: Error) => void
+): () => void {
+  const path = 'system_settings/tokenConfig';
+  try {
+    return onSnapshot(
+      doc(db, 'system_settings', 'tokenConfig'),
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() as TokenConfig;
+          onData({
+            ...DEFAULT_TOKEN_CONFIG,
+            ...data
+          });
+        } else {
+          onData({ ...DEFAULT_TOKEN_CONFIG });
+        }
+      },
+      (err) => {
+        if (err.code === 'permission-denied') {
+          logFirestoreError(err, OperationType.GET, path);
+        } else {
+          console.warn('[Firebase] Token config listener notice:', err.message);
+        }
+        onData({ ...DEFAULT_TOKEN_CONFIG });
+        if (onError) onError(err);
+      }
+    );
+  } catch (err) {
+    onData({ ...DEFAULT_TOKEN_CONFIG });
+    if (onError && err instanceof Error) onError(err);
+    return () => {};
+  }
+}
+
+/**
+ * Super Admin saves global token purchase link & package pricing (`/system_settings/tokenConfig`).
+ */
+export async function saveTokenConfig(config: TokenConfig, adminEmail: string): Promise<void> {
+  const path = 'system_settings/tokenConfig';
+  const linkTrimmed = (config.purchaseLink || '').trim();
+  if (!isValidHttpUrl(linkTrimmed)) {
+    throw new Error('Link pembelian token wajib diawali dengan https:// atau http:// yang valid.');
+  }
+  try {
+    await setDoc(
+      doc(db, 'system_settings', 'tokenConfig'),
+      cleanForFirestore({
+        purchaseLink: linkTrimmed,
+        paymentInstructions: (config.paymentInstructions || '').trim(),
+        price30Days: Number(config.price30Days) || DEFAULT_TOKEN_CONFIG.price30Days,
+        price90Days: Number(config.price90Days) || DEFAULT_TOKEN_CONFIG.price90Days,
+        price365Days: Number(config.price365Days) || DEFAULT_TOKEN_CONFIG.price365Days,
+        updatedAt: new Date().toISOString(),
+        updatedBy: adminEmail
+      }),
+      { merge: true }
+    );
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      handleFirestoreError(err, OperationType.WRITE, path);
+    }
+    throw err;
+  }
+}
+
+

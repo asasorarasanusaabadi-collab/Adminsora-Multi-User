@@ -1,3 +1,7 @@
+export type SubscriptionStatus = 'trial' | 'active' | 'pending_verification' | 'locked';
+
+export type TokenPackageId = '30' | '90' | '365';
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -6,6 +10,26 @@ export interface UserProfile {
   role?: string;
   createdAt?: string;
   updatedAt?: string;
+  registeredAt?: string;
+  expiredAt?: string;
+  subscriptionStatus?: SubscriptionStatus;
+  tokenPackage?: TokenPackageId;
+  paymentProofImage?: string;
+  paymentReference?: string;
+  paymentNotes?: string;
+  paymentSubmittedAt?: string;
+  verifiedAt?: string;
+  verifiedBy?: string;
+}
+
+export interface TokenConfig {
+  purchaseLink: string;
+  paymentInstructions?: string;
+  price30Days?: number;
+  price90Days?: number;
+  price365Days?: number;
+  updatedAt?: string;
+  updatedBy?: string;
 }
 
 export interface Product {
@@ -238,6 +262,21 @@ export interface AuditRecord {
   _docId?: string;
 }
 
+export interface UMKMDetailSummary {
+  uid: string;
+  companyProfile: CompanyProfile | null;
+  productsCount: number;
+  ingredientsCount: number;
+  ingredientsIssueCount: number;
+  productionsCount: number;
+  salesCount: number;
+  totalRevenue: number;
+  paidRevenue: number;
+  auditsCount: number;
+  lastSaleDate?: string;
+  lastProductionDate?: string;
+}
+
 export type NavPage =
   | 'dashboard'
   | 'products'
@@ -252,4 +291,5 @@ export type NavPage =
   | 'tax'
   | 'reports'
   | 'alerts'
-  | 'settings';
+  | 'settings'
+  | 'superAdmin';

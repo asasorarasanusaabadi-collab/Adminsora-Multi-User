@@ -23,6 +23,9 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
+import { Lottie, type LottieHandle } from 'lottie-react';
+import { RoughHighlight } from './RoughHighlight';
+import { businessErpLottieData } from '../assets/businessErpLottie';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -324,7 +327,12 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
   const trackRef = useRef<HTMLDivElement>(null);
   const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const bentoRef = useRef<HTMLDivElement>(null);
+  const featureLottieRef = useRef<LottieHandle>(null);
   const [activeStep, setActiveStep] = useState(0);
+
+  useEffect(() => {
+    featureLottieRef.current?.setSpeed(0.6);
+  }, []);
 
   // GSAP matchMedia: Desktop (min-width: 768px) uses pinned horizontal scroll,
   // Mobile (< 768px) leaves native horizontal finger-swipe carousel untouched.
@@ -460,7 +468,11 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
             className="mt-3 text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-slate-900 leading-[1.12]"
             style={{ textWrap: 'balance' }}
           >
-            Dari gudang bahan baku hingga rekap pajak bulanan dalam satu alur kerja.
+            Dari gudang bahan baku hingga{' '}
+            <RoughHighlight type="highlight" color="rgba(16, 185, 129, 0.22)" padding={3}>
+              rekap pajak bulanan
+            </RoughHighlight>{' '}
+            dalam satu alur kerja.
           </h2>
           <p className="mt-4 text-base text-slate-600 leading-relaxed max-w-2xl">
             <span className="hidden md:inline">
@@ -610,17 +622,52 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
         ref={bentoRef}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 border-t border-slate-200/80"
       >
-        <motion.div {...revealProps} className="max-w-2xl mb-12">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087443]">
-            02 · KAPABILITAS MODULAR
-          </p>
-          <h2
-            className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.15]"
-            style={{ textWrap: 'balance' }}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-12">
+          <motion.div {...revealProps} className="lg:col-span-7 max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#087443]">
+              02 · KAPABILITAS MODULAR
+            </p>
+            <h2
+              className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-[1.15]"
+              style={{ textWrap: 'balance' }}
+            >
+              Dirancang khusus untuk{' '}
+              <RoughHighlight type="underline" color="#087443" strokeWidth={3}>
+                ritme harian
+              </RoughHighlight>{' '}
+              pemilik dan tim UMKM.
+            </h2>
+            <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+              Pantau pertumbuhan omzet, efisiensi produksi, dan kesehatan kas usaha Anda secara visual dalam satu sistem manajemen bisnis terpadu.
+            </p>
+          </motion.div>
+
+          {/* Lottie Business/ERP Vector Illustration */}
+          <motion.div
+            {...revealProps}
+            className="lg:col-span-5 rounded-3xl bg-white border border-slate-200/90 p-4 sm:p-5 flex flex-col items-center justify-center"
           >
-            Dirancang khusus untuk ritme harian pemilik dan tim UMKM.
-          </h2>
-        </motion.div>
+            <Lottie
+              lottieRef={featureLottieRef}
+              src={businessErpLottieData}
+              loop={true}
+              autoplay={!shouldReduceMotion}
+              speed={0.6}
+              subscriptions={{
+                ready: () => {
+                  featureLottieRef.current?.setSpeed(0.6);
+                }
+              }}
+              aria-label="Animasi ilustrasi analitik dan manajemen bisnis MinSora ERP"
+              className="w-full max-w-[300px] h-[180px] sm:h-[200px]"
+            />
+            <div className="mt-1 flex items-center gap-2 text-xs text-slate-500 font-medium">
+              <span>Analitik Produksi &amp; Margin</span>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#087443] font-semibold">Sinkron Real-Time</span>
+            </div>
+          </motion.div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Wide Feature Card */}
@@ -735,7 +782,11 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
               className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 leading-tight"
               style={{ textWrap: 'balance' }}
             >
-              Privasi bisnis Anda dijaga di tingkat arsitektur.
+              Privasi bisnis Anda dijaga di{' '}
+              <RoughHighlight type="highlight" color="rgba(244, 123, 32, 0.22)" padding={3}>
+                tingkat arsitektur
+              </RoughHighlight>
+              .
             </h2>
             <p className="mt-3 text-sm text-slate-600 leading-relaxed">
               Banyak pemilik usaha memakai MinSora secara bersamaan tanpa risiko data stok, resep, atau omzet saling terlihat.
@@ -797,7 +848,11 @@ export const LoginScrollShowcase: React.FC<LoginScrollShowcaseProps> = ({
                 className="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
                 style={{ textWrap: 'balance' }}
               >
-                Siap merapikan operasional, HPP, dan laporan pajak usaha Anda?
+                Siap merapikan{' '}
+                <RoughHighlight type="underline" color="#f47b20" strokeWidth={3}>
+                  operasional, HPP, dan laporan pajak
+                </RoughHighlight>{' '}
+                usaha Anda?
               </h2>
               <p className="mt-3 text-sm sm:text-base text-emerald-100/85 leading-relaxed">
                 Buat ruang kerja UMKM Anda dalam hitungan detik atau masuk ke akun yang sudah terdaftar.

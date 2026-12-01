@@ -16,7 +16,8 @@ import {
   ChevronRight,
   ChevronLeft,
   X,
-  Menu
+  Menu,
+  ShieldCheck
 } from 'lucide-react';
 import { NavPage } from '../types';
 
@@ -35,6 +36,7 @@ interface SidebarProps {
   alertsCount?: number;
   logoUrl?: string;
   businessName?: string;
+  isSuperAdmin?: boolean;
 }
 
 function getBusinessInitials(name?: string): string {
@@ -59,7 +61,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ingredientIssuesCount = 0,
   alertsCount = 0,
   logoUrl,
-  businessName = 'Usaha Saya'
+  businessName = 'Usaha Saya',
+  isSuperAdmin = false
 }) => {
   const initials = getBusinessInitials(businessName);
 
@@ -393,6 +396,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </button>
             </div>
           </div>
+
+          {/* SECTION 7: ADMIN PUSAT (SUPER ADMIN ONLY) */}
+          {isSuperAdmin && (
+            <div className="pt-1 border-t border-[#0b5437]">
+              {!isCollapsed && (
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-amber-300/90 mb-1.5">
+                  Admin Pusat
+                </div>
+              )}
+              <div className="space-y-1">
+                <button
+                  onClick={() => handleNav('superAdmin')}
+                  title="Admin Pusat — Pantau UMKM Terdaftar"
+                  className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    currentPage === 'superAdmin'
+                      ? 'bg-linear-to-r from-[#f47b20] to-[#ff9b45] text-white shadow-md'
+                      : 'bg-amber-400/10 text-amber-200 hover:bg-amber-400/20 hover:text-white border border-amber-300/20'
+                  } ${isCollapsed ? 'justify-center px-0' : ''}`}
+                >
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  {!isCollapsed && (
+                    <>
+                      <span className="flex-1 text-left">Monitoring UMKM</span>
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-300/20 text-amber-100 font-extrabold">
+                        PUSAT
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer info when expanded (pojok kiri bawah) */}
@@ -473,9 +508,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-expanded={mobileOpen}
             className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 transition-colors cursor-pointer ${
               mobileOpen ||
-              ['ingredients', 'ingredientImport', 'purchases', 'hpp', 'finance', 'tax', 'reports', 'alerts', 'settings'].includes(
-                currentPage
-              )
+              [
+                'ingredients',
+                'ingredientImport',
+                'purchases',
+                'hpp',
+                'finance',
+                'tax',
+                'reports',
+                'alerts',
+                'settings',
+                'superAdmin'
+              ].includes(currentPage)
                 ? 'text-[#087443] bg-emerald-50 font-extrabold'
                 : 'text-slate-500 hover:text-slate-800 font-semibold'
             }`}

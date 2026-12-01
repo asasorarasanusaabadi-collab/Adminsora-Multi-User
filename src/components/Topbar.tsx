@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Search, CheckCircle2, Bell, Settings, LogOut, UtensilsCrossed, Wheat, Factory, X, Cloud, RefreshCw } from 'lucide-react';
+import { Menu, Search, CheckCircle2, Bell, Settings, LogOut, UtensilsCrossed, Wheat, Factory, X, Cloud, RefreshCw, ShieldCheck } from 'lucide-react';
 import { NavPage } from './Sidebar';
 import { Product, Ingredient, ProductionBatch } from '../types';
 
@@ -19,6 +19,7 @@ interface TopbarProps {
   productions?: ProductionBatch[];
   onNavigate?: (page: NavPage) => void;
   syncStatus?: 'connected' | 'syncing' | 'offline' | 'error';
+  isSuperAdmin?: boolean;
 }
 
 function getInitials(label?: string): string {
@@ -46,7 +47,8 @@ export const Topbar: React.FC<TopbarProps> = ({
   ingredients = [],
   productions = [],
   onNavigate,
-  syncStatus = 'connected'
+  syncStatus = 'connected',
+  isSuperAdmin = false
 }) => {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
@@ -296,6 +298,19 @@ export const Topbar: React.FC<TopbarProps> = ({
             </>
           )}
         </div>
+
+        {/* Super Admin Quick Shortcut */}
+        {isSuperAdmin && onNavigate && (
+          <button
+            type="button"
+            onClick={() => onNavigate('superAdmin')}
+            title="Buka Menu Admin Pusat — Monitoring UMKM Terdaftar"
+            className="hidden sm:flex min-h-[44px] items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-extrabold transition-colors cursor-pointer shrink-0"
+          >
+            <ShieldCheck className="w-4 h-4 text-[#f47b20]" />
+            <span className="hidden lg:inline">Admin Pusat</span>
+          </button>
+        )}
 
         {/* Mobile Search Icon Toggle */}
         <button

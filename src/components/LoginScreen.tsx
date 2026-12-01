@@ -28,6 +28,8 @@ import {
   sendPasswordReset
 } from '../firebase';
 import { LoginScrollShowcase } from './LoginScrollShowcase';
+import { VantaHeroBackground } from './VantaHeroBackground';
+import { RoughHighlight } from './RoughHighlight';
 
 interface LoginScreenProps {
   logoUrl?: string;
@@ -283,13 +285,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
       <section
         id="top"
         ref={heroRef}
-        className="relative overflow-hidden"
-        style={{
-          background:
-            'radial-gradient(ellipse at 85% 88%, #c96416 0%, #155331 38%, #053522 72%, #032618 100%)'
-        }}
+        className="relative overflow-hidden bg-[#053522]"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20">
+        {/* Vanta.js NET WebGL Background (Emerald/Teal, reduced density on mobile) */}
+        <VantaHeroBackground className="absolute inset-0 z-0" />
+        {/* Measured Contrast Scrim for WCAG AA Legibility */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 pointer-events-none bg-linear-to-tr from-[#032618]/80 via-[#053522]/45 to-[#c96416]/15"
+        />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Column: Editorial Value Proposition */}
             <motion.div
@@ -307,7 +313,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                   textWrap: 'balance'
                 }}
               >
-                Kendali penuh produksi, HPP, dan keuangan usaha Anda.
+                Kendali penuh produksi,{' '}
+                <RoughHighlight type="underline" color="#f47b20" strokeWidth={3} delay={250}>
+                  HPP, dan keuangan
+                </RoughHighlight>{' '}
+                usaha Anda.
               </h1>
 
               <p className="text-base sm:text-lg text-emerald-100/90 leading-relaxed max-w-xl">

@@ -23,6 +23,12 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function isSuperAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'asasorarasanusaabadi@gmail.com';
+    }
+
     function isOwnerUid(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
@@ -58,14 +64,43 @@ service cloud.firestore {
     // ==================== ENTITY VALIDATION HELPERS ====================
     function isValidUserProfile(data, uid) {
       return data.keys().hasAll(['uid', 'email', 'ownerName', 'businessName']) &&
-        data.keys().hasOnly(['uid', 'email', 'ownerName', 'businessName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'ownerName', 'businessName', 'role', 'createdAt', 'updatedAt',
+          'registeredAt', 'expiredAt', 'subscriptionStatus', 'tokenPackage',
+          'paymentProofImage', 'paymentReference', 'paymentNotes', 'paymentSubmittedAt',
+          'verifiedAt', 'verifiedBy'
+        ]) &&
         data.uid is string && data.uid == uid && data.uid.size() <= 128 &&
         data.email is string && data.email.size() > 0 && data.email.size() <= 150 &&
         data.ownerName is string && data.ownerName.size() > 0 && data.ownerName.size() <= 150 &&
         data.businessName is string && data.businessName.size() > 0 && data.businessName.size() <= 200 &&
         isOptStr(data, 'role', 100) &&
         isOptStr(data, 'createdAt', 50) &&
-        isOptStr(data, 'updatedAt', 50);
+        isOptStr(data, 'updatedAt', 50) &&
+        isOptStr(data, 'registeredAt', 50) &&
+        isOptStr(data, 'expiredAt', 50) &&
+        (!('subscriptionStatus' in data) || data.subscriptionStatus == null || data.subscriptionStatus in ['trial', 'active', 'pending_verification', 'locked']) &&
+        (!('tokenPackage' in data) || data.tokenPackage == null || data.tokenPackage in ['30', '90', '365']) &&
+        isOptStr(data, 'paymentProofImage', 800000) &&
+        isOptStr(data, 'paymentReference', 150) &&
+        isOptStr(data, 'paymentNotes', 500) &&
+        isOptStr(data, 'paymentSubmittedAt', 50) &&
+        isOptStr(data, 'verifiedAt', 50) &&
+        isOptStr(data, 'verifiedBy', 150);
+    }
+
+    function isValidTokenConfig(data) {
+      return data.keys().hasAll(['purchaseLink']) &&
+        data.keys().hasOnly([
+          'purchaseLink', 'paymentInstructions', 'price30Days', 'price90Days', 'price365Days', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.purchaseLink is string && data.purchaseLink.size() <= 500 &&
+        isOptStr(data, 'paymentInstructions', 2000) &&
+        isOptNum(data, 'price30Days') &&
+        isOptNum(data, 'price90Days') &&
+        isOptNum(data, 'price365Days') &&
+        isOptStr(data, 'updatedAt', 50) &&
+        isOptStr(data, 'updatedBy', 150);
     }
 
     function isValidSettingDoc(data, uid) {
@@ -253,17 +288,63 @@ service cloud.firestore {
 
     // ==================== COLLECTION RULES ====================
 
-    // User Profiles & Tenant Settings (Strictly private per UID)
+    // Global Token Purchase Link & Payment Configuration (Read by Signed-in Users, Managed by Verified Super Admin)
+    match /system_settings/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(configId) && isSuperAdmin() && isValidTokenConfig(incoming());
+      allow update: if isValidId(configId) && isSuperAdmin() && isValidTokenConfig(incoming());
+      allow delete: if false;
+    }
+
+    // User Profiles & Subscription Verification (Private per UID; Super Admin can list & manage lock/verify)
     match /users/{userId} {
-      allow get: if isValidId(userId) && isOwnerUid(userId);
-      allow list: if false;
-      allow create: if isValidId(userId) && isOwnerUid(userId) && isValidUserProfile(incoming(), userId);
-      allow update: if isValidId(userId) && isOwnerUid(userId) && isValidUserProfile(incoming(), userId) && incoming().uid == existing().uid && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'ownerName', 'businessName', 'role', 'updatedAt']);
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(userId) &&
+        isOwnerUid(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        (!('subscriptionStatus' in incoming()) || incoming().subscriptionStatus == 'trial') &&
+        !('verifiedAt' in incoming()) &&
+        !('verifiedBy' in incoming());
+      allow update: if isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        (
+          (
+            isSuperAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'subscriptionStatus', 'expiredAt', 'verifiedAt', 'verifiedBy', 'updatedAt', 'tokenPackage', 'registeredAt'
+            ])
+          ) ||
+          (
+            isOwnerUid(userId) &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'ownerName', 'businessName', 'role', 'updatedAt']) ||
+              (
+                (!('registeredAt' in existing()) || existing().registeredAt == null) &&
+                (!('expiredAt' in existing()) || existing().expiredAt == null) &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['registeredAt', 'expiredAt', 'subscriptionStatus', 'updatedAt']) &&
+                incoming().subscriptionStatus == 'trial'
+              ) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly(['subscriptionStatus', 'updatedAt']) &&
+                incoming().subscriptionStatus == 'locked'
+              ) ||
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'subscriptionStatus', 'tokenPackage', 'paymentProofImage', 'paymentReference', 'paymentNotes', 'paymentSubmittedAt', 'updatedAt'
+                ]) &&
+                incoming().subscriptionStatus == 'pending_verification'
+              )
+            )
+          )
+        );
       allow delete: if isValidId(userId) && isOwnerUid(userId);
 
       match /settings/{settingId} {
-        allow get: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId);
-        allow list: if false;
+        allow get: if isValidId(userId) && isValidId(settingId) && (isOwnerUid(userId) || isSuperAdmin());
+        allow list: if isSuperAdmin();
         allow create: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId) && isValidSettingDoc(incoming(), userId);
         allow update: if isValidId(userId) && isValidId(settingId) && isOwnerUid(userId) && isValidSettingDoc(incoming(), userId) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'nib', 'npwp', 'taxpayerType', 'taxIdKPP', 'khNumber', 'certNumber', 'validUntil',
@@ -275,74 +356,74 @@ service cloud.firestore {
       }
     }
 
-    // Multi-Tenant ERP Collections (Strict userId == request.auth.uid Isolation)
+    // Multi-Tenant ERP Collections (Strict userId Write Isolation, Read-only Monitoring by Verified Super Admin)
     match /products/{productId} {
-      allow get: if isValidId(productId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(productId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(productId) && isSignedIn() && isValidProduct(incoming());
       allow update: if isValidId(productId) && isSignedIn() && isValidProduct(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf']);
       allow delete: if isValidId(productId) && isResourceOwner(existing());
     }
 
     match /ingredients/{ingredientId} {
-      allow get: if isValidId(ingredientId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(ingredientId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(ingredientId) && isSignedIn() && isValidIngredient(incoming());
       allow update: if isValidId(ingredientId) && isSignedIn() && isValidIngredient(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'brand', 'producer', 'stock', 'unit', 'cert', 'valid', 'status']);
       allow delete: if isValidId(ingredientId) && isResourceOwner(existing());
     }
 
     match /productions/{productionId} {
-      allow get: if isValidId(productionId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(productionId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(productionId) && isSignedIn() && isValidProduction(incoming());
       allow update: if isValidId(productionId) && isSignedIn() && isValidProduction(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productName', 'productCode', 'qty', 'batch', 'ed', 'buyer', 'notes']);
       allow delete: if isValidId(productionId) && isResourceOwner(existing());
     }
 
     match /purchases/{purchaseId} {
-      allow get: if isValidId(purchaseId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(purchaseId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(purchaseId) && isSignedIn() && isValidPurchase(incoming());
       allow update: if isValidId(purchaseId) && isSignedIn() && isValidPurchase(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'ingredient', 'qty', 'unit', 'supplier', 'total', 'receiptStatus', 'receipt', 'poNumber', 'paymentStatus', 'paymentMethod']);
       allow delete: if isValidId(purchaseId) && isResourceOwner(existing());
     }
 
     match /sales/{saleId} {
-      allow get: if isValidId(saleId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(saleId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(saleId) && isSignedIn() && isValidSale(incoming());
       allow update: if isValidId(saleId) && isSignedIn() && isValidSale(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer', 'invoiceNo', 'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate', 'items', 'notes', 'bankInfo']);
       allow delete: if isValidId(saleId) && isResourceOwner(existing());
     }
 
     match /expenses/{expenseId} {
-      allow get: if isValidId(expenseId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(expenseId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(expenseId) && isSignedIn() && isValidExpense(incoming());
       allow update: if isValidId(expenseId) && isSignedIn() && isValidExpense(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'category', 'description', 'amount']);
       allow delete: if isValidId(expenseId) && isResourceOwner(existing());
     }
 
     match /cash_transactions/{txId} {
-      allow get: if isValidId(txId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(txId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(txId) && isSignedIn() && isValidCashTransaction(incoming());
       allow update: if isValidId(txId) && isSignedIn() && isValidCashTransaction(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'trxNo', 'type', 'category', 'description', 'paymentMethod', 'amount', 'source', 'refId', 'notes', 'isAuto', 'runningBalance']);
       allow delete: if isValidId(txId) && isResourceOwner(existing());
     }
 
     match /hppHistory/{hppId} {
-      allow get: if isValidId(hppId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(hppId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(hppId) && isSignedIn() && isValidHPP(incoming());
       allow update: if isValidId(hppId) && isSignedIn() && isValidHPP(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productId', 'productName', 'qty', 'total', 'unit', 'margin', 'selling']);
       allow delete: if isValidId(hppId) && isResourceOwner(existing());
     }
 
     match /audits/{auditId} {
-      allow get: if isValidId(auditId) && isResourceOwner(existing());
-      allow list: if isResourceOwner(resource.data);
+      allow get: if isValidId(auditId) && (isResourceOwner(existing()) || isSuperAdmin());
+      allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(auditId) && isSignedIn() && isValidAudit(incoming());
       allow update: if isValidId(auditId) && isSignedIn() && isValidAudit(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'auditor', 'auditee', 'unit', 'answers', 'conclusion', 'findings', 'correctiveActions', 'dueDate', 'verificationStatus']);
       allow delete: if isValidId(auditId) && isResourceOwner(existing());

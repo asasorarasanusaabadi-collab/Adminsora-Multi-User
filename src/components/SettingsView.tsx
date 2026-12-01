@@ -1,6 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { CompanyProfile, UserProfile } from '../types';
-import { firebaseProjectInfo, changeUserPassword, isEmailPasswordAccount } from '../firebase';
+import { CompanyProfile, TokenConfig, UserProfile } from '../types';
+import {
+  firebaseProjectInfo,
+  changeUserPassword,
+  isEmailPasswordAccount,
+  DEFAULT_TOKEN_CONFIG,
+  isValidHttpUrl
+} from '../firebase';
 import {
   Save,
   RotateCcw,
@@ -20,7 +26,9 @@ import {
   LogOut,
   KeyRound,
   Eye,
-  EyeOff
+  EyeOff,
+  Link2,
+  CreditCard
 } from 'lucide-react';
 
 interface SettingsViewProps {
@@ -36,6 +44,9 @@ interface SettingsViewProps {
   userEmail?: string;
   onUpdateUserProfile?: (ownerName: string, businessName: string) => Promise<void>;
   onLogout?: () => void;
+  isSuperAdmin?: boolean;
+  tokenConfig?: TokenConfig;
+  onSaveTokenConfig?: (config: TokenConfig) => Promise<void>;
 }
 
 function getLogoInitials(name?: string): string {
@@ -60,7 +71,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   userProfile,
   userEmail,
   onUpdateUserProfile,
-  onLogout
+  onLogout,
+  isSuperAdmin = false,
+  tokenConfig,
+  onSaveTokenConfig
 }) => {
   const [formData, setFormData] = useState<CompanyProfile>({ ...profile });
   const [isSaving, setIsSaving] = useState(false);
@@ -79,6 +93,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [accountErrorMsg, setAccountErrorMsg] = useState<string | null>(null);
   const [isSavingAccount, setIsSavingAccount] = useState(false);
 
+  // Super Admin Token Link & Pricing Configuration
+  const [tokenForm, setTokenForm] = useState<TokenConfig>({
+    ...DEFAULT_TOKEN_CONFIG,
+    ...tokenConfig
+  });
+  const [isSavingTokenConfig, setIsSavingTokenConfig] = useState(false);
+  const [tokenConfigSuccess, setTokenConfigSuccess] = useState<string | null>(null);
+  const [tokenConfigError, setTokenConfigError] = useState<string | null>(null);
+
   // Change Password State (never persisted locally or in Firestore; sent directly to Firebase Auth)
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -93,6 +116,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setOwnerNameInput(userProfile?.ownerName || '');
     setBusinessNameInput(userProfile?.businessName || profile.name || '');
   }, [userProfile, profile.name]);
+
+  useEffect(() => {
+    if (tokenConfig) {
+      setTokenForm({
+        ...DEFAULT_TOKEN_CONFIG,
+        ...tokenConfig
+      });
+    }
+  }, [tokenConfig]);
 
   useEffect(() => {
     setFormData({ ...profile });
@@ -1123,6 +1155,180 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* Super Admin Token Purchase Link & Pricing Config */}
+      {isSuperAdmin && onSaveTokenConfig && (
+        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-amber-100">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#f47b20] border border-amber-200 flex items-center justify-center shrink-0">
+                <CreditCard className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
+                  Pengaturan Link &amp; Paket Token Berbayar
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                    Khusus Admin Pusat
+                  </span>
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Link pembelian token ini otomatis dipakai pada tombol &quot;Kirim Link Token via Email&quot; dan layar Akun Terkunci user.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {tokenConfigError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{tokenConfigError}</span>
+            </div>
+          )}
+
+          {tokenConfigSuccess && (
+            <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>{tokenConfigSuccess}</span>
+            </div>
+          )}
+
+          <div className="space-y-4">
+            <div>
+              <label
+                htmlFor="token-purchase-link"
+                className="text-xs font-bold text-slate-700 flex items-center gap-1.5 mb-1.5"
+              >
+                <Link2 className="w-3.5 h-3.5 text-[#087443]" />
+                Link Pembelian Token Berbayar (URL HTTPS/HTTP)
+              </label>
+              <input
+                id="token-purchase-link"
+                type="url"
+                value={tokenForm.purchaseLink}
+                onChange={(e) => setTokenForm((prev) => ({ ...prev, purchaseLink: e.target.value }))}
+                placeholder="https://contoh-pembayaran.id/token-minsora"
+                maxLength={500}
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs text-slate-900 focus:border-[#087443] focus:ring-3 focus:ring-[#087443]/15 outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label htmlFor="price-30" className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Harga Paket +30 Hari (Rp)
+                </label>
+                <input
+                  id="price-30"
+                  type="text"
+                  inputMode="numeric"
+                  value={tokenForm.price30Days ?? 99000}
+                  onChange={(e) =>
+                    setTokenForm((prev) => ({
+                      ...prev,
+                      price30Days: Number(e.target.value.replace(/\D/g, '')) || 0
+                    }))
+                  }
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs font-bold text-slate-900 focus:border-[#087443] outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="price-90" className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Harga Paket +90 Hari (Rp)
+                </label>
+                <input
+                  id="price-90"
+                  type="text"
+                  inputMode="numeric"
+                  value={tokenForm.price90Days ?? 249000}
+                  onChange={(e) =>
+                    setTokenForm((prev) => ({
+                      ...prev,
+                      price90Days: Number(e.target.value.replace(/\D/g, '')) || 0
+                    }))
+                  }
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs font-bold text-slate-900 focus:border-[#087443] outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="price-365" className="text-xs font-bold text-slate-700 block mb-1.5">
+                  Harga Paket +365 Hari (Rp)
+                </label>
+                <input
+                  id="price-365"
+                  type="text"
+                  inputMode="numeric"
+                  value={tokenForm.price365Days ?? 799000}
+                  onChange={(e) =>
+                    setTokenForm((prev) => ({
+                      ...prev,
+                      price365Days: Number(e.target.value.replace(/\D/g, '')) || 0
+                    }))
+                  }
+                  className="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs font-bold text-slate-900 focus:border-[#087443] outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="token-instructions" className="text-xs font-bold text-slate-700 block mb-1.5">
+                Instruksi Pembayaran &amp; Rekening Resmi
+              </label>
+              <textarea
+                id="token-instructions"
+                rows={3}
+                value={tokenForm.paymentInstructions || ''}
+                onChange={(e) =>
+                  setTokenForm((prev) => ({ ...prev, paymentInstructions: e.target.value }))
+                }
+                placeholder="Cantumkan nomor rekening / QRIS / catatan konfirmasi untuk user yang terkunci..."
+                maxLength={1900}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-base sm:text-xs text-slate-900 focus:border-[#087443] focus:ring-3 focus:ring-[#087443]/15 outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <span className="text-[11px] text-slate-500">
+                {tokenConfig?.updatedAt
+                  ? `Terakhir diperbarui: ${new Date(tokenConfig.updatedAt).toLocaleString('id-ID')}`
+                  : 'Menggunakan pengaturan default MinSora.'}
+              </span>
+
+              <button
+                type="button"
+                disabled={isSavingTokenConfig}
+                onClick={async () => {
+                  setTokenConfigError(null);
+                  setTokenConfigSuccess(null);
+                  if (!isValidHttpUrl(tokenForm.purchaseLink)) {
+                    setTokenConfigError(
+                      'Link pembelian token wajib menggunakan URL yang valid dan diawali https:// atau http://'
+                    );
+                    return;
+                  }
+                  setIsSavingTokenConfig(true);
+                  try {
+                    await onSaveTokenConfig(tokenForm);
+                    setTokenConfigSuccess('Pengaturan Link & Paket Token berhasil disimpan ke Cloud!');
+                    setTimeout(() => setTokenConfigSuccess(null), 5000);
+                  } catch (err: any) {
+                    setTokenConfigError(
+                      err?.message || 'Gagal menyimpan pengaturan token. Pastikan sesi Admin Pusat terverifikasi.'
+                    );
+                  } finally {
+                    setIsSavingTokenConfig(false);
+                  }
+                }}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#087443] hover:bg-[#065e36] text-white font-bold text-xs flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                <span>{isSavingTokenConfig ? 'Menyimpan...' : 'Simpan Pengaturan Token'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
