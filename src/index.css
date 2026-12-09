@@ -265,6 +265,10 @@ html[data-design-style="compact-pro"] .minsora-card {
   }
 }
 
+#pos-thermal-print-root {
+  display: none;
+}
+
 @media print {
   @page {
     size: A4 portrait;
@@ -285,5 +289,25 @@ html[data-design-style="compact-pro"] .minsora-card {
     padding: 0 !important;
     margin: 0 !important;
     width: 100% !important;
+  }
+
+  body.printing-pos-receipt > *:not(#pos-thermal-print-root) {
+    display: none !important;
+  }
+  body.printing-pos-receipt #pos-thermal-print-root {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    background: white !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.printing-pos-receipt #pos-thermal-print-root > div {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 2mm !important;
+    margin: 0 auto !important;
   }
 }

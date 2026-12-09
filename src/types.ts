@@ -45,6 +45,7 @@ export interface Product {
   pack: string;
   group: string;
   shelf: number; // shelf life in days
+  stock?: number;
   userId?: string;
   _docId?: string;
 }
@@ -110,6 +111,10 @@ export interface InvoiceItem {
   qty: number;
   price: number;
   subtotal: number;
+  product_id?: string;
+  sku?: string;
+  unit_price?: number;
+  unit_hpp?: number;
 }
 
 export interface Sale {
@@ -122,7 +127,7 @@ export interface Sale {
   total: number;
   buyer: string;
   invoiceNo?: string;
-  paymentStatus?: 'Lunas' | 'Belum Lunas';
+  paymentStatus?: 'Lunas' | 'Belum Lunas' | 'Retur';
   paymentMethod?: string;
   customerAddress?: string;
   dueDate?: string;
@@ -135,6 +140,26 @@ export interface Sale {
     swiftBic?: string;
     branch?: string;
   };
+  external_ref?: string;
+  origin_pos_tx_id?: string | null;
+  event_type?: 'SALE' | 'RETURN';
+  source?: string;
+  tenant_id?: string;
+  outlet_id?: string;
+  shift_id?: string | null;
+  nomor_invoice?: string;
+  tanggal_transaksi?: string;
+  pelanggan_id?: string | null;
+  gross_total?: number;
+  discount_total?: number;
+  points_redeemed_rp?: number;
+  tax_total?: number;
+  total_penjualan?: number;
+  total_hpp?: number;
+  laba_kotor?: number;
+  metode_bayar?: 'TUNAI' | 'QRIS' | 'TRANSFER';
+  status_lunas?: 'lunas' | 'retur';
+  synced_at?: unknown;
   userId?: string;
   _docId?: string;
 }
@@ -287,6 +312,7 @@ export type NavPage =
   | 'purchases'
   | 'hpp'
   | 'sales'
+  | 'pos'
   | 'finance'
   | 'tax'
   | 'reports'

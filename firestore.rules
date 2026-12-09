@@ -138,7 +138,7 @@ service cloud.firestore {
 
     function isValidProduct(data) {
       return data.keys().hasAll(['id', 'name', 'code', 'userId']) &&
-        data.keys().hasOnly(['id', 'no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'userId']) &&
+        data.keys().hasOnly(['id', 'no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'stock', 'userId']) &&
         isResourceOwner(data) &&
         data.id is number &&
         isOptNum(data, 'no') &&
@@ -151,7 +151,8 @@ service cloud.firestore {
         isOptStr(data, 'formula', 2000) &&
         isOptStr(data, 'pack', 200) &&
         isOptStr(data, 'group', 100) &&
-        isOptNum(data, 'shelf');
+        isOptNum(data, 'shelf') &&
+        isOptNum(data, 'stock');
     }
 
     function isValidIngredient(data) {
@@ -204,7 +205,16 @@ service cloud.firestore {
 
     function isValidSale(data) {
       return data.keys().hasAll(['id', 'date', 'productId', 'qty', 'total', 'userId']) &&
-        data.keys().hasOnly(['id', 'date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer', 'invoiceNo', 'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate', 'items', 'notes', 'bankInfo', 'userId']) &&
+        data.keys().hasOnly([
+          'id', 'date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer',
+          'invoiceNo', 'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate',
+          'items', 'notes', 'bankInfo',
+          'external_ref', 'origin_pos_tx_id', 'event_type', 'source', 'tenant_id',
+          'outlet_id', 'shift_id', 'nomor_invoice', 'tanggal_transaksi', 'pelanggan_id',
+          'gross_total', 'discount_total', 'points_redeemed_rp', 'tax_total',
+          'total_penjualan', 'total_hpp', 'laba_kotor', 'metode_bayar', 'status_lunas',
+          'synced_at', 'userId'
+        ]) &&
         isResourceOwner(data) &&
         data.id is number &&
         data.date is string && data.date.size() <= 30 &&
@@ -221,7 +231,27 @@ service cloud.firestore {
         isOptStr(data, 'dueDate', 30) &&
         (!('items' in data) || data.items == null || (data.items is list && data.items.size() <= 200 && (data.items.size() == 0 || data.items[0] is map))) &&
         isOptStr(data, 'notes', 1000) &&
-        isOptMap(data, 'bankInfo');
+        isOptMap(data, 'bankInfo') &&
+        isOptStr(data, 'external_ref', 128) &&
+        isOptStr(data, 'origin_pos_tx_id', 128) &&
+        (!('event_type' in data) || data.event_type == null || data.event_type in ['SALE', 'RETURN']) &&
+        isOptStr(data, 'source', 50) &&
+        isOptStr(data, 'tenant_id', 128) &&
+        isOptStr(data, 'outlet_id', 128) &&
+        isOptStr(data, 'shift_id', 128) &&
+        isOptStr(data, 'nomor_invoice', 80) &&
+        isOptStr(data, 'tanggal_transaksi', 50) &&
+        isOptStr(data, 'pelanggan_id', 128) &&
+        isOptNum(data, 'gross_total') &&
+        isOptNum(data, 'discount_total') &&
+        isOptNum(data, 'points_redeemed_rp') &&
+        isOptNum(data, 'tax_total') &&
+        isOptNum(data, 'total_penjualan') &&
+        isOptNum(data, 'total_hpp') &&
+        isOptNum(data, 'laba_kotor') &&
+        (!('metode_bayar' in data) || data.metode_bayar == null || data.metode_bayar in ['TUNAI', 'QRIS', 'TRANSFER']) &&
+        (!('status_lunas' in data) || data.status_lunas == null || data.status_lunas in ['lunas', 'retur']) &&
+        (!('synced_at' in data) || data.synced_at == null || data.synced_at is timestamp || (data.synced_at is string && data.synced_at.size() <= 60));
     }
 
     function isValidExpense(data) {
@@ -361,7 +391,7 @@ service cloud.firestore {
       allow get: if isValidId(productId) && (isResourceOwner(existing()) || isSuperAdmin());
       allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(productId) && isSignedIn() && isValidProduct(incoming());
-      allow update: if isValidId(productId) && isSignedIn() && isValidProduct(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf']);
+      allow update: if isValidId(productId) && isSignedIn() && isValidProduct(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'stock']);
       allow delete: if isValidId(productId) && isResourceOwner(existing());
     }
 
@@ -393,7 +423,15 @@ service cloud.firestore {
       allow get: if isValidId(saleId) && (isResourceOwner(existing()) || isSuperAdmin());
       allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(saleId) && isSignedIn() && isValidSale(incoming());
-      allow update: if isValidId(saleId) && isSignedIn() && isValidSale(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer', 'invoiceNo', 'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate', 'items', 'notes', 'bankInfo']);
+      allow update: if isValidId(saleId) && isSignedIn() && isValidSale(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly([
+        'date', 'productId', 'productName', 'qty', 'price', 'total', 'buyer', 'invoiceNo',
+        'paymentStatus', 'paymentMethod', 'customerAddress', 'dueDate', 'items', 'notes', 'bankInfo',
+        'external_ref', 'origin_pos_tx_id', 'event_type', 'source', 'tenant_id',
+        'outlet_id', 'shift_id', 'nomor_invoice', 'tanggal_transaksi', 'pelanggan_id',
+        'gross_total', 'discount_total', 'points_redeemed_rp', 'tax_total',
+        'total_penjualan', 'total_hpp', 'laba_kotor', 'metode_bayar', 'status_lunas',
+        'synced_at'
+      ]);
       allow delete: if isValidId(saleId) && isResourceOwner(existing());
     }
 

@@ -133,18 +133,25 @@ export const FinanceView: React.FC<FinanceViewProps> = ({
 
   // Calculations based on Filtered Data
   const revenue = useMemo(() => {
-    return filteredSales.reduce((acc, curr) => acc + (Number(curr.total) || 0), 0);
+    return filteredSales.reduce(
+      (acc, curr) => acc + (Number(curr.total_penjualan ?? curr.total) || 0),
+      0
+    );
   }, [filteredSales]);
 
-  // HPP Terpakai: calculate matched HPP or default to 58% of revenue
+  // HPP Terpakai: prioritaskan total_hpp yang dibekukan saat checkout (termasuk nilai negatif untuk Retur)
   const cogs = useMemo(() => {
     let sum = 0;
     filteredSales.forEach((s) => {
+      if (s.total_hpp !== undefined && s.total_hpp !== null) {
+        sum += Number(s.total_hpp) || 0;
+        return;
+      }
       const matchHpp = hppHistory.find((h) => h.productId === s.productId);
       if (matchHpp) {
         sum += (s.qty || 0) * matchHpp.unit;
       } else {
-        sum += (s.total || 0) * 0.58;
+        sum += (Number(s.total_penjualan ?? s.total) || 0) * 0.58;
       }
     });
     return Math.round(sum);

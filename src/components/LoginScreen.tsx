@@ -21,7 +21,9 @@ import {
   ArrowLeft,
   ArrowDown,
   Menu,
-  X
+  X,
+  Store,
+  Download
 } from 'lucide-react';
 import {
   loginWithEmail,
@@ -32,9 +34,11 @@ import {
 import { LoginScrollShowcase } from './LoginScrollShowcase';
 import { VantaHeroBackground } from './VantaHeroBackground';
 import { RoughHighlight } from './RoughHighlight';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface LoginScreenProps {
   logoUrl?: string;
+  onOpenOfflinePOS?: () => void;
 }
 
 function mapFirebaseAuthError(err: any): string {
@@ -69,7 +73,9 @@ function mapFirebaseAuthError(err: any): string {
   }
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
+export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl, onOpenOfflinePOS }) => {
+  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const [iosTip, setIosTip] = useState(false);
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -702,6 +708,41 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ logoUrl }) => {
                       </svg>
                       Masuk dengan Akun Google
                     </button>
+
+                    {(onOpenOfflinePOS || (!isInstalled && (isInstallable || isIOS))) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        {onOpenOfflinePOS && (
+                          <button
+                            type="button"
+                            onClick={onOpenOfflinePOS}
+                            className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#087443] font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Store className="w-4 h-4 shrink-0" />
+                            <span>Kasir Offline (POS)</span>
+                          </button>
+                        )}
+                        {!isInstalled && (isInstallable || isIOS) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isInstallable) install();
+                              else setIosTip((v) => !v);
+                            }}
+                            className="w-full min-h-[44px] py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                          >
+                            <Download className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <span>Install Aplikasi ke HP</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {iosTip && (
+                      <p className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left">
+                        Di iPhone/iPad Safari: ketuk ikon <b>Share</b> di bawah lalu pilih{' '}
+                        <b>Add to Home Screen</b> untuk menginstal Kasir Minsora.
+                      </p>
+                    )}
                   </div>
                 )}
               </motion.div>

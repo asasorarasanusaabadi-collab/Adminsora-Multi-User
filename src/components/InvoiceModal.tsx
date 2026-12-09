@@ -28,7 +28,7 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
   const [dueDate, setDueDate] = useState('');
   const [buyer, setBuyer] = useState('');
   const [customerAddress, setCustomerAddress] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState<'Lunas' | 'Belum Lunas'>('Lunas');
+  const [paymentStatus, setPaymentStatus] = useState<'Lunas' | 'Belum Lunas' | 'Retur'>('Lunas');
   const [paymentMethod, setPaymentMethod] = useState('Transfer Bank');
   const [notes, setNotes] = useState('');
 
@@ -490,15 +490,18 @@ export const InvoiceModal: React.FC<InvoiceModalProps> = ({
                   <label className="block font-bold text-slate-700 mb-1">Status Pembayaran</label>
                   <select
                     value={paymentStatus}
-                    onChange={(e) => setPaymentStatus(e.target.value as 'Lunas' | 'Belum Lunas')}
+                    onChange={(e) => setPaymentStatus(e.target.value as 'Lunas' | 'Belum Lunas' | 'Retur')}
                     className={`w-full min-h-[44px] font-bold rounded-xl px-3 py-2 text-base sm:text-xs border outline-none cursor-pointer transition-colors ${
                       paymentStatus === 'Lunas'
                         ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                        : paymentStatus === 'Retur'
+                        ? 'bg-rose-50 border-rose-300 text-rose-800'
                         : 'bg-amber-50 border-amber-300 text-amber-800'
                     }`}
                   >
                     <option value="Lunas">✓ Lunas (Telah Dibayar)</option>
                     <option value="Belum Lunas">⏳ Belum Lunas (Tempo)</option>
+                    <option value="Retur">↩ Retur Penjualan</option>
                   </select>
                 </div>
                 <div>

@@ -52,7 +52,10 @@ export const SalesView: React.FC<SalesViewProps> = ({
   const [paymentStatus, setPaymentStatus] = useState<'Lunas' | 'Belum Lunas'>('Lunas');
   const [paymentMethod, setPaymentMethod] = useState<string>('Transfer Bank');
 
-  const totalOmzet = sales.reduce((acc, curr) => acc + (Number(curr.total) || 0), 0);
+  const totalOmzet = sales.reduce(
+    (acc, curr) => acc + (Number(curr.total_penjualan ?? curr.total) || 0),
+    0
+  );
   const avgTransaction = sales.length > 0 ? totalOmzet / sales.length : 0;
 
   const handleTogglePaymentStatus = (sale: Sale, newStatus: 'Lunas' | 'Belum Lunas') => {
@@ -145,7 +148,10 @@ export const SalesView: React.FC<SalesViewProps> = ({
     setDownloadFilteredSales(filtered);
   };
 
-  const filteredOmzet = downloadFilteredSales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  const filteredOmzet = downloadFilteredSales.reduce(
+    (sum, s) => sum + (Number(s.total_penjualan ?? s.total) || 0),
+    0
+  );
 
   return (
     <div className="space-y-6">
@@ -243,16 +249,28 @@ export const SalesView: React.FC<SalesViewProps> = ({
         {/* Mobile Card View */}
         <div className="md:hidden space-y-3">
           {sales.length > 0 ? (
-            sales.map((s) => (
+            sales.map((s) => {
+              const displayTotal = Number(s.total_penjualan ?? s.total) || 0;
+              const isPos = s.source === 'KASIR_MINSORA';
+              const isReturn =
+                s.paymentStatus === 'Retur' || s.status_lunas === 'retur' || displayTotal < 0;
+              return (
               <div
                 key={s.id}
                 className="rounded-2xl border border-slate-200 bg-[#fbfdfc] p-4 space-y-3 shadow-2xs"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="inline-block font-mono text-[11px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                      #{s.invoiceNo || s.id}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-block font-mono text-[11px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                        #{s.nomor_invoice || s.invoiceNo || s.id}
+                      </span>
+                      {isPos && (
+                        <span className="inline-block text-[10px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">
+                          POS
+                        </span>
+                      )}
+                    </div>
                     <h3 className="font-bold text-slate-900 text-sm mt-1.5">{s.productName}</h3>
                     {s.items && s.items.length > 1 && (
                       <span className="text-[11px] text-[#087443] font-semibold block">
@@ -262,8 +280,12 @@ export const SalesView: React.FC<SalesViewProps> = ({
                     <p className="text-xs text-slate-500 mt-0.5">{fmtDate(s.date)}</p>
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Total Omzet</span>
-                    <span className="text-base font-black text-[#087443]">{rupiah(s.total)}</span>
+                    <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                      {isReturn ? 'Nilai Retur' : 'Total Omzet'}
+                    </span>
+                    <span className={`text-base font-black ${isReturn ? 'text-rose-600' : 'text-[#087443]'}`}>
+                      {rupiah(displayTotal)}
+                    </span>
                   </div>
                 </div>
 
@@ -284,6 +306,11 @@ export const SalesView: React.FC<SalesViewProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  {isReturn ? (
+                    <span className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200">
+                      Retur
+                    </span>
+                  ) : (
                   <div className="relative inline-block flex-1 min-w-[140px]">
                     <select
                       value={s.paymentStatus || 'Lunas'}
@@ -311,6 +338,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                       <ChevronDown className="w-4 h-4" />
                     </div>
                   </div>
+                  )}
 
                   <div className="flex items-center gap-1.5">
                     <button
@@ -345,7 +373,8 @@ export const SalesView: React.FC<SalesViewProps> = ({
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           ) : (
             <div className="py-8 text-center text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
               Belum ada catatan penjualan.
@@ -370,12 +399,24 @@ export const SalesView: React.FC<SalesViewProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-100">
               {sales.length > 0 ? (
-                sales.map((s) => (
+                sales.map((s) => {
+                  const displayTotal = Number(s.total_penjualan ?? s.total) || 0;
+                  const isPos = s.source === 'KASIR_MINSORA';
+                  const isReturn =
+                    s.paymentStatus === 'Retur' || s.status_lunas === 'retur' || displayTotal < 0;
+                  return (
                   <tr key={s.id} className="hover:bg-[#fbfdfc] transition-colors">
                     <td className="py-3 px-3">
-                      <span className="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
-                        #{s.invoiceNo || s.id}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">
+                          #{s.nomor_invoice || s.invoiceNo || s.id}
+                        </span>
+                        {isPos && (
+                          <span className="text-[10px] font-extrabold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.5 rounded">
+                            POS
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-3 text-slate-600">{fmtDate(s.date)}</td>
                     <td className="py-3 px-3">
@@ -396,8 +437,15 @@ export const SalesView: React.FC<SalesViewProps> = ({
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-3 font-black text-slate-900">{rupiah(s.total)}</td>
+                    <td className={`py-3 px-3 font-black ${isReturn ? 'text-rose-600' : 'text-slate-900'}`}>
+                      {rupiah(displayTotal)}
+                    </td>
                     <td className="py-3 px-3 text-center">
+                      {isReturn ? (
+                        <span className="inline-flex items-center justify-center text-[10.5px] font-extrabold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                          Retur
+                        </span>
+                      ) : (
                       <div className="relative inline-block" title="Klik untuk mengubah status pembayaran invoice">
                         <select
                           value={s.paymentStatus || 'Lunas'}
@@ -425,6 +473,7 @@ export const SalesView: React.FC<SalesViewProps> = ({
                           <ChevronDown className="w-3 h-3" />
                         </div>
                       </div>
+                      )}
                     </td>
                     <td className="py-3 px-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
@@ -463,7 +512,8 @@ export const SalesView: React.FC<SalesViewProps> = ({
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-400">

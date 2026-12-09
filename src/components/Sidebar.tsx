@@ -18,7 +18,8 @@ import {
   X,
   Menu,
   ShieldCheck,
-  Palette
+  Palette,
+  Store
 } from 'lucide-react';
 import { NavPage } from '../types';
 import { useTheme } from '../context/ThemeContext';
@@ -290,6 +291,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
             )}
             <div className="space-y-1">
               <button
+                onClick={() => handleNav('pos')}
+                title="Kasir Minsora (POS Offline-First)"
+                style={getDesktopNavStyle(currentPage === 'pos')}
+                className={`w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs lg:text-sm font-bold transition-all cursor-pointer ${desktopActiveClass(
+                  currentPage === 'pos'
+                )} ${isCollapsed ? 'justify-center px-0' : ''}`}
+              >
+                <Store className="w-4 h-4 shrink-0" />
+                {!isCollapsed && (
+                  <>
+                    <span className="flex-1 text-left">Kasir Minsora</span>
+                    <span
+                      style={{
+                        backgroundColor: 'var(--brand-soft-hover)',
+                        color: 'var(--brand-sidebar-text)'
+                      }}
+                      className="text-[9px] px-1.5 py-0.5 rounded font-extrabold"
+                    >
+                      POS
+                    </span>
+                  </>
+                )}
+              </button>
+
+              <button
                 onClick={() => handleNav('sales')}
                 title="Penjualan & Invoice"
                 style={getDesktopNavStyle(currentPage === 'sales')}
@@ -487,11 +513,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         )}
       </aside>
 
-      {/* Fixed Bottom Navigation Bar specifically for Mobile (<768px) */}
-      <nav
-        aria-label="Navigasi Utama Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden"
-      >
+      {/* Fixed Bottom Navigation Bar specifically for Mobile (<768px), hidden when Kasir POS uses its own 4-tab bar */}
+      {currentPage !== 'pos' && (
+        <nav
+          aria-label="Navigasi Utama Mobile"
+          className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] px-1.5 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] print:hidden"
+        >
         <div className="grid grid-cols-5 gap-1">
           <button
             type="button"
@@ -594,6 +621,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
       </nav>
+      )}
     </>
   );
 };

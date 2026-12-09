@@ -17,6 +17,7 @@
     "@types/jsbarcode": "^3.11.4",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "dexie": "^4.4.7",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "firebase": "^12.19.0",

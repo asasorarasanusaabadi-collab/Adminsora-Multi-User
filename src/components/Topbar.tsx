@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Menu, Search, CheckCircle2, Bell, Settings, LogOut, UtensilsCrossed, Wheat, Factory, X, Cloud, RefreshCw, ShieldCheck, Palette } from 'lucide-react';
+import { Menu, Search, CheckCircle2, Bell, Settings, LogOut, UtensilsCrossed, Wheat, Factory, X, Cloud, RefreshCw, ShieldCheck, Palette, Store } from 'lucide-react';
 import { NavPage } from './Sidebar';
 import { Product, Ingredient, ProductionBatch } from '../types';
 import { useTheme } from '../context/ThemeContext';
@@ -314,6 +314,19 @@ export const Topbar: React.FC<TopbarProps> = ({
             </>
           )}
         </div>
+
+        {/* Quick Kasir Minsora POS Shortcut */}
+        {onNavigate && (
+          <button
+            type="button"
+            onClick={() => onNavigate('pos')}
+            title="Buka Kasir Minsora (POS Offline-First)"
+            className="flex min-h-[44px] items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-extrabold transition-colors cursor-pointer shrink-0"
+          >
+            <Store className="w-4 h-4 text-[#059669] shrink-0" />
+            <span className="hidden lg:inline">Kasir Minsora</span>
+          </button>
+        )}
 
         {/* Super Admin Quick Shortcut */}
         {isSuperAdmin && onNavigate && (

@@ -53,6 +53,8 @@ import { AuditView } from './components/AuditView';
 import { AlertsView } from './components/AlertsView';
 import { SettingsView } from './components/SettingsView';
 import { SuperAdminView } from './components/SuperAdminView';
+import { KasirMinsoraView } from './components/pos/KasirMinsoraView';
+import { POSTransaction } from './types/pos';
 import { ThemeProvider } from './context/ThemeContext';
 import { ThemeStudioDrawer } from './components/ThemeStudioDrawer';
 import {
@@ -220,6 +222,10 @@ function AppContent() {
 
   // Navigation
   const [currentPage, setCurrentPage] = useState<NavPage>('dashboard');
+  const [offlinePOSMode, setOfflinePOSMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('mode') === 'pos';
+  });
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -270,7 +276,9 @@ function AppContent() {
 
   // Listen to Firebase Auth session changes
   useEffect(() => {
+    let resolved = false;
     const unsubscribe = onAuthChange((user) => {
+      resolved = true;
       if (!user) {
         setFirebaseUser(null);
         resetAllLocalState();
@@ -312,7 +320,18 @@ function AppContent() {
       setAuthReady(true);
     });
 
-    return () => unsubscribe();
+    // Offline / sandboxed preview safeguard: do not hang splash screen indefinitely
+    const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+    const failsafeTimer = window.setTimeout(() => {
+      if (!resolved) {
+        setAuthReady(true);
+      }
+    }, isOffline ? 1200 : 3500);
+
+    return () => {
+      window.clearTimeout(failsafeTimer);
+      unsubscribe();
+    };
   }, []);
 
   // Listen for new-registration 90-day trial welcome email toast
@@ -1222,6 +1241,59 @@ function AppContent() {
     }
   };
 
+  const handleDeleteSyncedPOSTransactions = async (deletedTxs: POSTransaction[]) => {
+    const uid = firebaseUser?.uid;
+    if (!uid || deletedTxs.length === 0) return;
+
+    const invoiceSet = new Set(deletedTxs.map((t) => t.invoiceNo));
+    const posTxIdSet = new Set<string>();
+    for (const t of deletedTxs) {
+      if (t.pos_tx_id) {
+        posTxIdSet.add(t.pos_tx_id);
+        posTxIdSet.add(`${t.pos_tx_id}_RET`);
+      }
+      if (t.return_pos_tx_id) {
+        posTxIdSet.add(t.return_pos_tx_id);
+        posTxIdSet.add(`${t.return_pos_tx_id}_RET`);
+      }
+      if (t.id) posTxIdSet.add(t.id);
+    }
+    const cashIdSet = new Set(deletedTxs.map((t) => `cash-pos-${t.id}`));
+
+    const salesToDelete = sales.filter(
+      (s) =>
+        (s._docId && posTxIdSet.has(s._docId)) ||
+        (s.external_ref && posTxIdSet.has(s.external_ref)) ||
+        (s.invoiceNo && invoiceSet.has(s.invoiceNo) && (s.notes || '').includes('Kasir Minsora'))
+    );
+    const cashToDelete = cashTransactions.filter(
+      (c) =>
+        cashIdSet.has(String(c.id)) ||
+        (c.trxNo && invoiceSet.has(c.trxNo) && c.notes === 'Sinkronisasi Kasir Minsora')
+    );
+
+    if (salesToDelete.length > 0) {
+      const saleIds = new Set(salesToDelete.map((s) => String(s.id)));
+      setSales((prev) => prev.filter((s) => !saleIds.has(String(s.id))));
+      await Promise.allSettled(
+        salesToDelete.map((s) => deleteEntityFromCloud('sales', s.id, uid, s._docId))
+      );
+    }
+
+    if (cashToDelete.length > 0) {
+      const cashIds = new Set(cashToDelete.map((c) => String(c.id)));
+      setCashTransactions((prev) => prev.filter((c) => !cashIds.has(String(c.id))));
+      await Promise.allSettled(
+        cashToDelete.map((c) => deleteEntityFromCloud('cash_transactions', c.id, uid, c._docId))
+      );
+    }
+
+    logActivity(
+      'Kosongkan Transaksi POS Hari Ini',
+      `Menghapus ${deletedTxs.length} transaksi Kasir Minsora hari ini`
+    );
+  };
+
   // Update Owner Name & Business Name in `/users/{uid}` and sync to `companyProfile`
   const handleUpdateUserProfile = async (newOwnerName: string, newBusinessName: string) => {
     const uid = firebaseUser?.uid;
@@ -1488,9 +1560,24 @@ function AppContent() {
     );
   }
 
+  // Standalone Offline POS Mode (accessible without login / in Airplane Mode)
+  if (!firebaseUser && offlinePOSMode) {
+    return (
+      <KasirMinsoraView
+        isAuthenticated={false}
+        onExitStandalonePOS={() => setOfflinePOSMode(false)}
+      />
+    );
+  }
+
   // Not authenticated -> Show Login / Register Screen
   if (!firebaseUser) {
-    return <LoginScreen logoUrl={companyProfile.logoUrl} />;
+    return (
+      <LoginScreen
+        logoUrl={companyProfile.logoUrl}
+        onOpenOfflinePOS={() => setOfflinePOSMode(true)}
+      />
+    );
   }
 
   // Subscription Gate: Lock / Pending Verification screen for non-Admin users
@@ -1603,7 +1690,13 @@ function AppContent() {
         />
 
         {/* Dynamic Page Views */}
-        <main className="minsora-workspace flex-1 p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-6 xl:p-8 w-full">
+        <main
+          className={`minsora-workspace flex-1 w-full ${
+            currentPage === 'pos'
+              ? 'p-0 pb-20 md:pb-6'
+              : 'p-4 pb-24 sm:p-6 sm:pb-24 md:pb-8 lg:p-6 xl:p-8'
+          }`}
+        >
           {currentPage === 'dashboard' && (
             <DashboardView
               products={products}
@@ -1701,6 +1794,26 @@ function AppContent() {
               onDeleteSale={handleDeleteSale}
               onClearAllSales={handleClearAllSales}
               onNavigate={setCurrentPage}
+            />
+          )}
+
+          {currentPage === 'pos' && (
+            <KasirMinsoraView
+              tenantId={firebaseUser.uid}
+              authUid={firebaseUser.uid}
+              businessProfile={{
+                name: resolvedCompanyProfile.name,
+                address: resolvedCompanyProfile.address,
+                phone: resolvedCompanyProfile.phone
+              }}
+              cashierDisplayName={ownerName}
+              erpProducts={products}
+              erpHppHistory={hppHistory}
+              erpIngredients={ingredients}
+              isAuthenticated={true}
+              onDeleteSyncedPOSTransactions={handleDeleteSyncedPOSTransactions}
+              onExitToDashboard={() => setCurrentPage('dashboard')}
+              onLogout={handleLogout}
             />
           )}
 

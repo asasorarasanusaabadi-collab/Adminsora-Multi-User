@@ -36,7 +36,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const todayProdQty = productions
     .filter((x) => x.date === today())
     .reduce((acc, curr) => acc + Number(curr.qty || 0), 0);
-  const totalSalesRevenue = sales.reduce((acc, curr) => acc + Number(curr.total || 0), 0);
+  const totalSalesRevenue = sales.reduce(
+    (acc, curr) => acc + (Number(curr.total_penjualan ?? curr.total) || 0),
+    0
+  );
 
   // Alerts
   const alerts: { id: string; title: string; detail: string; type: 'danger' | 'warning' }[] = [];

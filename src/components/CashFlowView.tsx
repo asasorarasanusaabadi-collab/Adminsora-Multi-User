@@ -119,24 +119,26 @@ export const CashFlowView: React.FC<CashFlowViewProps> = ({
   }, [cashSettings, isSettingsModalOpen]);
 
   // 1. COMBINE TRANSACTIONS WITHOUT DUPLICATION
-  // Sales with status 'Lunas' (or defaulting to Lunas)
+  // Sales with status 'Lunas' as Pemasukan, and POS 'Retur' as Pengeluaran
   const salesAsCashIn: CashTransaction[] = useMemo(() => {
     return sales
-      .filter((s) => !s.paymentStatus || s.paymentStatus === 'Lunas')
+      .filter((s) => !s.paymentStatus || s.paymentStatus === 'Lunas' || s.paymentStatus === 'Retur' || s.status_lunas === 'retur')
       .map((s) => {
-        const inv = s.invoiceNo || `INV-${String(s.id).padStart(3, '0')}`;
+        const inv = s.nomor_invoice || s.invoiceNo || `INV-${String(s.id).padStart(3, '0')}`;
+        const rawNet = Number(s.total_penjualan ?? s.total) || 0;
+        const isReturn = s.status_lunas === 'retur' || s.paymentStatus === 'Retur' || rawNet < 0;
         return {
           id: `sale-${s.id}`,
           date: s.date,
           trxNo: inv,
-          type: 'Pemasukan',
-          category: 'Penjualan',
-          description: `Penjualan ${inv} - ${s.productName} (${s.buyer})`,
-          paymentMethod: s.paymentMethod || 'Transfer Bank BCA',
-          amount: Number(s.total) || 0,
+          type: isReturn ? 'Pengeluaran' : 'Pemasukan',
+          category: isReturn ? 'Retur Penjualan POS' : 'Penjualan',
+          description: `${isReturn ? 'Retur' : 'Penjualan'} ${inv} - ${s.productName} (${s.buyer})`,
+          paymentMethod: s.metode_bayar || s.paymentMethod || 'Transfer Bank BCA',
+          amount: Math.abs(rawNet),
           source: 'Penjualan',
           refId: s.id,
-          notes: `Produk: ${s.productName} × ${s.qty} porsi, Pembeli: ${s.buyer}`,
+          notes: `Produk: ${s.productName} × ${Math.abs(s.qty)} item, Pembeli: ${s.buyer}`,
           isAuto: true
         };
       });

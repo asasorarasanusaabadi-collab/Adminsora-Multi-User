@@ -138,7 +138,7 @@ export const TaxReportView: React.FC<TaxReportViewProps> = ({
         const y = parseInt(parts[0], 10);
         const m = parseInt(parts[1], 10) - 1; // 0-indexed
         if (y === selectedYear && m >= 0 && m < 12) {
-          monthlyGross[m] += Number(s.total) || 0;
+          monthlyGross[m] += Number(s.total_penjualan ?? s.total) || 0;
           monthlyCount[m] += 1;
         }
       }

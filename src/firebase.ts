@@ -827,9 +827,9 @@ export async function fetchUMKMDetailSummary(uid: string): Promise<UMKMDetailSum
     let lastSaleDate: string | undefined;
     salesSnap.forEach((d) => {
       const s = d.data() as Sale;
-      const amt = Number(s.total || 0);
+      const amt = Number(s.total_penjualan ?? s.total ?? 0);
       totalRevenue += amt;
-      if (!s.paymentStatus || s.paymentStatus === 'Lunas') {
+      if ((!s.paymentStatus || s.paymentStatus === 'Lunas') && s.status_lunas !== 'retur') {
         paidRevenue += amt;
       }
       if (s.date && (!lastSaleDate || s.date > lastSaleDate)) {
