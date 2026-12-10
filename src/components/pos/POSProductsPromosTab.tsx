@@ -13,6 +13,9 @@ import {
   Lock,
   Package,
   Plus,
+  Printer,
+  QrCode,
+  RefreshCw,
   Search,
   Sparkles,
   Tag,
@@ -27,10 +30,11 @@ import {
   POSProductUnitOption,
   POSPromo
 } from '../../types/pos';
-import { HPPHistoryItem, Ingredient, Product } from '../../types';
+import { HPPHistoryItem, Ingredient, Product, ProductionBatch } from '../../types';
 import { rupiah } from '../../utils/formatters';
 import { compressImageForPOS } from '../../utils/imageCompress';
 import { usePOS } from '../../context/POSContext';
+import { POSBarcodePrintModal } from './POSBarcodePrintModal';
 
 interface POSProductsPromosTabProps {
   products: POSProduct[];
@@ -39,6 +43,7 @@ interface POSProductsPromosTabProps {
   erpProducts?: Product[];
   erpHppHistory?: HPPHistoryItem[];
   erpIngredients?: Ingredient[];
+  erpProductions?: ProductionBatch[];
   customCategories?: string[];
   onAddCustomCategory?: (category: string) => Promise<void>;
   onSaveProduct: (product: POSProduct) => Promise<void>;
@@ -61,6 +66,23 @@ const DEFAULT_POS_CATEGORIES = [
   'Lainnya'
 ];
 
+function generateEan13Barcode(seedInput: string | number): string {
+  const rawStr = String(seedInput || Date.now());
+  let hash = 0;
+  for (let i = 0; i < rawStr.length; i++) {
+    hash = (hash * 31 + rawStr.charCodeAt(i)) % 1000000000;
+  }
+  const numPart = String(Math.abs(hash)).padStart(9, '0').slice(-9);
+  const body12 = `899${numPart}`;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const digit = Number(body12[i]) || 0;
+    sum += i % 2 === 0 ? digit : digit * 3;
+  }
+  const checkDigit = (10 - (sum % 10)) % 10;
+  return `${body12}${checkDigit}`;
+}
+
 export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
   products,
   bundles,
@@ -68,6 +90,7 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
   erpProducts = [],
   erpHppHistory = [],
   erpIngredients = [],
+  erpProductions = [],
   customCategories = [],
   onAddCustomCategory,
   onSaveProduct,
@@ -82,6 +105,7 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
     tenantId,
     activeBranch,
     activeStaff,
+    settings,
     can,
     isPluginEnabled,
     stockMovements,
@@ -101,6 +125,8 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
   const [search, setSearch] = useState('');
   const [onlyLowStock, setOnlyLowStock] = useState(false);
   const [notice, setNotice] = useState<string>('');
+  const [barcodeModalOpen, setBarcodeModalOpen] = useState(false);
+  const [barcodeTargetProduct, setBarcodeTargetProduct] = useState<POSProduct | null>(null);
   const excelInputRef = useRef<HTMLInputElement | null>(null);
 
   // Stock Adjustment Modal (RBAC: Owner/Manager/Gudang only)
@@ -108,9 +134,14 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
   const [stockDelta, setStockDelta] = useState('0');
   const [stockReason, setStockReason] = useState('Stock Opname / Koreksi Stok');
 
-  // Product Form Modal
+  // Product Form Modal + Connected MinSora ERP Product Picker
   const [editingProduct, setEditingProduct] = useState<POSProduct | null>(null);
   const [productModalOpen, setProductModalOpen] = useState(false);
+  const [erpPickerSearch, setErpPickerSearch] = useState('');
+  const [erpPickerCategory, setErpPickerCategory] = useState('');
+  const [selectedErpProduct, setSelectedErpProduct] = useState<Product | null>(null);
+  const [selectedErpDocId, setSelectedErpDocId] = useState<string | undefined>(undefined);
+  const [erpAutoFillNote, setErpAutoFillNote] = useState<string>('');
   const [pName, setPName] = useState('');
   const [pSku, setPSku] = useState('');
   const [pBarcode, setPBarcode] = useState('');
@@ -222,18 +253,133 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
     setCategoryDropdownOpen(false);
   };
 
+  const erpCategories = useMemo(() => {
+    const set = new Set<string>();
+    erpProducts.forEach((ep) => {
+      const cat = (ep.category || '').trim();
+      if (cat) set.add(cat);
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+  }, [erpProducts]);
+
+  const filteredErpProducts = useMemo(() => {
+    const q = erpPickerSearch.trim().toLowerCase();
+    return erpProducts.filter((ep) => {
+      if (erpPickerCategory && (ep.category || '').trim() !== erpPickerCategory) return false;
+      if (!q) return true;
+      const text = `${ep.name} ${ep.code} ${ep.category} ${ep.subCategory} ${ep.unit}`.toLowerCase();
+      return text.includes(q);
+    });
+  }, [erpProducts, erpPickerSearch, erpPickerCategory]);
+
+  const getLatestHppForErpProduct = (ep: Product): HPPHistoryItem | undefined => {
+    const matches = erpHppHistory.filter(
+      (h) =>
+        h.productId === ep.id ||
+        h.productName.trim().toLowerCase() === ep.name.trim().toLowerCase()
+    );
+    if (matches.length === 0) return undefined;
+    return [...matches].sort((a, b) => {
+      const dCmp = (b.date || '').localeCompare(a.date || '');
+      if (dCmp !== 0) return dCmp;
+      return (Number(b.id) || 0) - (Number(a.id) || 0);
+    })[0];
+  };
+
+  const resolveStockForErpProduct = (ep: Product): number => {
+    if (typeof ep.stock === 'number' && !Number.isNaN(ep.stock)) {
+      return Math.max(0, ep.stock);
+    }
+    const producedSum = erpProductions
+      .filter(
+        (pr) =>
+          (ep.code && pr.productCode && pr.productCode.toLowerCase() === ep.code.toLowerCase()) ||
+          pr.productName.trim().toLowerCase() === ep.name.trim().toLowerCase()
+      )
+      .reduce((sum, pr) => sum + (Number(pr.qty) || 0), 0);
+    return Math.max(0, producedSum);
+  };
+
+  const handleSelectErpProductForForm = async (ep: Product) => {
+    setSelectedErpProduct(ep);
+    setSelectedErpDocId(ep._docId);
+
+    const resolvedName = ep.name.trim();
+    const resolvedSku = (ep.code || `MS-${ep.id}`).trim();
+    const resolvedBarcode = generateEan13Barcode(`${resolvedSku}-${ep.id}`);
+    const resolvedCategory = (ep.category || ep.subCategory || 'Umum').trim();
+    const resolvedUnit = (ep.unit || 'Pcs').trim();
+    const latestHpp = getLatestHppForErpProduct(ep);
+
+    const resolvedHpp =
+      typeof ep.hpp === 'number' && ep.hpp > 0
+        ? Math.round(ep.hpp)
+        : latestHpp
+        ? Math.max(0, Math.round(Number(latestHpp.unit) || 0))
+        : 0;
+
+    const resolvedPrice =
+      typeof ep.sellingPrice === 'number' && ep.sellingPrice > 0
+        ? Math.round(ep.sellingPrice)
+        : latestHpp
+        ? Math.max(
+            0,
+            Math.round(
+              Number(latestHpp.selling) ||
+                (resolvedHpp > 0 ? resolvedHpp / (1 - (Number(latestHpp.margin) || 30) / 100) : 0)
+            )
+          )
+        : resolvedHpp > 0
+        ? Math.round(resolvedHpp / 0.7)
+        : 0;
+
+    const resolvedStock = resolveStockForErpProduct(ep);
+    const resolvedMinStock =
+      typeof ep.minStock === 'number' && !Number.isNaN(ep.minStock)
+        ? Math.max(0, Math.round(ep.minStock))
+        : resolvedStock >= 50
+        ? 10
+        : 5;
+
+    setPName(resolvedName);
+    setPSku(resolvedSku);
+    setPBarcode(resolvedBarcode);
+    setPUnit(resolvedUnit);
+    setPHpp(String(resolvedHpp));
+    setPPrice(String(resolvedPrice));
+    setPStock(String(resolvedStock));
+    setPMinStock(String(resolvedMinStock));
+    if (ep.formula && !pRawMaterialNote) {
+      setPRawMaterialNote(ep.formula);
+    }
+
+    const existsInCats = availableCategories.some(
+      (c) => c.toLowerCase() === resolvedCategory.toLowerCase()
+    );
+    await handleSelectOrAddCategory(resolvedCategory, !existsInCats);
+
+    setErpAutoFillNote(
+      `Semua kolom (Nama, SKU, Barcode EAN-13, Kategori, Satuan, Harga Jual ${rupiah(resolvedPrice)}, HPP ${rupiah(resolvedHpp)}, Stok ${resolvedStock}, Batas Tipis ${resolvedMinStock}) terisi otomatis dari Daftar Produk MinSora.`
+    );
+  };
+
   const openNewProduct = () => {
     if (!canEditProduct) return;
     setEditingProduct(null);
+    setSelectedErpProduct(null);
+    setSelectedErpDocId(undefined);
+    setErpPickerSearch('');
+    setErpPickerCategory('');
+    setErpAutoFillNote('');
     setPName('');
     setPSku(`MS-${String(products.length + 1).padStart(3, '0')}`);
-    setPBarcode('');
+    setPBarcode(generateEan13Barcode(`NEW-${Date.now()}`));
     setPCategory('Makanan');
     setCategorySearch('');
     setCategoryDropdownOpen(false);
     setPPrice('');
     setPHpp('');
-    setPStock('20');
+    setPStock('0');
     setPMinStock('5');
     setPUnit('Pcs');
     setPImage(undefined);
@@ -246,9 +392,16 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
   const openEditProduct = (p: POSProduct) => {
     if (!canEditProduct) return;
     setEditingProduct(p);
+    setSelectedErpProduct(
+      p.erpProductId ? erpProducts.find((ep) => ep.id === p.erpProductId) || null : null
+    );
+    setSelectedErpDocId(p.erpDocId);
+    setErpPickerSearch('');
+    setErpPickerCategory('');
+    setErpAutoFillNote('');
     setPName(p.name);
     setPSku(p.sku);
-    setPBarcode(p.barcode);
+    setPBarcode(p.barcode || generateEan13Barcode(p.sku || p.id));
     setPCategory(p.category || 'Umum');
     setCategorySearch('');
     setCategoryDropdownOpen(false);
@@ -281,19 +434,23 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
   const handleSaveProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pName.trim() || !canEditProduct) return;
+    const finalSku = pSku.trim() || `SKU-${Date.now().toString().slice(-4)}`;
+    const finalBarcode = pBarcode.trim() || generateEan13Barcode(finalSku);
     const item: POSProduct = {
       id: editingProduct?.id || `pos-p-${Date.now()}`,
       tenant_id: tenantId,
       branch_id: editingProduct?.branch_id || activeBranch.id,
       name: pName.trim(),
-      sku: pSku.trim() || `SKU-${Date.now().toString().slice(-4)}`,
-      barcode: pBarcode.trim(),
+      sku: finalSku,
+      barcode: finalBarcode,
       category: pCategory.trim() || 'Umum',
       price: Math.max(0, Number(pPrice) || 0),
       hpp: canViewHPP ? Math.max(0, Number(pHpp) || 0) : editingProduct?.hpp || 0,
       stock: canEditStockManual ? Math.max(0, Number(pStock) || 0) : editingProduct?.stock || 0,
       minStock: Math.max(0, Number(pMinStock) || 0),
       unit: pUnit.trim() || 'Pcs',
+      erpProductId: selectedErpProduct?.id ?? editingProduct?.erpProductId,
+      erpDocId: selectedErpDocId ?? editingProduct?.erpDocId,
       multiUnits: pMultiUnits,
       requiresImei: pRequiresImei,
       rawMaterialNote: pRawMaterialNote.trim() || undefined,
@@ -318,21 +475,32 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
     for (const ep of erpProducts) {
       const code = (ep.code || `ERP-${ep.id}`).trim();
       if (existingSkus.has(code.toLowerCase())) continue;
-      const latestHpp = erpHppHistory.find(
-        (h) => h.productId === ep.id || h.productName === ep.name
-      );
+      const latestHpp = getLatestHppForErpProduct(ep);
+      const resolvedHpp =
+        typeof ep.hpp === 'number' && ep.hpp > 0
+          ? Math.round(ep.hpp)
+          : latestHpp
+          ? Math.round(Number(latestHpp.unit) || 0)
+          : 0;
+      const resolvedPrice =
+        typeof ep.sellingPrice === 'number' && ep.sellingPrice > 0
+          ? Math.round(ep.sellingPrice)
+          : latestHpp
+          ? Math.round(Number(latestHpp.selling) || 0)
+          : 0;
+      const resolvedStock = resolveStockForErpProduct(ep);
       toImport.push({
         id: `pos-erp-${ep.id}-${Date.now()}`,
         tenant_id: tenantId,
         branch_id: activeBranch.id,
         sku: code,
-        barcode: code,
+        barcode: generateEan13Barcode(`${code}-${ep.id}`),
         name: ep.name,
         category: ep.category || 'Umum',
-        price: latestHpp ? Math.round(latestHpp.selling) : 20000,
-        hpp: latestHpp ? Math.round(latestHpp.unit) : 10000,
-        stock: typeof ep.stock === 'number' ? ep.stock : 25,
-        minStock: 5,
+        price: resolvedPrice,
+        hpp: resolvedHpp,
+        stock: resolvedStock,
+        minStock: typeof ep.minStock === 'number' ? Math.max(0, ep.minStock) : resolvedStock >= 50 ? 10 : 5,
         unit: ep.unit || 'Pcs',
         erpProductId: ep.id,
         erpDocId: ep._docId,
@@ -587,6 +755,20 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
                 <span>Stok Tipis ({lowStockCount})</span>
               </button>
 
+              {products.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBarcodeTargetProduct(null);
+                    setBarcodeModalOpen(true);
+                  }}
+                  className="min-h-[44px] px-3 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Printer className="w-4 h-4" />
+                  <span>Cetak Barcode</span>
+                </button>
+              )}
+
               {canEditProduct && (
                 <>
                   <button
@@ -629,7 +811,7 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
                     className="min-h-[44px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Tambah Produk</span>
+                    <span>Tambah Produk POS</span>
                   </button>
                 </>
               )}
@@ -681,43 +863,51 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
                         </>
                       )}
                     </div>
-                    {(canEditProduct || canEditStockManual) && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-                        {canEditStockManual && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBarcodeTargetProduct(p);
+                          setBarcodeModalOpen(true);
+                        }}
+                        className="min-h-[38px] px-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <QrCode className="w-3.5 h-3.5" /> Barcode
+                      </button>
+                      {canEditStockManual && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setStockTarget(p);
+                            setStockDelta('0');
+                            setStockReason('Stock Opname / Koreksi Stok');
+                          }}
+                          className="min-h-[38px] px-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <ArrowUpDown className="w-3.5 h-3.5" /> Stok
+                        </button>
+                      )}
+                      {canEditProduct && (
+                        <>
                           <button
                             type="button"
-                            onClick={() => {
-                              setStockTarget(p);
-                              setStockDelta('0');
-                              setStockReason('Stock Opname / Koreksi Stok');
-                            }}
-                            className="min-h-[38px] px-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                            onClick={() => openEditProduct(p)}
+                            className="min-h-[38px] px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
                           >
-                            <ArrowUpDown className="w-3.5 h-3.5" /> Stok
+                            <Edit3 className="w-3.5 h-3.5" /> Edit
                           </button>
-                        )}
-                        {canEditProduct && (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => openEditProduct(p)}
-                              className="min-h-[38px] px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                            >
-                              <Edit3 className="w-3.5 h-3.5" /> Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setConfirmDelete({ kind: 'product', id: p.id, label: p.name })
-                              }
-                              className="min-h-[38px] px-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" /> Hapus
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmDelete({ kind: 'product', id: p.id, label: p.name })
+                            }
+                            className="min-h-[38px] px-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" /> Hapus
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               );
@@ -995,6 +1185,158 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
               </button>
             </div>
             <form onSubmit={handleSaveProductSubmit} className="p-4 overflow-y-auto space-y-3">
+              {/* Connected Selector to Master Produk MinSora */}
+              <div className="p-3 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-black text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+                      <Layers className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Pilih dari Daftar Produk MinSora</span>
+                    </p>
+                    <p className="text-[10px] text-emerald-700/90 dark:text-emerald-300/80">
+                      Cari atau filter produk MinSora — seluruh data form terisi otomatis.
+                    </p>
+                  </div>
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 shrink-0">
+                    {erpProducts.length} Produk
+                  </span>
+                </div>
+
+                {erpProducts.length === 0 ? (
+                  <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl px-3 py-2">
+                    Belum ada produk di modul Daftar Produk MinSora. Anda tetap dapat mengisi form secara manual.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                      <div className="sm:col-span-7 relative">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={erpPickerSearch}
+                          onChange={(e) => setErpPickerSearch(e.target.value)}
+                          placeholder="Cari nama, SKU, satuan produk MinSora..."
+                          className="w-full min-h-[40px] rounded-xl border border-emerald-200 dark:border-emerald-700 bg-white dark:bg-slate-900 pl-8 pr-7 text-base sm:text-xs outline-none focus:border-emerald-500"
+                        />
+                        {erpPickerSearch && (
+                          <button
+                            type="button"
+                            onClick={() => setErpPickerSearch('')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 cursor-pointer"
+                            aria-label="Hapus pencarian produk MinSora"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                      <div className="sm:col-span-5">
+                        <select
+                          value={erpPickerCategory}
+                          onChange={(e) => setErpPickerCategory(e.target.value)}
+                          className="w-full min-h-[40px] rounded-xl border border-emerald-200 dark:border-emerald-700 bg-white dark:bg-slate-900 px-2.5 text-base sm:text-xs font-semibold outline-none focus:border-emerald-500"
+                        >
+                          <option value="">Semua Kategori ({erpProducts.length})</option>
+                          {erpCategories.map((cat) => (
+                            <option key={cat} value={cat}>
+                              {cat}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <select
+                      value={selectedErpProduct ? String(selectedErpProduct.id) : ''}
+                      onChange={(e) => {
+                        const found = filteredErpProducts.find(
+                          (ep) => String(ep.id) === e.target.value
+                        );
+                        if (found) handleSelectErpProductForForm(found);
+                      }}
+                      className="w-full min-h-[40px] rounded-xl border border-emerald-200 dark:border-emerald-700 bg-white dark:bg-slate-900 px-3 text-base sm:text-xs font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-emerald-500"
+                    >
+                      <option value="">
+                        -- Seleksi Cepat dari Daftar Produk ({filteredErpProducts.length} tersedia) --
+                      </option>
+                      {filteredErpProducts.map((ep) => (
+                        <option key={ep.id} value={String(ep.id)}>
+                          {ep.name} ({ep.code || `MS-${ep.id}`}) • {ep.category || 'Umum'} • Stok:{' '}
+                          {resolveStockForErpProduct(ep)} {ep.unit || 'Pcs'}
+                        </option>
+                      ))}
+                    </select>
+
+                    <div className="max-h-40 overflow-y-auto space-y-1.5 pr-0.5">
+                      {filteredErpProducts.length === 0 ? (
+                        <p className="text-[11px] text-slate-500 text-center py-2">
+                          Produk MinSora tidak ditemukan.
+                        </p>
+                      ) : (
+                        filteredErpProducts.map((ep) => {
+                          const isSelected = selectedErpProduct?.id === ep.id;
+                          const alreadyInPos = products.some(
+                            (posP) =>
+                              posP.erpProductId === ep.id ||
+                              posP.sku.toLowerCase() === (ep.code || '').trim().toLowerCase()
+                          );
+                          const hppInfo = getLatestHppForErpProduct(ep);
+                          const previewPrice =
+                            typeof ep.sellingPrice === 'number' && ep.sellingPrice > 0
+                              ? ep.sellingPrice
+                              : hppInfo?.selling || 0;
+                          const erpStock = resolveStockForErpProduct(ep);
+                          return (
+                            <button
+                              key={ep.id}
+                              type="button"
+                              onClick={() => handleSelectErpProductForForm(ep)}
+                              className={`w-full p-2.5 rounded-xl border text-left transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#059669] border-[#059669] text-white shadow-xs'
+                                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                              }`}
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-extrabold truncate">{ep.name}</span>
+                                  {alreadyInPos && !isSelected && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">
+                                      Sudah di POS
+                                    </span>
+                                  )}
+                                </div>
+                                <p
+                                  className={`text-[10px] truncate mt-0.5 ${
+                                    isSelected ? 'text-emerald-100' : 'text-slate-500'
+                                  }`}
+                                >
+                                  {ep.code} • {ep.category || 'Umum'} • {ep.unit || 'Pcs'} • Stok: {erpStock}
+                                  {previewPrice > 0 ? ` • Jual: ${rupiah(previewPrice)}` : ''}
+                                </p>
+                              </div>
+                              <span
+                                className={`text-[10px] font-extrabold shrink-0 ${
+                                  isSelected ? 'text-white' : 'text-emerald-600'
+                                }`}
+                              >
+                                {isSelected ? 'Terpilih ✓' : 'Pilih'}
+                              </span>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {erpAutoFillNote && (
+                      <div className="text-[11px] font-semibold text-emerald-800 dark:text-emerald-200 bg-white/90 dark:bg-slate-900/90 border border-emerald-200 dark:border-emerald-700 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>{erpAutoFillNote}</span>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
               <div className="flex items-center gap-3">
                 <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
                   {pImage ? (
@@ -1042,14 +1384,47 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold mb-1">Barcode (EAN/QR)</label>
-                  <input
-                    type="text"
-                    value={pBarcode}
-                    onChange={(e) => setPBarcode(e.target.value)}
-                    placeholder="Opsional"
-                    className="w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-base sm:text-sm outline-none focus:border-emerald-500"
-                  />
+                  <label className="block text-xs font-bold mb-1">Barcode (Otomatis EAN-13)</label>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={pBarcode}
+                      onChange={(e) => setPBarcode(e.target.value)}
+                      placeholder="Otomatis terisi"
+                      className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-base sm:text-sm font-mono outline-none focus:border-emerald-500"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPBarcode(generateEan13Barcode(`${pSku}-${pName}-${Date.now()}`))
+                      }
+                      title="Generate ulang barcode EAN-13"
+                      aria-label="Generate ulang barcode"
+                      className="min-h-[44px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-200 cursor-pointer shrink-0"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                    </button>
+                    {editingProduct && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBarcodeTargetProduct({
+                            ...editingProduct,
+                            name: pName.trim() || editingProduct.name,
+                            sku: pSku.trim() || editingProduct.sku,
+                            barcode: pBarcode.trim() || editingProduct.barcode,
+                            price: Number(pPrice) || editingProduct.price
+                          });
+                          setBarcodeModalOpen(true);
+                        }}
+                        title="Cetak stiker barcode thermal"
+                        aria-label="Cetak barcode produk"
+                        className="min-h-[44px] min-w-[40px] rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-700 flex items-center justify-center text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer shrink-0"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -1582,6 +1957,15 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
           </div>
         </div>
       )}
+
+      {/* Modal Cetak Barcode Produk Thermal & Label */}
+      <POSBarcodePrintModal
+        isOpen={barcodeModalOpen}
+        onClose={() => setBarcodeModalOpen(false)}
+        products={products}
+        initialProduct={barcodeTargetProduct}
+        storeName={settings.storeName}
+      />
     </div>
   );
 };

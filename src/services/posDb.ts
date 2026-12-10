@@ -126,6 +126,15 @@ export const DEFAULT_POS_SETTINGS: POSSettings = {
   receiptHeader: 'Terima kasih telah berbelanja!',
   receiptFooter: 'Barang yang sudah dibeli dapat diretur sesuai S&K.\nPowered by MinSora ERP',
   paperWidth: '58mm',
+  qrisConfig: {
+    enabled: true,
+    merchantName: '',
+    providerName: '',
+    nmid: '',
+    instructionNote: 'Scan QRIS, masukkan nominal tagihan, lalu tunjukkan bukti bayar ke kasir.',
+    showOnCheckout: true,
+    autoOpenModalOnSelect: false
+  },
   pointsEarnPerSpend: 10000,
   pointRedeemValue: 100,
   vipDiscountPct: 5,

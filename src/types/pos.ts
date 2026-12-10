@@ -307,6 +307,17 @@ export interface POSHeldBill {
   createdAt: string;
 }
 
+export interface POSQrisConfig {
+  enabled: boolean;
+  merchantName: string;
+  providerName?: string;
+  nmid?: string;
+  imageDataUrl?: string;
+  instructionNote?: string;
+  showOnCheckout: boolean;
+  autoOpenModalOnSelect?: boolean;
+}
+
 export interface POSSettings {
   id: string;
   tenant_id: string;
@@ -318,6 +329,7 @@ export interface POSSettings {
   receiptFooter: string;
   paperWidth: POSPaperWidth;
   logoDataUrl?: string;
+  qrisConfig?: POSQrisConfig;
   pointsEarnPerSpend: number;
   pointRedeemValue: number;
   vipDiscountPct: number;

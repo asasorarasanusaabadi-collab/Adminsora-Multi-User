@@ -43,7 +43,7 @@ import { ProductsView } from './components/ProductsView';
 import { ProductImportView } from './components/ProductImportView';
 import { IngredientsView } from './components/IngredientsView';
 import { IngredientImportView } from './components/IngredientImportView';
-import { ProductionView } from './components/ProductionView';
+import { ProductionView, ProductionUsedMaterial } from './components/ProductionView';
 import { PurchasesView } from './components/PurchasesView';
 import { HPPView } from './components/HPPView';
 import { SalesView } from './components/SalesView';
@@ -908,19 +908,117 @@ function AppContent() {
     logActivity('Reset Master Bahan', 'Mereset dan mengosongkan seluruh data bahan baku (0 bahan)');
   };
 
-  // 3. Production Handlers
-  const handleSaveProduction = (batch: Omit<ProductionBatch, 'id'>) => {
+  // 3. Production Handlers (also deducts used ingredients from Daftar Bahan & updates product stock)
+  const handleSaveProduction = (
+    batch: Omit<ProductionBatch, 'id'>,
+    usedMaterials?: ProductionUsedMaterial[]
+  ) => {
     const uid = firebaseUser?.uid;
     if (!uid) return;
     const newId = Date.now();
-    const newBatch: ProductionBatch = { ...batch, id: newId, userId: uid };
+    const validMaterials = (usedMaterials || []).filter((m) => Number(m.qtyUsed) > 0);
+    const materialSummary =
+      validMaterials.length > 0
+        ? `Bahan terpakai: ${validMaterials
+            .map((m) => `${m.ingredientName} (${m.qtyUsed} ${m.unit})`)
+            .join(', ')}`
+        : '';
+    const mergedNotes = [batch.notes?.trim(), materialSummary].filter(Boolean).join(' • ').slice(0, 990);
+
+    const newBatch: ProductionBatch = {
+      ...batch,
+      notes: mergedNotes,
+      id: newId,
+      userId: uid
+    };
     setProductions((prev) => [newBatch, ...prev]);
     saveEntityToCloud('productions', newBatch, uid).catch((e) =>
       console.warn('Cloud sync error:', e)
     );
+
+    // Automatically deduct used ingredients stock from Daftar Bahan
+    if (validMaterials.length > 0) {
+      const deductById = new Map<number, number>();
+      const deductByName = new Map<string, number>();
+      for (const m of validMaterials) {
+        const amt = Number(m.qtyUsed) || 0;
+        if (amt <= 0) continue;
+        deductById.set(m.ingredientId, (deductById.get(m.ingredientId) || 0) + amt);
+        deductByName.set(
+          m.ingredientName.trim().toLowerCase(),
+          (deductByName.get(m.ingredientName.trim().toLowerCase()) || 0) + amt
+        );
+      }
+
+      const ingredientsToSync: Ingredient[] = [];
+      const nextIngredients = ingredients.map((ing) => {
+        const deduct =
+          deductById.get(ing.id) ??
+          deductByName.get(ing.name.trim().toLowerCase()) ??
+          0;
+        if (deduct <= 0) return ing;
+        const nextStock = Math.max(
+          0,
+          Math.round(((Number(ing.stock) || 0) - deduct) * 1000) / 1000
+        );
+        const updatedIng: Ingredient = {
+          ...ing,
+          stock: nextStock,
+          userId: uid
+        };
+        ingredientsToSync.push(updatedIng);
+        return updatedIng;
+      });
+
+      setIngredients(nextIngredients);
+      safeSetStorageForUser(uid, 'ingredients', nextIngredients);
+      ingredientsToSync.forEach((updatedIng) => {
+        saveEntityToCloud('ingredients', updatedIng, uid).catch((e) =>
+          console.warn('Cloud sync error (ingredient stock deduct):', e)
+        );
+      });
+    }
+
+    // Also increment finished product central stock
+    const producedQty = Math.max(0, Number(batch.qty) || 0);
+    if (producedQty > 0) {
+      let matchedOnce = false;
+      const productsToSync: Product[] = [];
+      const nextProducts = products.map((prod) => {
+        if (matchedOnce) return prod;
+        const matchesCode =
+          batch.productCode &&
+          prod.code &&
+          prod.code.trim().toLowerCase() === batch.productCode.trim().toLowerCase();
+        const matchesName =
+          prod.name.trim().toLowerCase() === batch.productName.trim().toLowerCase();
+        if (!matchesCode && !matchesName) return prod;
+        matchedOnce = true;
+        const updatedProd: Product = {
+          ...prod,
+          stock: Math.round(((Number(prod.stock) || 0) + producedQty) * 1000) / 1000,
+          userId: uid
+        };
+        productsToSync.push(updatedProd);
+        return updatedProd;
+      });
+
+      if (productsToSync.length > 0) {
+        setProducts(nextProducts);
+        safeSetStorageForUser(uid, 'products', nextProducts);
+        productsToSync.forEach((updatedProd) => {
+          saveEntityToCloud('products', updatedProd, uid).catch((e) =>
+            console.warn('Cloud sync error (product stock increment):', e)
+          );
+        });
+      }
+    }
+
     logActivity(
       'Produksi Batch',
-      `Mencetak batch ${batch.batch} untuk "${batch.productName}" sebanyak ${batch.qty} unit`
+      validMaterials.length > 0
+        ? `Mencetak batch ${batch.batch} untuk "${batch.productName}" (${batch.qty} unit) & memotong stok ${validMaterials.length} bahan baku`
+        : `Mencetak batch ${batch.batch} untuk "${batch.productName}" sebanyak ${batch.qty} unit`
     );
   };
 
@@ -1055,6 +1153,28 @@ function AppContent() {
     saveEntityToCloud('hppHistory', newItem, uid).catch((e) =>
       console.warn('Cloud sync error:', e)
     );
+
+    // Sync HPP & recommended sellingPrice back to matching Master Product
+    const matchedProd = products.find(
+      (p) =>
+        p.id === item.productId ||
+        p.name.trim().toLowerCase() === item.productName.trim().toLowerCase()
+    );
+    if (matchedProd) {
+      const updatedProd: Product = {
+        ...matchedProd,
+        hpp: Math.round(Number(item.unit) || 0),
+        sellingPrice: Math.round(Number(item.selling) || 0),
+        userId: uid
+      };
+      const nextProducts = products.map((p) => (p.id === matchedProd.id ? updatedProd : p));
+      setProducts(nextProducts);
+      safeSetStorageForUser(uid, 'products', nextProducts);
+      saveEntityToCloud('products', updatedProd, uid).catch((e) =>
+        console.warn('Cloud sync error (product HPP sync):', e)
+      );
+    }
+
     logActivity(
       'Kalkulasi HPP',
       `Menghitung HPP "${item.productName}" (HPP: Rp ${item.unit.toLocaleString()}, Jual: Rp ${item.selling.toLocaleString()})`
@@ -1753,6 +1873,7 @@ function AppContent() {
           {currentPage === 'production' && (
             <ProductionView
               products={products}
+              ingredients={ingredients}
               productions={productions}
               companyProfile={resolvedCompanyProfile}
               businessName={businessName}
@@ -1810,6 +1931,7 @@ function AppContent() {
               erpProducts={products}
               erpHppHistory={hppHistory}
               erpIngredients={ingredients}
+              erpProductions={productions}
               isAuthenticated={true}
               onDeleteSyncedPOSTransactions={handleDeleteSyncedPOSTransactions}
               onExitToDashboard={() => setCurrentPage('dashboard')}

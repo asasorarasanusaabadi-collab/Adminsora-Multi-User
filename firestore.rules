@@ -138,7 +138,7 @@ service cloud.firestore {
 
     function isValidProduct(data) {
       return data.keys().hasAll(['id', 'name', 'code', 'userId']) &&
-        data.keys().hasOnly(['id', 'no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'stock', 'userId']) &&
+        data.keys().hasOnly(['id', 'no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'stock', 'sellingPrice', 'hpp', 'minStock', 'userId']) &&
         isResourceOwner(data) &&
         data.id is number &&
         isOptNum(data, 'no') &&
@@ -152,7 +152,10 @@ service cloud.firestore {
         isOptStr(data, 'pack', 200) &&
         isOptStr(data, 'group', 100) &&
         isOptNum(data, 'shelf') &&
-        isOptNum(data, 'stock');
+        isOptNum(data, 'stock') &&
+        isOptNum(data, 'sellingPrice') &&
+        isOptNum(data, 'hpp') &&
+        isOptNum(data, 'minStock');
     }
 
     function isValidIngredient(data) {
@@ -391,7 +394,7 @@ service cloud.firestore {
       allow get: if isValidId(productId) && (isResourceOwner(existing()) || isSuperAdmin());
       allow list: if isResourceOwner(resource.data) || isSuperAdmin();
       allow create: if isValidId(productId) && isSignedIn() && isValidProduct(incoming());
-      allow update: if isValidId(productId) && isSignedIn() && isValidProduct(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'stock']);
+      allow update: if isValidId(productId) && isSignedIn() && isValidProduct(incoming()) && isResourceOwner(existing()) && userIdImmutable() && incoming().diff(existing()).affectedKeys().hasOnly(['no', 'name', 'code', 'category', 'categoryCode', 'subCategory', 'unit', 'formula', 'pack', 'group', 'shelf', 'stock', 'sellingPrice', 'hpp', 'minStock']);
       allow delete: if isValidId(productId) && isResourceOwner(existing());
     }
 

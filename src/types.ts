@@ -46,6 +46,9 @@ export interface Product {
   group: string;
   shelf: number; // shelf life in days
   stock?: number;
+  sellingPrice?: number;
+  hpp?: number;
+  minStock?: number;
   userId?: string;
   _docId?: string;
 }

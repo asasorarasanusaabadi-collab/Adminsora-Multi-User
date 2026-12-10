@@ -12,7 +12,7 @@ import {
   X
 } from 'lucide-react';
 import { POSSettings, POSTransaction } from '../../types/pos';
-import { HPPHistoryItem, Ingredient, Product } from '../../types';
+import { HPPHistoryItem, Ingredient, Product, ProductionBatch } from '../../types';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { POSProvider, usePOS } from '../../context/POSContext';
 import { BranchSwitcher } from './BranchSwitcher';
@@ -37,6 +37,7 @@ interface KasirMinsoraViewProps {
   erpProducts?: Product[];
   erpHppHistory?: HPPHistoryItem[];
   erpIngredients?: Ingredient[];
+  erpProductions?: ProductionBatch[];
   isAuthenticated?: boolean;
   onSyncTransactionsToERP?: (unsyncedTxs: POSTransaction[]) => Promise<string[]>;
   onDeleteSyncedPOSTransactions?: (deletedTxs: POSTransaction[]) => Promise<void>;
@@ -51,6 +52,7 @@ const KasirMinsoraShell: React.FC<
     | 'erpProducts'
     | 'erpHppHistory'
     | 'erpIngredients'
+    | 'erpProductions'
     | 'onExitStandalonePOS'
     | 'onExitToDashboard'
     | 'onLogout'
@@ -59,6 +61,7 @@ const KasirMinsoraShell: React.FC<
   erpProducts = [],
   erpHppHistory = [],
   erpIngredients = [],
+  erpProductions = [],
   onExitStandalonePOS,
   onExitToDashboard,
   onLogout
@@ -335,6 +338,7 @@ const KasirMinsoraShell: React.FC<
                 erpProducts={erpProducts}
                 erpHppHistory={erpHppHistory}
                 erpIngredients={erpIngredients}
+                erpProductions={erpProductions}
                 customCategories={settings.customCategories}
                 onAddCustomCategory={addCustomCategory}
                 onSaveProduct={saveProduct}
@@ -464,6 +468,7 @@ export const KasirMinsoraView: React.FC<KasirMinsoraViewProps> = ({
   erpProducts = [],
   erpHppHistory = [],
   erpIngredients = [],
+  erpProductions = [],
   isAuthenticated = false,
   onSyncTransactionsToERP,
   onDeleteSyncedPOSTransactions,
@@ -485,6 +490,7 @@ export const KasirMinsoraView: React.FC<KasirMinsoraViewProps> = ({
         erpProducts={erpProducts}
         erpHppHistory={erpHppHistory}
         erpIngredients={erpIngredients}
+        erpProductions={erpProductions}
         onExitStandalonePOS={onExitStandalonePOS}
         onExitToDashboard={onExitToDashboard}
         onLogout={onLogout}

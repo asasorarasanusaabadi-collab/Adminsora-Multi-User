@@ -348,6 +348,129 @@ export async function testPrintBluetooth(settings: POSSettings): Promise<string>
   return printReceiptViaBluetooth(sampleTx, settings);
 }
 
+export interface ThermalBarcodeLabelJob {
+  name: string;
+  barcode: string;
+  sku?: string;
+  price: number;
+  qty: number;
+}
+
+function isValidEan13Digits(code: string): boolean {
+  if (!/^\d{13}$/.test(code)) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const d = Number(code[i]);
+    sum += i % 2 === 0 ? d : d * 3;
+  }
+  const check = (10 - (sum % 10)) % 10;
+  return check === Number(code[12]);
+}
+
+function encodeEscPosBarcodeLabels(
+  jobs: ThermalBarcodeLabelJob[],
+  options: {
+    showStoreName?: boolean;
+    storeName?: string;
+    showPrice?: boolean;
+    showSku?: boolean;
+    paperWidth?: '58mm' | '80mm';
+  }
+): Uint8Array {
+  const cols = options.paperWidth === '80mm' ? 48 : 32;
+  const bytes: number[] = [];
+
+  const pushCmd = (...cmd: number[]) => bytes.push(...cmd);
+  const pushText = (txt: string) => {
+    const clean = sanitizeAscii(txt);
+    for (let i = 0; i < clean.length; i++) {
+      bytes.push(clean.charCodeAt(i) & 0xff);
+    }
+    bytes.push(0x0a);
+  };
+
+  // ESC @ (Init)
+  pushCmd(0x1b, 0x40);
+
+  for (const job of jobs) {
+    const count = Math.max(1, Math.min(200, Math.round(job.qty || 1)));
+    const code = sanitizeAscii((job.barcode || job.sku || '').trim());
+    if (!code) continue;
+
+    for (let c = 0; c < count; c++) {
+      // Align Center
+      pushCmd(0x1b, 0x61, 0x01);
+
+      if (options.showStoreName && options.storeName) {
+        pushText(options.storeName.slice(0, cols));
+      }
+
+      // Bold Product Name
+      pushCmd(0x1b, 0x45, 0x01);
+      for (const l of wrapTextLines(job.name, cols).slice(0, 2)) {
+        pushText(l);
+      }
+      pushCmd(0x1b, 0x45, 0x00);
+
+      if (options.showPrice) {
+        pushCmd(0x1b, 0x45, 0x01);
+        pushText(rupiah(job.price));
+        pushCmd(0x1b, 0x45, 0x00);
+      }
+
+      if (options.showSku && job.sku) {
+        pushText(`SKU: ${job.sku}`);
+      }
+
+      // Barcode settings: HRI below (2), Font A (0), Height 64, Width 2
+      pushCmd(0x1d, 0x48, 0x02);
+      pushCmd(0x1d, 0x66, 0x00);
+      pushCmd(0x1d, 0x68, 64);
+      pushCmd(0x1d, 0x77, options.paperWidth === '80mm' ? 3 : 2);
+
+      if (isValidEan13Digits(code)) {
+        // GS k 67 12 <12 digits> (EAN13)
+        pushCmd(0x1d, 0x6b, 67, 12);
+        for (let i = 0; i < 12; i++) {
+          bytes.push(code.charCodeAt(i) & 0xff);
+        }
+      } else {
+        // GS k 73 len { B <code128>
+        const safeCode = code.slice(0, 24);
+        pushCmd(0x1d, 0x6b, 73, safeCode.length + 2, 0x7b, 0x42);
+        for (let i = 0; i < safeCode.length; i++) {
+          bytes.push(safeCode.charCodeAt(i) & 0xff);
+        }
+      }
+
+      pushText('');
+      pushText('--------------------------------'.slice(0, cols));
+      pushText('');
+    }
+  }
+
+  // Feed and partial cut
+  pushText('');
+  pushCmd(0x1d, 0x56, 0x42, 0x00);
+
+  return new Uint8Array(bytes);
+}
+
+export async function printBarcodeLabelsViaBluetooth(
+  jobs: ThermalBarcodeLabelJob[],
+  options: {
+    showStoreName?: boolean;
+    storeName?: string;
+    showPrice?: boolean;
+    showSku?: boolean;
+    paperWidth?: '58mm' | '80mm';
+  }
+): Promise<string> {
+  const bytes = encodeEscPosBarcodeLabels(jobs, options);
+  await writeBytesChunked(bytes);
+  return getConnectedPrinterName() || 'Printer Thermal Bluetooth';
+}
+
 export function normalizeWhatsAppPhone(phone?: string): string {
   const digits = (phone || '').replace(/\D/g, '');
   if (!digits) return '';

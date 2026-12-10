@@ -45,6 +45,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   const [formFormula, setFormFormula] = useState('FR-01');
   const [formPack, setFormPack] = useState('Lunch Box Sekat 4');
   const [formShelf, setFormShelf] = useState(1);
+  const [formStock, setFormStock] = useState<number>(0);
+  const [formSellingPrice, setFormSellingPrice] = useState<number>(0);
+  const [formHpp, setFormHpp] = useState<number>(0);
+  const [formMinStock, setFormMinStock] = useState<number>(5);
 
   const filteredProducts = products.filter((p) => {
     const text = `${p.name} ${p.code} ${p.category} ${p.subCategory} ${p.formula} ${p.pack}`.toLowerCase();
@@ -66,6 +70,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     setFormFormula(`FR-${String(products.length + 1).padStart(2, '0')}`);
     setFormPack('Lunch Box Sekat 4');
     setFormShelf(1);
+    setFormStock(0);
+    setFormSellingPrice(0);
+    setFormHpp(0);
+    setFormMinStock(5);
     setIsModalOpen(true);
   };
 
@@ -81,6 +89,10 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     setFormFormula(p.formula || 'FR-01');
     setFormPack(p.pack || 'Lunch Box Sekat 4');
     setFormShelf(p.shelf || 1);
+    setFormStock(Number(p.stock) || 0);
+    setFormSellingPrice(Number(p.sellingPrice) || 0);
+    setFormHpp(Number(p.hpp) || 0);
+    setFormMinStock(typeof p.minStock === 'number' ? p.minStock : 5);
     setIsModalOpen(true);
   };
 
@@ -101,7 +113,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         formula: formFormula,
         pack: formPack,
         group: formCategory,
-        shelf: Number(formShelf) || 1
+        shelf: Number(formShelf) || 1,
+        stock: Math.max(0, Number(formStock) || 0),
+        sellingPrice: Math.max(0, Number(formSellingPrice) || 0),
+        hpp: Math.max(0, Number(formHpp) || 0),
+        minStock: Math.max(0, Number(formMinStock) || 0)
       });
     } else {
       onAddProduct({
@@ -115,7 +131,11 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         formula: formFormula,
         pack: formPack,
         group: formCategory,
-        shelf: Number(formShelf) || 1
+        shelf: Number(formShelf) || 1,
+        stock: Math.max(0, Number(formStock) || 0),
+        sellingPrice: Math.max(0, Number(formSellingPrice) || 0),
+        hpp: Math.max(0, Number(formHpp) || 0),
+        minStock: Math.max(0, Number(formMinStock) || 0)
       });
     }
     setIsModalOpen(false);
@@ -607,6 +627,64 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   placeholder="e.g. Lunch Box Sekat 4 / Standing Pouch"
                   className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443]"
                 />
+              </div>
+
+              <div className="p-3 rounded-xl bg-[#f7faf8] border border-[#dcebe2] space-y-2.5">
+                <p className="text-[11px] font-extrabold text-[#087443]">
+                  Info Harga &amp; Stok (Terhubung Otomatis ke Kasir POS)
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Harga Jual (Rp)</label>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={formSellingPrice}
+                      onChange={(e) => setFormSellingPrice(Number(e.target.value))}
+                      placeholder="0"
+                      className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Modal / HPP (Rp)</label>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={formHpp}
+                      onChange={(e) => setFormHpp(Number(e.target.value))}
+                      placeholder="0"
+                      className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] tabular-nums"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Stok Tersedia</label>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={formStock}
+                      onChange={(e) => setFormStock(Number(e.target.value))}
+                      placeholder="0"
+                      className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] tabular-nums"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">Batas Stok Tipis</label>
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      value={formMinStock}
+                      onChange={(e) => setFormMinStock(Number(e.target.value))}
+                      placeholder="5"
+                      className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl p-2.5 text-base sm:text-xs outline-none focus:border-[#087443] tabular-nums"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">

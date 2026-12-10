@@ -3,6 +3,7 @@ import JsBarcode from 'jsbarcode';
 
 interface BarcodeRendererProps {
   value: string;
+  format?: 'CODE128' | 'EAN13' | 'AUTO';
   width?: number;
   height?: number;
   displayValue?: boolean;
@@ -12,8 +13,19 @@ interface BarcodeRendererProps {
   lineColor?: string;
 }
 
+function isValidEan13(code: string): boolean {
+  if (!/^\d{13}$/.test(code)) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    const d = Number(code[i]);
+    sum += i % 2 === 0 ? d : d * 3;
+  }
+  return (10 - (sum % 10)) % 10 === Number(code[12]);
+}
+
 export const BarcodeRenderer: React.FC<BarcodeRendererProps> = ({
   value,
+  format = 'CODE128',
   width = 1.3,
   height = 28,
   displayValue = false,
@@ -26,9 +38,15 @@ export const BarcodeRenderer: React.FC<BarcodeRendererProps> = ({
 
   useEffect(() => {
     if (svgRef.current && value) {
+      const resolvedFormat =
+        format === 'AUTO'
+          ? isValidEan13(value.trim())
+            ? 'EAN13'
+            : 'CODE128'
+          : format;
       try {
-        JsBarcode(svgRef.current, value, {
-          format: 'CODE128',
+        JsBarcode(svgRef.current, value.trim(), {
+          format: resolvedFormat,
           width,
           height,
           displayValue,
@@ -38,11 +56,25 @@ export const BarcodeRenderer: React.FC<BarcodeRendererProps> = ({
           lineColor,
           background: 'transparent'
         });
-      } catch (err) {
-        console.warn('[BarcodeRenderer] Failed to render barcode:', err);
+      } catch {
+        try {
+          JsBarcode(svgRef.current, value.trim(), {
+            format: 'CODE128',
+            width,
+            height,
+            displayValue,
+            fontSize,
+            font: 'monospace',
+            margin,
+            lineColor,
+            background: 'transparent'
+          });
+        } catch (err) {
+          console.warn('[BarcodeRenderer] Failed to render barcode:', err);
+        }
       }
     }
-  }, [value, width, height, displayValue, fontSize, margin, lineColor]);
+  }, [value, format, width, height, displayValue, fontSize, margin, lineColor]);
 
   return <svg ref={svgRef} className={className} />;
 };

@@ -58,6 +58,9 @@
         "pack": { "type": "string", "description": "Packaging description", "maxLength": 200 },
         "shelf": { "type": "number", "description": "Shelf life in days" },
         "stock": { "type": "number", "description": "Central finished-goods inventory stock synced from POS when enabled" },
+        "sellingPrice": { "type": "number", "description": "Default selling price in IDR for POS integration" },
+        "hpp": { "type": "number", "description": "Default unit COGS / HPP in IDR for POS integration" },
+        "minStock": { "type": "number", "description": "Low-stock alert threshold for POS integration" },
         "userId": { "type": "string", "description": "Owner Firebase Auth UID", "maxLength": 128 }
       },
       "required": ["id", "name", "code", "userId"]

@@ -1,10 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Product, ProductionBatch, CompanyProfile } from '../types';
+import { Product, Ingredient, ProductionBatch, CompanyProfile } from '../types';
 import { fmtDate, today, generateBatchCode, calculateED } from '../utils/formatters';
-import { Factory, Printer, Save, RotateCcw, Trash2, Download, AlertTriangle, CheckCircle2, X, Sliders, Eye, Check, Sparkles, Layers } from 'lucide-react';
+import { Factory, Printer, Save, RotateCcw, Trash2, Download, AlertTriangle, CheckCircle2, X, Sliders, Eye, Check, Sparkles, Layers, Plus, Wheat } from 'lucide-react';
 import { ReportPeriodModal } from './ReportPeriodModal';
 import { exportProductionPDF, exportProductionExcel } from '../utils/exportTemplates';
 import { ProductSearchSelect } from './ProductSearchSelect';
+import { IngredientSearchSelect } from './IngredientSearchSelect';
 import {
   LabelPrintModal,
   LabelStickerPreview,
@@ -18,18 +19,37 @@ import {
   LabelFontFamily
 } from './LabelPrintModal';
 
+export interface ProductionUsedMaterial {
+  ingredientId: number;
+  ingredientName: string;
+  qtyUsed: number;
+  unit: string;
+}
+
+interface ProductionMaterialRow {
+  rowId: string;
+  ingredientId: number;
+  qtyTotal: number;
+  qtyPerUnit: number;
+}
+
 interface ProductionViewProps {
   products: Product[];
+  ingredients?: Ingredient[];
   productions: ProductionBatch[];
   companyProfile?: CompanyProfile;
   businessName?: string;
-  onSaveProduction: (batch: Omit<ProductionBatch, 'id'>) => void;
+  onSaveProduction: (
+    batch: Omit<ProductionBatch, 'id'>,
+    usedMaterials?: ProductionUsedMaterial[]
+  ) => void;
   onDeleteProduction?: (target: ProductionBatch | number | string) => void | Promise<void>;
   onClearAllProductions?: () => void | Promise<void>;
 }
 
 export const ProductionView: React.FC<ProductionViewProps> = ({
   products,
+  ingredients = [],
   productions,
   companyProfile,
   businessName,
@@ -43,6 +63,9 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   const [prodDate, setProdDate] = useState<string>(today());
   const [buyer, setBuyer] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
+  const [usedRows, setUsedRows] = useState<ProductionMaterialRow[]>([]);
+  const [pickerIngName, setPickerIngName] = useState<string>('');
+  const [pickerQty, setPickerQty] = useState<string>('1');
 
   // Download PDF modal state
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
@@ -56,7 +79,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
 
   useEffect(() => {
     if (toastMessage) {
-      const t = setTimeout(() => setToastMessage(null), 3000);
+      const t = setTimeout(() => setToastMessage(null), 3500);
       return () => clearTimeout(t);
     }
   }, [toastMessage]);
@@ -64,6 +87,116 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
   const selectedProduct = useMemo(() => {
     return products.find((p) => p.id === Number(selectedProductId)) || products[0];
   }, [products, selectedProductId]);
+
+  const roundStock3 = (val: number) => Math.round(val * 1000) / 1000;
+
+  // Load saved ingredient recipe for selected product if available
+  const loadedRecipeProductRef = React.useRef<number | null>(null);
+  useEffect(() => {
+    if (!selectedProduct || ingredients.length === 0) {
+      if (!selectedProduct) setUsedRows([]);
+      return;
+    }
+    const isSameProduct = loadedRecipeProductRef.current === selectedProduct.id;
+    if (isSameProduct && usedRows.length > 0) return;
+
+    try {
+      const raw = localStorage.getItem(`minsora_prod_recipe_v1_${selectedProduct.id}`);
+      if (!raw) {
+        if (!isSameProduct) {
+          setUsedRows([]);
+          loadedRecipeProductRef.current = selectedProduct.id;
+        }
+        return;
+      }
+      const parsed = JSON.parse(raw) as Array<{ ingredientId: number; qtyPerUnit: number }>;
+      if (!Array.isArray(parsed)) {
+        if (!isSameProduct) {
+          setUsedRows([]);
+          loadedRecipeProductRef.current = selectedProduct.id;
+        }
+        return;
+      }
+      const validIds = new Set(ingredients.map((i) => i.id));
+      const initialQty = Math.max(1, Number(qty) || 1);
+      setUsedRows(
+        parsed
+          .filter((r) => validIds.has(r.ingredientId) && Number(r.qtyPerUnit) > 0)
+          .map((r, idx) => ({
+            rowId: `mat_${r.ingredientId}_${idx}`,
+            ingredientId: r.ingredientId,
+            qtyPerUnit: Number(r.qtyPerUnit),
+            qtyTotal: roundStock3(Number(r.qtyPerUnit) * initialQty)
+          }))
+      );
+      loadedRecipeProductRef.current = selectedProduct.id;
+    } catch {
+      if (!isSameProduct) {
+        setUsedRows([]);
+        loadedRecipeProductRef.current = selectedProduct.id;
+      }
+    }
+    // Reload when selectedProduct or async ingredients load completes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProduct?.id, ingredients.length]);
+
+  const handleQtyChange = (nextQtyRaw: number) => {
+    const nextQty = Math.max(1, Number(nextQtyRaw) || 1);
+    setQty(nextQty);
+    setUsedRows((prev) =>
+      prev.map((row) => ({
+        ...row,
+        qtyTotal: roundStock3(row.qtyPerUnit * nextQty)
+      }))
+    );
+  };
+
+  const handleAddUsedMaterial = (ingNameOverride?: string) => {
+    const targetName = (ingNameOverride ?? pickerIngName).trim();
+    if (!targetName) return;
+    const ing = ingredients.find((i) => i.name.toLowerCase() === targetName.toLowerCase());
+    if (!ing) return;
+    const addAmt = Math.max(0, Number(pickerQty) || 0);
+    const safeBatchQty = Math.max(1, Number(qty) || 1);
+    setUsedRows((prev) => {
+      const existing = prev.find((r) => r.ingredientId === ing.id);
+      if (existing) {
+        const nextTotal = roundStock3(existing.qtyTotal + addAmt);
+        return prev.map((r) =>
+          r.ingredientId === ing.id
+            ? { ...r, qtyTotal: nextTotal, qtyPerUnit: nextTotal / safeBatchQty }
+            : r
+        );
+      }
+      return [
+        ...prev,
+        {
+          rowId: `mat_${ing.id}_${Date.now()}`,
+          ingredientId: ing.id,
+          qtyTotal: roundStock3(addAmt),
+          qtyPerUnit: addAmt / safeBatchQty
+        }
+      ];
+    });
+    setPickerIngName('');
+    setPickerQty('1');
+  };
+
+  const handleUpdateMaterialQty = (rowId: string, nextTotalRaw: string) => {
+    const nextTotal = Math.max(0, Number(nextTotalRaw) || 0);
+    const safeBatchQty = Math.max(1, Number(qty) || 1);
+    setUsedRows((prev) =>
+      prev.map((r) =>
+        r.rowId === rowId
+          ? { ...r, qtyTotal: nextTotal, qtyPerUnit: nextTotal / safeBatchQty }
+          : r
+      )
+    );
+  };
+
+  const handleRemoveMaterialRow = (rowId: string) => {
+    setUsedRows((prev) => prev.filter((r) => r.rowId !== rowId));
+  };
 
   const batchCode = useMemo(() => {
     return generateBatchCode(selectedProduct?.code || 'PRD', prodDate);
@@ -78,23 +211,88 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
     setBuyer('');
     setNotes('');
     setProdDate(today());
+    setUsedRows([]);
+    setPickerIngName('');
+    setPickerQty('1');
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProduct) return;
 
-    onSaveProduction({
-      date: prodDate,
-      productName: selectedProduct.name,
-      productCode: selectedProduct.code,
-      qty: Number(qty) || 1,
-      batch: batchCode,
-      ed: expiryDate,
-      buyer: buyer.trim() || '',
-      notes: notes.trim() || ''
-    });
+    // Also include any ingredient currently selected in the picker if user didn't click Tambah
+    let effectiveRows = [...usedRows];
+    if (pickerIngName.trim()) {
+      const pendingIng = ingredients.find(
+        (i) => i.name.toLowerCase() === pickerIngName.trim().toLowerCase()
+      );
+      const pendingAmt = Math.max(0, Number(pickerQty) || 0);
+      if (pendingIng && pendingAmt > 0) {
+        const safeBatchQty = Math.max(1, Number(qty) || 1);
+        const already = effectiveRows.find((r) => r.ingredientId === pendingIng.id);
+        if (!already) {
+          effectiveRows.push({
+            rowId: `mat_${pendingIng.id}_${Date.now()}`,
+            ingredientId: pendingIng.id,
+            qtyTotal: roundStock3(pendingAmt),
+            qtyPerUnit: pendingAmt / safeBatchQty
+          });
+        }
+      }
+    }
 
+    const materialsPayload: ProductionUsedMaterial[] = effectiveRows
+      .filter((r) => r.qtyTotal > 0)
+      .map((r) => {
+        const ing = ingredients.find((i) => i.id === r.ingredientId);
+        return {
+          ingredientId: r.ingredientId,
+          ingredientName: ing?.name || 'Bahan Baku',
+          qtyUsed: roundStock3(r.qtyTotal),
+          unit: ing?.unit || 'unit'
+        };
+      });
+
+    // Save recipe ratio per unit for next production of this product
+    try {
+      const safeBatchQty = Math.max(1, Number(qty) || 1);
+      if (materialsPayload.length > 0) {
+        const recipe = effectiveRows
+          .filter((r) => r.qtyTotal > 0)
+          .map((r) => ({
+            ingredientId: r.ingredientId,
+            qtyPerUnit: r.qtyTotal / safeBatchQty
+          }));
+        localStorage.setItem(
+          `minsora_prod_recipe_v1_${selectedProduct.id}`,
+          JSON.stringify(recipe)
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    onSaveProduction(
+      {
+        date: prodDate,
+        productName: selectedProduct.name,
+        productCode: selectedProduct.code,
+        qty: Number(qty) || 1,
+        batch: batchCode,
+        ed: expiryDate,
+        buyer: buyer.trim() || '',
+        notes: notes.trim() || ''
+      },
+      materialsPayload
+    );
+
+    setToastMessage(
+      materialsPayload.length > 0
+        ? `Batch ${batchCode} disimpan & stok ${materialsPayload.length} bahan baku di Daftar Bahan otomatis berkurang.`
+        : `Batch produksi ${batchCode} berhasil disimpan.`
+    );
+    setPickerIngName('');
+    setPickerQty('1');
     setBuyer('');
     setNotes('');
   };
@@ -232,7 +430,7 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   min="1"
                   required
                   value={qty}
-                  onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
+                  onChange={(e) => handleQtyChange(Number(e.target.value))}
                   className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] font-bold text-slate-800"
                 />
               </div>
@@ -247,6 +445,129 @@ export const ProductionView: React.FC<ProductionViewProps> = ({
                   className="w-full min-h-[44px] bg-[#fbfdfc] border border-slate-200 rounded-xl p-3 text-base sm:text-xs outline-none focus:border-[#087443] text-slate-800"
                 />
               </div>
+            </div>
+
+            {/* Pemakaian Bahan Baku (Otomatis Potong Stok Daftar Bahan) */}
+            <div className="p-3.5 rounded-2xl bg-[#f7faf8] border border-[#dcebe2] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                    <Wheat className="w-3.5 h-3.5 text-[#087443]" />
+                    Bahan Baku yang Digunakan (Pemakaian Stok)
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    Saat disimpan, stok bahan pada modul <b>Daftar Bahan</b> otomatis berkurang sesuai jumlah terpakai.
+                  </p>
+                </div>
+                {usedRows.length > 0 && (
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#e9f8f0] text-[#087443] border border-[#cbeedc]">
+                    {usedRows.length} bahan dipilih
+                  </span>
+                )}
+              </div>
+
+              {ingredients.length === 0 ? (
+                <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                  Belum ada data di modul Daftar Bahan. Tambahkan bahan terlebih dahulu agar stok dapat dipotong otomatis.
+                </p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                    <div className="sm:col-span-7">
+                      <IngredientSearchSelect
+                        label="Pilih Bahan dari Daftar Bahan (Otomatis Ditambahkan)"
+                        ingredients={ingredients}
+                        selectedIngredientName={pickerIngName}
+                        onSelectIngredient={(name) => {
+                          const matched = ingredients.find(
+                            (i) => i.name.toLowerCase() === name.trim().toLowerCase()
+                          );
+                          if (matched) {
+                            handleAddUsedMaterial(matched.name);
+                          } else {
+                            setPickerIngName(name);
+                          }
+                        }}
+                        placeholder="Cari & pilih bahan untuk langsung ditambahkan..."
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                        Jumlah Terpakai
+                      </label>
+                      <input
+                        type="number"
+                        step="any"
+                        min="0"
+                        value={pickerQty}
+                        onChange={(e) => setPickerQty(e.target.value)}
+                        placeholder="1"
+                        className="w-full min-h-[44px] bg-white border border-slate-200 rounded-xl px-3 text-base sm:text-xs font-bold tabular-nums outline-none focus:border-[#087443]"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <button
+                        type="button"
+                        onClick={() => handleAddUsedMaterial()}
+                        disabled={!pickerIngName.trim()}
+                        className="w-full min-h-[44px] px-3 rounded-xl bg-[#087443] hover:bg-[#065e36] disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" /> Tambah
+                      </button>
+                    </div>
+                  </div>
+
+                  {usedRows.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      {usedRows.map((row) => {
+                        const ing = ingredients.find((i) => i.id === row.ingredientId);
+                        if (!ing) return null;
+                        const currentStock = Number(ing.stock) || 0;
+                        const remaining = roundStock3(Math.max(0, currentStock - row.qtyTotal));
+                        const isOverStock = row.qtyTotal > currentStock;
+                        return (
+                          <div
+                            key={row.rowId}
+                            className="p-2.5 rounded-xl bg-white border border-slate-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="font-bold text-slate-800 truncate">{ing.name}</p>
+                              <p className="text-[11px] text-slate-500 tabular-nums">
+                                Stok saat ini: <b>{currentStock} {ing.unit}</b> • Sisa setelah produksi:{' '}
+                                <b className={isOverStock ? 'text-rose-600' : 'text-[#087443]'}>
+                                  {remaining} {ing.unit}
+                                </b>
+                                {isOverStock && ' (Melebihi stok, akan menjadi 0)'}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <input
+                                type="number"
+                                step="any"
+                                min="0"
+                                value={row.qtyTotal}
+                                onChange={(e) => handleUpdateMaterialQty(row.rowId, e.target.value)}
+                                className="w-24 min-h-[38px] rounded-lg border border-slate-200 bg-[#fbfdfc] px-2.5 text-sm sm:text-xs font-bold tabular-nums text-right outline-none focus:border-[#087443]"
+                              />
+                              <span className="text-[11px] font-bold text-slate-500 min-w-[32px]">
+                                {ing.unit}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveMaterialRow(row.rowId)}
+                                aria-label={`Hapus bahan ${ing.name}`}
+                                className="min-h-[38px] min-w-[38px] rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
             <div>
