@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { User } from 'firebase/auth';
 import {
   Product,
@@ -734,6 +734,15 @@ function AppContent() {
     ...companyProfile,
     name: businessName
   };
+
+  const posBusinessProfile = useMemo(
+    () => ({
+      name: businessName,
+      address: companyProfile.address,
+      phone: companyProfile.phone
+    }),
+    [businessName, companyProfile.address, companyProfile.phone]
+  );
 
   // 1. Products Handlers
   const handleAddProduct = (prod: Omit<Product, 'id'>) => {
@@ -1922,11 +1931,7 @@ function AppContent() {
             <KasirMinsoraView
               tenantId={firebaseUser.uid}
               authUid={firebaseUser.uid}
-              businessProfile={{
-                name: resolvedCompanyProfile.name,
-                address: resolvedCompanyProfile.address,
-                phone: resolvedCompanyProfile.phone
-              }}
+              businessProfile={posBusinessProfile}
               cashierDisplayName={ownerName}
               erpProducts={products}
               erpHppHistory={hppHistory}

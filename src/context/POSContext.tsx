@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState
 } from 'react';
 import {
@@ -317,7 +318,20 @@ export const POSProvider: React.FC<POSProviderProps> = ({
   const isOnline = useOnlineStatus();
 
   const [isLoading, setIsLoading] = useState(true);
+  const loadedTenantRef = useRef<string | null>(null);
   const [cloudBackend, setCloudBackend] = useState<CloudBackendKind>('firebase_firestore');
+
+  const bizName = businessProfile?.name;
+  const bizAddress = businessProfile?.address;
+  const bizPhone = businessProfile?.phone;
+  const hasBizProfile = Boolean(businessProfile);
+  const stableBusinessProfile = useMemo(
+    () =>
+      hasBizProfile
+        ? { name: bizName, address: bizAddress, phone: bizPhone }
+        : undefined,
+    [hasBizProfile, bizName, bizAddress, bizPhone]
+  );
 
   // Raw multi-tenant records
   const [allBranches, setAllBranches] = useState<POSBranch[]>([]);
@@ -335,7 +349,7 @@ export const POSProvider: React.FC<POSProviderProps> = ({
   const [allSyncQueue, setAllSyncQueue] = useState<POSSyncQueueItem[]>([]);
   const [allOutboxItems, setAllOutboxItems] = useState<POSSyncOutboxItem[]>([]);
   const [accountTierState, setAccountTierState] = useState<POSAccountTierState>(() =>
-    buildDefaultAccountTier(tenantId, DEFAULT_BRANCH_ID, businessProfile?.name)
+    buildDefaultAccountTier(tenantId, DEFAULT_BRANCH_ID, bizName)
   );
 
   // Active selectors
@@ -357,9 +371,12 @@ export const POSProvider: React.FC<POSProviderProps> = ({
   const [syncMessage, setSyncMessage] = useState('');
 
   const loadAll = useCallback(async () => {
-    setIsLoading(true);
+    const isInitialTenantLoad = loadedTenantRef.current !== tenantId;
+    if (isInitialTenantLoad) {
+      setIsLoading(true);
+    }
     try {
-      await seedPOSDefaultsIfNeeded(businessProfile, tenantId, ownerDisplayName);
+      await seedPOSDefaultsIfNeeded(stableBusinessProfile, tenantId, ownerDisplayName);
       const [
         bchs,
         stfs,
@@ -408,7 +425,7 @@ export const POSProvider: React.FC<POSProviderProps> = ({
       setAllBranches(
         tenantBranches.length > 0
           ? tenantBranches
-          : [buildDefaultBranch(tenantId, businessProfile)]
+          : [buildDefaultBranch(tenantId, stableBusinessProfile)]
       );
 
       const tenantStaff = stfs
@@ -466,10 +483,11 @@ export const POSProvider: React.FC<POSProviderProps> = ({
       if (foundTier) {
         setAccountTierState(foundTier);
       }
+      loadedTenantRef.current = tenantId;
     } finally {
       setIsLoading(false);
     }
-  }, [businessProfile, ownerDisplayName, tenantId]);
+  }, [stableBusinessProfile, ownerDisplayName, tenantId]);
 
   useEffect(() => {
     loadAll();
@@ -485,9 +503,9 @@ export const POSProvider: React.FC<POSProviderProps> = ({
     return (
       branches.find((b) => b.id === activeBranchId) ||
       branches[0] ||
-      buildDefaultBranch(tenantId, businessProfile)
+      buildDefaultBranch(tenantId, stableBusinessProfile)
     );
-  }, [branches, activeBranchId, tenantId, businessProfile]);
+  }, [branches, activeBranchId, tenantId, stableBusinessProfile]);
 
   useEffect(() => {
     if (activeBranch.id !== activeBranchId) {

@@ -481,11 +481,13 @@ export const LockedAccountView: React.FC<LockedAccountViewProps> = ({
                   {proofImage ? (
                     <div className="p-3.5 rounded-2xl border border-emerald-200 bg-[#f7faf8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={proofImage}
-                          alt="Pratinjau bukti pembayaran"
-                          className="w-20 h-20 rounded-xl object-cover border border-slate-200 bg-white shrink-0"
-                        />
+                        <div className="w-20 h-20 rounded-xl border border-slate-200 bg-white overflow-hidden shrink-0 flex items-center justify-center p-1">
+                          <img
+                            src={proofImage}
+                            alt="Pratinjau bukti pembayaran"
+                            className="max-w-full max-h-full w-auto h-auto object-contain block"
+                          />
+                        </div>
                         <div className="text-xs space-y-1">
                           <span className="font-extrabold text-[#087443] flex items-center gap-1.5">
                             <FileImage className="w-4 h-4" /> Gambar Bukti Siap Dikirim

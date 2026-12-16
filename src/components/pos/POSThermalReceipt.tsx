@@ -27,7 +27,7 @@ export const POSThermalReceipt: React.FC<POSThermalReceiptProps> = ({
           <img
             src={settings.logoDataUrl}
             alt={settings.storeName}
-            className="h-10 w-10 mx-auto object-contain rounded"
+            className="max-w-[48px] max-h-[48px] w-auto h-auto mx-auto object-contain rounded block"
           />
         )}
         <p className="font-bold text-sm tracking-tight text-slate-900 uppercase">

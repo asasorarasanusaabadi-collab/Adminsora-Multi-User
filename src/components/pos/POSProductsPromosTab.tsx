@@ -422,7 +422,7 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
     if (!file) return;
     setIsCompressingImg(true);
     try {
-      const compressed = await compressImageForPOS(file, 200, 0.7);
+      const compressed = await compressImageForPOS(file, 400, 0.8);
       setPImage(compressed);
     } catch {
       setNotice('Gagal memproses gambar produk.');
@@ -827,9 +827,13 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
                   key={p.id}
                   className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5 flex gap-3 shadow-2xs"
                 >
-                  <div className="w-16 h-16 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden shrink-0">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1 shrink-0">
                     {p.imageDataUrl ? (
-                      <img src={p.imageDataUrl} alt={p.name} className="w-full h-full object-cover" />
+                      <img
+                        src={p.imageDataUrl}
+                        alt={p.name}
+                        className="max-w-full max-h-full w-auto h-auto object-contain block"
+                      />
                     ) : (
                       <Package className="w-6 h-6 text-slate-400" />
                     )}
@@ -1338,9 +1342,13 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="w-20 h-20 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
                   {pImage ? (
-                    <img src={pImage} alt="Preview" className="w-full h-full object-cover" />
+                    <img
+                      src={pImage}
+                      alt="Preview"
+                      className="max-w-full max-h-full w-auto h-auto object-contain block"
+                    />
                   ) : (
                     <ImagePlus className="w-6 h-6 text-slate-400" />
                   )}
@@ -1357,7 +1365,7 @@ export const POSProductsPromosTab: React.FC<POSProductsPromosTabProps> = ({
                     />
                   </label>
                   <p className="text-[10px] text-slate-400">
-                    Otomatis dikompres ke maks 200×200px agar hemat memori HP.
+                    Proporsional (maks 400px), tampil utuh tanpa terpotong di HP.
                   </p>
                 </div>
               </div>

@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bluetooth,
+  Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   FileDown,
   Gift,
@@ -41,6 +44,7 @@ import { POSCatalogCardItem, POSProductCard } from './POSProductCard';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 import { POSThermalReceipt } from './POSThermalReceipt';
 import {
+  buildWhatsAppReceiptText,
   buildWhatsAppReceiptUrl,
   getConnectedPrinterName,
   printReceiptViaBluetooth
@@ -147,6 +151,7 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
   // Post-Checkout Receipt Modal
   const [completedTx, setCompletedTx] = useState<POSTransaction | null>(null);
   const [waPhoneOverride, setWaPhoneOverride] = useState('');
+  const [receiptCopied, setReceiptCopied] = useState(false);
   const [btStatusMsg, setBtStatusMsg] = useState('');
   const [isBtPrinting, setIsBtPrinting] = useState(false);
   const [qrisModalOpen, setQrisModalOpen] = useState(false);
@@ -675,8 +680,10 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
 
       setCompletedTx(tx);
       setWaPhoneOverride(tx.customerPhone || '');
+      setReceiptCopied(false);
       setBtStatusMsg('');
       setMobileCartOpen(false);
+      setQrisModalOpen(false);
       setAppliedVoucherCode('');
       setVoucherInput('');
       setUseLoyaltyPoints(false);
@@ -1110,13 +1117,13 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
                       type="button"
                       onClick={() => setQrisModalOpen(true)}
                       aria-label="Perbesar gambar QRIS"
-                      className="no-dark-adapt w-16 h-16 rounded-xl bg-white border border-slate-200 p-1 shrink-0 overflow-hidden cursor-pointer"
+                      className="no-dark-adapt w-16 h-16 rounded-xl bg-white border border-slate-200 p-1 shrink-0 overflow-hidden cursor-pointer flex items-center justify-center"
                     >
                       <img
                         src={qrisCfg.imageDataUrl}
                         alt={qrisCfg.merchantName || 'QRIS Toko'}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain"
+                        className="max-w-full max-h-full w-auto h-auto object-contain block"
                       />
                     </button>
                   )}
@@ -1186,6 +1193,24 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
           )}
         </div>
 
+        {feedbackBanner?.type === 'error' && (
+          <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-bold text-rose-700 dark:text-rose-200 flex items-center justify-between gap-2">
+            <span>{feedbackBanner.text}</span>
+            {!splitMode && paymentMethod === 'Tunai' && parsedCashPaid < finalTotal && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCashPaidInput(String(finalTotal));
+                  setFeedbackBanner(null);
+                }}
+                className="min-h-[34px] px-2.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold shrink-0 cursor-pointer"
+              >
+                Isi Uang Pas
+              </button>
+            )}
+          </div>
+        )}
+
         <button
           type="button"
           disabled={!canTransact || cart.length === 0 || isCheckingOut}
@@ -1206,7 +1231,7 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
   );
 
   return (
-    <div className="space-y-4 pb-24 lg:pb-6">
+    <div className="space-y-4 pb-36 md:pb-24 lg:pb-6">
       {!canTransact && (
         <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs font-bold text-amber-800 dark:text-amber-200 flex items-center gap-2">
           <Lock className="w-4 h-4 shrink-0" />
@@ -1395,26 +1420,29 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
       )}
 
       {/* Mobile Bottom Sheet Cart Drawer */}
-      {mobileCartOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end">
-          <div className="w-full max-h-[90vh] bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                Checkout Transaksi
-              </h3>
-              <button
-                type="button"
-                onClick={() => setMobileCartOpen(false)}
-                aria-label="Tutup keranjang"
-                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+      {mobileCartOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="lg:hidden fixed inset-0 z-[90] bg-slate-950/60 flex items-end">
+            <div className="w-full max-h-[92dvh] bg-white dark:bg-slate-900 rounded-t-3xl border-t border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden pb-[env(safe-area-inset-bottom)]">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  Checkout Transaksi
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setMobileCartOpen(false)}
+                  aria-label="Tutup keranjang"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto">{renderCartBody()}</div>
             </div>
-            <div className="flex-1 overflow-y-auto">{renderCartBody()}</div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Hold Bill Modal */}
       {holdModalOpen && (
@@ -1509,187 +1537,255 @@ export const POSCashierTab: React.FC<POSCashierTabProps> = ({
       )}
 
       {/* Post-Checkout Receipt & WhatsApp Modal */}
-      {completedTx && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full sm:max-w-lg max-h-[92vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden shadow-2xl">
-            <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <div>
-                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                    Transaksi Berhasil Disimpan
-                  </h3>
-                  <p className="text-[11px] text-slate-500">{completedTx.invoiceNo}</p>
+      {completedTx &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[95] bg-slate-950/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div className="w-full sm:max-w-lg max-h-[92dvh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden shadow-2xl pb-[env(safe-area-inset-bottom)]">
+              <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">
+                      Pembayaran Berhasil • Struk Transaksi
+                    </h3>
+                    <p className="text-[11px] text-slate-500 font-mono truncate">
+                      {completedTx.invoiceNo} · {completedTx.paymentMethod}
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setCompletedTx(null)}
+                  aria-label="Tutup struk"
+                  className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer shrink-0"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setCompletedTx(null)}
-                className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <div className="p-4 overflow-y-auto space-y-4">
-              <POSThermalReceipt tx={completedTx} settings={settings} compact />
-
-              {btStatusMsg && (
-                <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 text-center">
-                  {btStatusMsg}
+              <div className="p-4 overflow-y-auto space-y-4">
+                <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 tabular-nums">
+                  <div>
+                    <span className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                      Total Dibayar
+                    </span>
+                    <span className="text-base font-black text-emerald-800 dark:text-emerald-200">
+                      {rupiah(completedTx.total)}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="block text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                      {completedTx.paymentMethod === 'Tunai' ? 'Kembalian' : 'Metode'}
+                    </span>
+                    <span className="text-base font-black text-emerald-800 dark:text-emerald-200">
+                      {completedTx.paymentMethod === 'Tunai'
+                        ? rupiah(completedTx.changeAmount)
+                        : completedTx.paymentMethod}
+                    </span>
+                  </div>
                 </div>
-              )}
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Kirim Struk ke WhatsApp Pelanggan
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="tel"
-                    value={waPhoneOverride}
-                    onChange={(e) => setWaPhoneOverride(e.target.value)}
-                    placeholder="Contoh: 081234567890"
-                    className="flex-1 min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-base sm:text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
-                  />
-                  <a
-                    href={buildWhatsAppReceiptUrl(completedTx, settings, waPhoneOverride)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0"
+                <POSThermalReceipt tx={completedTx} settings={settings} compact />
+
+                {btStatusMsg && (
+                  <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 text-center">
+                    {btStatusMsg}
+                  </div>
+                )}
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                    Kirim Struk ke WhatsApp Pelanggan
+                  </label>
+                  <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                    <input
+                      type="tel"
+                      value={waPhoneOverride}
+                      onChange={(e) => setWaPhoneOverride(e.target.value)}
+                      placeholder="Contoh: 081234567890"
+                      className="flex-1 min-w-[140px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 text-base sm:text-xs font-semibold text-slate-900 dark:text-white outline-none focus:border-emerald-500"
+                    />
+                    <a
+                      href={buildWhatsAppReceiptUrl(completedTx, settings, waPhoneOverride)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shrink-0"
+                    >
+                      <MessageCircle className="w-4 h-4" /> Kirim WA
+                    </a>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(
+                            buildWhatsAppReceiptText(completedTx, settings)
+                          );
+                          setReceiptCopied(true);
+                          window.setTimeout(() => setReceiptCopied(false), 2500);
+                        } catch {
+                          setReceiptCopied(false);
+                        }
+                      }}
+                      title="Salin teks struk"
+                      className="min-h-[44px] px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+                    >
+                      {receiptCopied ? (
+                        <>
+                          <Check className="w-4 h-4 text-emerald-600" />
+                          <span>Tersalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-4 h-4" />
+                          <span>Salin</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    disabled={isBtPrinting}
+                    onClick={handleBluetoothPrint}
+                    className="min-h-[46px] rounded-xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 px-3"
                   >
-                    <MessageCircle className="w-4 h-4" /> Kirim WA
-                  </a>
+                    <Bluetooth className="w-4 h-4 text-sky-400 shrink-0" />
+                    <span className="truncate">
+                      {isBtPrinting
+                        ? 'Mencetak...'
+                        : getConnectedPrinterName()
+                        ? `BT: ${getConnectedPrinterName()}`
+                        : 'Bluetooth'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onPrintReceipt(completedTx)}
+                    className="min-h-[46px] rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer px-3"
+                  >
+                    <Printer className="w-4 h-4 shrink-0" />
+                    <span>Cetak Struk ({settings.paperWidth})</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => exportThermalReceiptPDF(completedTx, settings)}
+                    className="min-h-[46px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer px-3"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                    <span>PDF ({settings.paperWidth})</span>
+                  </button>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
-                  disabled={isBtPrinting}
-                  onClick={handleBluetoothPrint}
-                  className="min-h-[46px] rounded-xl bg-slate-900 dark:bg-slate-700 hover:opacity-90 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 px-3"
+                  onClick={() => setCompletedTx(null)}
+                  className="w-full min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-extrabold cursor-pointer"
                 >
-                  <Bluetooth className="w-4 h-4 text-sky-400 shrink-0" />
-                  <span className="truncate">
-                    {isBtPrinting
-                      ? 'Mencetak...'
-                      : getConnectedPrinterName()
-                      ? `BT: ${getConnectedPrinterName()}`
-                      : 'Bluetooth'}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onPrintReceipt(completedTx)}
-                  className="min-h-[46px] rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer px-3"
-                >
-                  <Printer className="w-4 h-4 shrink-0" />
-                  <span>Cetak Struk ({settings.paperWidth})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => exportThermalReceiptPDF(completedTx, settings)}
-                  className="min-h-[46px] rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer px-3"
-                >
-                  <FileDown className="w-4 h-4 shrink-0" />
-                  <span>PDF ({settings.paperWidth})</span>
+                  Selesai • Transaksi Baru
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Customer-Facing QRIS Payment Modal */}
-      {qrisModalOpen && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setQrisModalOpen(false);
-          }}
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-sm bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-5 space-y-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h3 className="text-base font-black text-slate-900 dark:text-white truncate">
-                  {qrisCfg?.merchantName?.trim() || settings.storeName}
-                </h3>
-                {(qrisCfg?.providerName || qrisCfg?.nmid) && (
-                  <p className="text-xs text-slate-500 font-mono truncate">
-                    {[qrisCfg?.providerName, qrisCfg?.nmid].filter(Boolean).join(' · ')}
+      {qrisModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setQrisModalOpen(false);
+            }}
+            className="fixed inset-0 z-[94] bg-slate-950/80 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          >
+            <div className="w-full sm:max-w-sm max-h-[92dvh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+              <div className="overflow-y-auto p-4 sm:p-5 space-y-3.5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black text-slate-900 dark:text-white truncate">
+                      {qrisCfg?.merchantName?.trim() || settings.storeName}
+                    </h3>
+                    {(qrisCfg?.providerName || qrisCfg?.nmid) && (
+                      <p className="text-xs text-slate-500 font-mono truncate">
+                        {[qrisCfg?.providerName, qrisCfg?.nmid].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setQrisModalOpen(false)}
+                    aria-label="Tutup tampilan QRIS"
+                    className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center">
+                  <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                    Total Tagihan QRIS
                   </p>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => setQrisModalOpen(false)}
-                aria-label="Tutup tampilan QRIS"
-                className="min-h-[40px] min-w-[40px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer shrink-0"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center">
-              <p className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                Total Tagihan QRIS
-              </p>
-              <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums mt-0.5">
-                {rupiah(qrisAmountToPay)}
-              </p>
-            </div>
-
-            <div className="no-dark-adapt bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-center aspect-square max-w-[260px] mx-auto">
-              {qrisCfg?.imageDataUrl ? (
-                <img
-                  src={qrisCfg.imageDataUrl}
-                  alt={qrisCfg.merchantName || 'QRIS Pembayaran'}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain"
-                />
-              ) : (
-                <div className="text-center space-y-2 p-4">
-                  <QrCode className="w-12 h-12 text-slate-300 mx-auto" />
-                  <p className="text-xs font-semibold text-slate-500">
-                    Gambar QRIS belum diunggah. Gunakan detail merchant di atas untuk pembayaran.
+                  <p className="text-2xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums mt-0.5">
+                    {rupiah(qrisAmountToPay)}
                   </p>
                 </div>
-              )}
-            </div>
 
-            {qrisCfg?.instructionNote && (
-              <p className="text-xs text-center text-slate-600 dark:text-slate-300 leading-relaxed">
-                {qrisCfg.instructionNote}
-              </p>
-            )}
+                <div className="no-dark-adapt w-full max-w-[260px] h-[220px] sm:h-[260px] mx-auto bg-white rounded-2xl border border-slate-200 p-2.5 flex items-center justify-center overflow-hidden">
+                  {qrisCfg?.imageDataUrl ? (
+                    <img
+                      src={qrisCfg.imageDataUrl}
+                      alt={qrisCfg.merchantName || 'QRIS Pembayaran'}
+                      referrerPolicy="no-referrer"
+                      className="max-w-full max-h-full w-auto h-auto object-contain block"
+                    />
+                  ) : (
+                    <div className="text-center space-y-2 p-4">
+                      <QrCode className="w-12 h-12 text-slate-300 mx-auto" />
+                      <p className="text-xs font-semibold text-slate-500">
+                        Gambar QRIS belum diunggah. Gunakan detail merchant di atas untuk pembayaran.
+                      </p>
+                    </div>
+                  )}
+                </div>
 
-            <div className="grid grid-cols-1 gap-2 pt-1">
-              <button
-                type="button"
-                disabled={!canTransact || cart.length === 0 || isCheckingOut}
-                onClick={async () => {
-                  setQrisModalOpen(false);
-                  await handleCheckout();
-                }}
-                className="w-full min-h-[46px] rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                <span>
-                  {isCheckingOut ? 'Menyimpan...' : 'Sudah Dibayar • Selesaikan Transaksi'}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setQrisModalOpen(false)}
-                className="w-full min-h-[42px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
-              >
-                Tutup
-              </button>
+                {qrisCfg?.instructionNote && (
+                  <p className="text-xs text-center text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {qrisCfg.instructionNote}
+                  </p>
+                )}
+
+                <div className="grid grid-cols-1 gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={!canTransact || cart.length === 0 || isCheckingOut}
+                    onClick={async () => {
+                      setQrisModalOpen(false);
+                      await handleCheckout();
+                    }}
+                    className="w-full min-h-[46px] rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>
+                      {isCheckingOut ? 'Menyimpan...' : 'Sudah Dibayar • Selesaikan Transaksi'}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQrisModalOpen(false)}
+                    className="w-full min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       <BarcodeScannerModal
         isOpen={scannerOpen}

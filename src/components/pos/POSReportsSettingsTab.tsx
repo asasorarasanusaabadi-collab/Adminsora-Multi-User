@@ -1036,12 +1036,12 @@ export const POSReportsSettingsTab: React.FC<POSReportsSettingsTabProps> = ({
               </h4>
 
               <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 p-1 shrink-0">
                   {draftSettings.logoDataUrl ? (
                     <img
                       src={draftSettings.logoDataUrl}
                       alt="Logo Toko"
-                      className="w-full h-full object-contain"
+                      className="max-w-full max-h-full w-auto h-auto object-contain block"
                     />
                   ) : (
                     <ImagePlus className="w-5 h-5 text-slate-400" />
@@ -1312,13 +1312,13 @@ export const POSReportsSettingsTab: React.FC<POSReportsSettingsTabProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
                 <div className="sm:col-span-5 space-y-2">
-                  <div className="w-full aspect-square max-w-[200px] mx-auto rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-2">
+                  <div className="w-full max-w-[220px] h-[220px] mx-auto rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden p-2">
                     {currentQris.imageDataUrl ? (
                       <img
                         src={currentQris.imageDataUrl}
                         alt={currentQris.merchantName || 'QRIS Toko'}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-contain"
+                        className="max-w-full max-h-full w-auto h-auto object-contain block"
                       />
                     ) : (
                       <div className="text-center space-y-1.5 px-3">

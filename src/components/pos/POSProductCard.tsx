@@ -43,14 +43,14 @@ export const POSProductCard: React.FC<POSProductCardProps> = React.memo(
           onClick={() => onAdd(item)}
           className="text-left flex-1 flex flex-col cursor-pointer disabled:cursor-not-allowed focus:outline-none"
         >
-          {/* Compact Thumbnail */}
-          <div className="relative h-24 sm:h-28 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
+          {/* Product Image Frame (fit whole image without cropping) */}
+          <div className="relative aspect-[4/3] w-full bg-white dark:bg-slate-800/70 border-b border-slate-100 dark:border-slate-800 overflow-hidden flex items-center justify-center p-2">
             {item.imageDataUrl ? (
               <img
                 src={item.imageDataUrl}
                 alt={item.name}
                 loading="lazy"
-                className="w-full h-full object-cover"
+                className="max-w-full max-h-full w-auto h-auto object-contain block"
               />
             ) : (
               <div className="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500">
@@ -61,17 +61,6 @@ export const POSProductCard: React.FC<POSProductCardProps> = React.memo(
                 )}
               </div>
             )}
-
-            {/* Category / Combo Tag */}
-            <span
-              className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold max-w-[75%] truncate ${
-                item.kind === 'bundle'
-                  ? 'bg-amber-500 text-white'
-                  : 'bg-slate-900/70 text-white backdrop-blur-xs'
-              }`}
-            >
-              {item.kind === 'bundle' ? 'Combo' : item.category || 'Umum'}
-            </span>
 
             {/* In-cart badge */}
             {cartQty > 0 && (
@@ -87,7 +76,9 @@ export const POSProductCard: React.FC<POSProductCardProps> = React.memo(
               <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 line-clamp-2 leading-snug">
                 {item.name}
               </h3>
-              <p className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">{item.sku}</p>
+              <p className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
+                {item.kind === 'bundle' ? 'Combo' : item.category || 'Umum'} · {item.sku}
+              </p>
             </div>
 
             <div className="flex items-end justify-between gap-1 pt-1">

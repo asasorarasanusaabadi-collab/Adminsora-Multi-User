@@ -584,11 +584,11 @@ export const PurchasesView: React.FC<PurchasesViewProps> = ({
                           PDF
                         </div>
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                        <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center p-1">
                           <img
                             src={receiptFile.dataUrl}
                             alt="Preview Struk"
-                            className="w-full h-full object-cover rounded-lg"
+                            className="max-w-full max-h-full w-auto h-auto object-contain block"
                           />
                         </div>
                       )}

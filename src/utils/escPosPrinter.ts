@@ -479,12 +479,10 @@ export function normalizeWhatsAppPhone(phone?: string): string {
   return digits;
 }
 
-export function buildWhatsAppReceiptUrl(
+export function buildWhatsAppReceiptText(
   tx: POSTransaction,
-  settings: POSSettings,
-  phoneOverride?: string
+  settings: POSSettings
 ): string {
-  const normalizedPhone = normalizeWhatsAppPhone(phoneOverride || tx.customerPhone);
   const lines: string[] = [
     `*${settings.storeName || 'Kasir Minsora'}*`,
     settings.storeAddress ? settings.storeAddress : '',
@@ -510,7 +508,16 @@ export function buildWhatsAppReceiptUrl(
     settings.receiptFooter || 'Terima kasih telah berbelanja!'
   ].filter(Boolean);
 
-  const encodedText = encodeURIComponent(lines.join('\n'));
+  return lines.join('\n');
+}
+
+export function buildWhatsAppReceiptUrl(
+  tx: POSTransaction,
+  settings: POSSettings,
+  phoneOverride?: string
+): string {
+  const normalizedPhone = normalizeWhatsAppPhone(phoneOverride || tx.customerPhone);
+  const encodedText = encodeURIComponent(buildWhatsAppReceiptText(tx, settings));
   return normalizedPhone
     ? `https://wa.me/${normalizedPhone}?text=${encodedText}`
     : `https://wa.me/?text=${encodedText}`;
